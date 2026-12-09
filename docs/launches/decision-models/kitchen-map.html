@@ -274,10 +274,11 @@
       <div class="wrap">
         <h1>The decision model kitchen</h1>
         <p>
-          Your LLM is the head chef. It can cook anything, but only from scratch. Decision models
-          are the rest of the brigade: they never cook, they make quick calls (yes or no, point at
-          one, rate 1 to 5). Five stations ship today. Staff one or all five: each takes a job off
-          the chef, and they work side by side. Tap a station.
+          Your LLM is the head chef: it can cook anything, but slowly. A decision model is a fast
+          helper who can only point. Your code lays A2UI things on the table (catalog components,
+          your templates, a tool's JSON) and asks multiple-choice questions; the answers become
+          ordinary A2UI messages. Five stations ship today, and they work side by side. Tap a
+          station to follow one order: lunch with Priya.
         </p>
       </div>
     </header>
@@ -292,9 +293,8 @@
             <h2>What else is on the map</h2>
             <p>
               <strong>Order tickets.</strong> When an order is off-menu, the chef still cooks,
-              writing the UI in a shorthand the Agent SDK compiles. Express stays that shorthand.
-              Inference formats are swappable and extensible, so an OpenUI package lets agents write
-              OpenUI Lang and still use A2UI renderers.
+              writing the UI in Express, which the Agent SDK compiles into A2UI messages. The
+              stations make that ticket shorter, or skip it when a template fits.
             </p>
             <p>
               <strong>The conveyor.</strong> Every plate becomes standard A2UI v1.0 messages,
@@ -324,6 +324,11 @@
         const T = [
           {
             id: '1',
+            table: 'The request and the whole catalog',
+            asks: 'Does this need UI? Which route? Keep component X?',
+            out: 'A route, and a smaller catalog for the LLM',
+            lunch:
+              '20 questions. Needs UI: yes (0.93). Route: pruned catalog. 18 keep-or-drop questions kept 8 of the 18 Basic catalog components (Button, Card, Column, DateTimeInput, Icon, List, Row, Text), so the LLM writes the scheduling form from a shorter prompt.',
             x: 326,
             y: 345,
             w: 178,
@@ -343,6 +348,11 @@
           },
           {
             id: '2',
+            table: "The tool's JSON and the @macro cards you registered",
+            asks: 'Which card? Which JSON field fills each slot?',
+            out: 'createSurface, updateComponents and updateDataModel, with no LLM',
+            lunch:
+              '8 questions. select:target picked the TableOption macro. 7 slot questions placed restaurant from /name, a 6 min walk, 12:45, party of 2, indoor, detailed, and Book wired to book_table. The apiKey field was redacted first. Result: surface "tables" with a Column, three Texts and a Book button.',
             x: 1290,
             y: 390,
             w: 170,
@@ -359,6 +369,11 @@
           },
           {
             id: '3',
+            table: 'A template you designed, with switches',
+            asks: 'Show this part? Which version?',
+            out: 'Your template, with unused components pruned',
+            lunch:
+              '2 questions on an 8-component invite card. gate:travel said yes (0.91), so "6 min walk from Pier 57" shows. variant:location picked in_person (0.86), so place_video is pruned.',
             x: 1130,
             y: 485,
             w: 206,
@@ -375,6 +390,11 @@
           },
           {
             id: '4',
+            table: 'Text the LLM already wrote',
+            asks: 'Is there a record in here? Which card?',
+            out: 'A card filled with values found in the text',
+            lunch:
+              '2 questions. "You\'re booked at Luna Noodle Bar at 12:45." Structured content: yes. Template: booking. The extractor fills restaurant and time into a Booked card.',
             x: 622,
             y: 425,
             w: 226,
@@ -391,6 +411,11 @@
           },
           {
             id: '5',
+            table: 'A check the renderer needs while the user acts',
+            asks: 'One named yes/no',
+            out: 'true or false, returned through a catalog agent function',
+            lunch:
+              '1 question (illustrative). Before Send invite is enabled, the renderer calls note_is_polite and gets one yes/no back.',
             x: 440,
             y: 490,
             w: 206,
@@ -449,8 +474,7 @@ ${[
 <g transform="translate(600 640)"><rect x="-15" y="-118" width="30" height="68" rx="10" fill="#22201c"/><rect x="-9" y="-112" width="18" height="40" fill="#fff"/><rect x="-13" y="-52" width="10" height="52" rx="4" fill="#22201c"/><rect x="3" y="-52" width="10" height="52" rx="4" fill="#22201c"/><circle cx="0" cy="-136" r="17" fill="#b77b55"/><rect x="-44" y="-96" width="30" height="5" rx="2" fill="#7a4b2a"/><ellipse cx="-30" cy="-100" rx="14" ry="4" fill="#fff"/></g>
 <!-- pass and ticket rail -->
 <text x="790" y="268" font-size="15" text-anchor="middle" fill="#5a4d40" font-family="Fredoka,sans-serif">Order tickets</text><rect x="700" y="282" width="180" height="6" rx="3" fill="#8c8c8c"/>
-<g><path d="M716 288 h52 v56 l-6 6 -6 -6 -6 6 -6 -6 -6 6 -6 -6 -6 6 -5 -6z" fill="#fff" stroke="#d6cbb8"/><text x="742" y="318" font-size="13" text-anchor="middle" fill="#22201c" font-family="Nunito,sans-serif" font-weight="700">Express</text></g>
-<g><path d="M806 288 h60 v56 l-6 6 -6 -6 -6 6 -6 -6 -6 6 -6 -6 -6 6 -6 -6 -6 6z" fill="#fff" stroke="#d6cbb8"/><text x="836" y="312" font-size="13" text-anchor="middle" fill="#22201c" font-family="Nunito,sans-serif" font-weight="700">OpenUI</text><text x="836" y="328" font-size="13" text-anchor="middle" fill="#22201c" font-family="Nunito,sans-serif" font-weight="700">Lang</text></g>
+<g transform="translate(48 0)"><path d="M716 288 h52 v56 l-6 6 -6 -6 -6 6 -6 -6 -6 6 -6 -6 -6 6 -5 -6z" fill="#fff" stroke="#d6cbb8"/><text x="742" y="318" font-size="13" text-anchor="middle" fill="#22201c" font-family="Nunito,sans-serif" font-weight="700">Express</text></g>
 <rect x="752" y="540" width="66" height="100" fill="#8c8c8c"/><rect x="745" y="532" width="80" height="10" rx="3" fill="#b0b0b0"/>
 <!-- kitchen: stove, chef, apprentice, shelves, boards -->
 <rect x="840" y="540" width="120" height="100" fill="#5b6770"/><rect x="840" y="532" width="120" height="10" fill="#7c8992"/><g fill="#22201c"><ellipse cx="870" cy="532" rx="16" ry="4"/><ellipse cx="930" cy="532" rx="16" ry="4"/></g><rect x="912" y="506" width="36" height="24" rx="4" fill="#9aa6ae"/>
@@ -517,7 +541,7 @@ ${[
           });
           const t = T.find(x => x.id === sel);
           document.getElementById('detail').innerHTML =
-            `<span class="tag t-ship">Shipped in 0.1.0</span><h2 style="margin-top:8px">${esc(t.id)}. ${esc(t.name)}</h2><p><em>${esc(t.kit)}</em></p><p>${esc(t.what)}</p><dl class="dl"><dt>In the code</dt><dd><code>${esc(t.api)}</code></dd><dt>You've seen this</dt><dd><a href="${esc(t.ref[1])}">${esc(t.ref[0])}</a>${t.ref2 ? `<br><a href="${esc(t.ref2[1])}">${esc(t.ref2[0])}</a>` : ''}</dd></dl>`;
+            `<span class="tag t-ship">Shipped in 0.1.0</span><h2 style="margin-top:8px">${esc(t.id)}. ${esc(t.name)}</h2><p><em>${esc(t.kit)}</em></p><dl class="dl"><dt>On the table</dt><dd>${esc(t.table)}</dd><dt>It asks</dt><dd>${esc(t.asks)}</dd><dt>Out comes</dt><dd>${esc(t.out)}</dd><dt>In the lunch order</dt><dd>${esc(t.lunch)}</dd></dl><p>${esc(t.what)}</p><dl class="dl"><dt>In the code</dt><dd><code>${esc(t.api)}</code></dd><dt>You've seen this</dt><dd><a href="${esc(t.ref[1])}">${esc(t.ref[0])}</a>${t.ref2 ? `<br><a href="${esc(t.ref2[1])}">${esc(t.ref2[0])}</a>` : ''}</dd></dl>`;
         }
         const choose = id => {
           sel = id;
