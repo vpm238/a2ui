@@ -255,6 +255,11 @@ export default defineConfig({
               slug: 'guides/extending-the-agent-sdk',
             },
             {
+              label: 'Speed Up Agent UIs with Decision Models',
+              slug: 'guides/decision-models',
+              badge: {text: 'Experimental', variant: 'caution'},
+            },
+            {
               label: 'Model Context Protocol (MCP)',
               collapsed: true,
               items: [

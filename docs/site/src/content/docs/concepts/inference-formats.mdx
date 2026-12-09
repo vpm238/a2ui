@@ -297,3 +297,7 @@ The table below shows historical benchmarks from the retired 54-sample `core_v1_
 | Express (`thinking_budget=0`)      | 6,000 (-45.4%)      | 297 (-63.2%, 2.7x) | 0                      | 299 (-63.1%)                            | 98.1% / 98.1% (53/54) | 97.2%         |
 | Direct JSON (`unbounded` thinking) | 10,980              | 794                | 1,413                  | 2,320                                   | 98.1% / 98.1% (53/54) | 98.1%         |
 | Express (`unbounded` thinking)     | 6,000 (-45.4%)      | 260 (-67.3%, 3.1x) | 1,447                  | 1,789 (-22.9%)                          | 98.1% / 98.1% (53/54) | 98.1%         |
+
+## Decision models
+
+An inference format controls how an LLM writes UI. A decision model takes a different route: it answers batches of yes/no, multiple-choice, and rating questions with calibrated probabilities and generates no output tokens, so it can make routing and layout choices in a fraction of the time an LLM takes to write them out. The experimental `a2ui-agent-experimental` package works alongside any inference format: it can skip the UI prompt on text-only turns, prune the catalog an inference format sends to the LLM, or replace the LLM for tool output, fixed templates, and action checks. See [Speed Up Agent UIs with Decision Models](../../guides/decision-models/).

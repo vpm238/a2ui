@@ -305,7 +305,7 @@ For server-side composite components authored with `@macro` and expanded with `M
 The A2UI Agent SDK stays intentionally agnostic to LLM client libraries, network transports, and credentials:
 
 - **Standard LLM providers** (Gemini, OpenAI, Anthropic, local models, or framework runtimes such as ADK and LangGraph) integrate outside `a2ui-agent-sdk` by feeding `processor.prompt_snippet` into your model call and feeding streamed text chunks into the `ResponseStream` returned by `processor.open_stream()` (or passing a complete response to `processor.parse_response()`). The snake_case names below follow the Python SDK; TypeScript and Dart expose camelCase equivalents. See [How to Integrate A2UI into an Agent](../agent-integration/).
-- **Specialized model extensions** (such as custom planner or decision-model packages) define narrow async callable protocols in their own extension packages and validate emitted `AgentToRendererMessage` payloads through `RendererState.commit` or `validate_payload` (`validatePayload` in TypeScript and Dart).
+- **Specialized model extensions** (such as custom planner or decision-model packages) define narrow async callable protocols in their own extension packages and validate emitted `AgentToRendererMessage` payloads through `RendererState.commit` or `validate_payload` (`validatePayload` in TypeScript and Dart). The `a2ui-agent-experimental` package is one example: see [Speed Up Agent UIs with Decision Models](../decision-models/).
 
 ## Validate and commit messages from a custom loop
 
