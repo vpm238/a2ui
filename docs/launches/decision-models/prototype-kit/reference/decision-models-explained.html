@@ -1,0 +1,1381 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Decision models in A2UI, explained</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* VOICE  a launch explainer for developers: warm, plain, exact about A2UI
+   IDEA   the LLM is the chef who writes; the decision model is a fast helper who only points
+   PICTURE every technique drawn with the same three lanes: on the table, it asks, out comes
+   COLOUR  cream ground, tomato for the LLM, green for decisions, ink for A2UI messages
+   TYPE    Fredoka for names and numbers, Nunito for text, JetBrains Mono for ids and JSON */
+      :root {
+        color-scheme: light dark;
+        --bg: light-dark(#fffaf2, #171512);
+        --card: light-dark(#ffffff, #221f1b);
+        --soft: light-dark(#f6efe3, #2b2722);
+        --ink: light-dark(#22201c, #f3eee6);
+        --mute: light-dark(#6b645a, #b3aa9c);
+        --line: light-dark(#e9e0d2, #3a352e);
+        --llm: #c8462f;
+        --dec: #2e9b5a;
+        --dec-soft: light-dark(#e3f4e9, #1d3527);
+        --llm-soft: light-dark(#fbe6e1, #3a221d);
+        --msg: light-dark(#2f4a7a, #9dbbf0);
+        --msg-soft: light-dark(#e8eef9, #1f2838);
+        --off: light-dark(#b9b0a3, #5d564d);
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.55 Nunito,
+          system-ui,
+          sans-serif;
+      }
+      h1,
+      h2,
+      h3,
+      .num {
+        font-family: Fredoka, Nunito, sans-serif;
+        font-weight: 600;
+        line-height: 1.15;
+      }
+      h1 {
+        font-size: clamp(30px, 4.4vw, 46px);
+        margin: 0 0 10px;
+      }
+      h2 {
+        font-size: 28px;
+        margin: 0 0 6px;
+      }
+      h3 {
+        font-size: 20px;
+        margin: 0;
+      }
+      code,
+      .mono {
+        font-family: 'JetBrains Mono', ui-monospace, monospace;
+        font-size: 0.86em;
+      }
+      .wrap {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+      header {
+        background: var(--llm);
+        color: #fff;
+        padding: 44px 0 36px;
+      }
+      header p {
+        max-width: 760px;
+        margin: 0;
+        font-size: 18px;
+        opacity: 0.95;
+      }
+      section {
+        padding: 44px 0 8px;
+      }
+      .lede {
+        color: var(--mute);
+        max-width: 780px;
+        margin: 0 0 22px;
+      }
+
+      /* the one idea */
+      .flow {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 14px;
+        align-items: stretch;
+      }
+      .step {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 16px;
+        position: relative;
+      }
+      .step:not(:last-child)::after {
+        content: '→';
+        position: absolute;
+        right: -14px;
+        top: 50%;
+        transform: translate(50%, -50%);
+        font: 600 22px Fredoka;
+        color: var(--mute);
+      }
+      .step .k {
+        font: 600 13px Fredoka;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--mute);
+      }
+      .step h3 {
+        margin: 4px 0 10px;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: var(--soft);
+        font-size: 13px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .chip.dec {
+        background: var(--dec-soft);
+        color: var(--dec);
+      }
+      .chip.llm {
+        background: var(--llm-soft);
+        color: var(--llm);
+      }
+      .chip.msg {
+        background: var(--msg-soft);
+        color: var(--msg);
+        font-family: 'JetBrains Mono', monospace;
+        font-weight: 400;
+      }
+      .chip.off {
+        color: var(--off);
+        text-decoration: line-through;
+        background: transparent;
+        border: 1px dashed var(--line);
+      }
+      .p {
+        font: 600 12px Fredoka;
+        opacity: 0.85;
+      }
+      .fallback {
+        margin-top: 14px;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        background: var(--llm-soft);
+        border-radius: 14px;
+        padding: 12px 16px;
+        font-size: 15px;
+      }
+      .fallback b {
+        color: var(--llm);
+      }
+      .people {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        margin-bottom: 18px;
+      }
+      .person {
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 14px 16px;
+      }
+      .face {
+        flex: none;
+        width: 54px;
+        height: 54px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font: 600 24px Fredoka;
+        color: #fff;
+      }
+
+      /* technique cards */
+      .tech {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        padding: 20px;
+        margin-bottom: 18px;
+      }
+      .tech-head {
+        display: flex;
+        gap: 14px;
+        align-items: baseline;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+      }
+      .badge {
+        display: inline-grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: var(--dec);
+        color: #fff;
+        font: 600 17px Fredoka;
+        flex: none;
+        align-self: center;
+      }
+      .tech-head .api {
+        color: var(--mute);
+      }
+      .tech-head .when {
+        margin-left: auto;
+        font-size: 14px;
+        color: var(--mute);
+      }
+      .lanes {
+        display: grid;
+        grid-template-columns: 1fr 1.15fr 1fr;
+        gap: 14px;
+      }
+      .lane {
+        background: var(--soft);
+        border-radius: 14px;
+        padding: 12px;
+      }
+      .lane > .k {
+        font: 600 12px Fredoka;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--mute);
+        margin-bottom: 8px;
+      }
+      .q {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 2px 10px;
+        align-items: baseline;
+        padding: 6px 8px;
+        border-radius: 10px;
+        background: var(--card);
+        margin-bottom: 6px;
+        font-size: 14px;
+      }
+      .q .id {
+        grid-column: 1 / -1;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11.5px;
+        color: var(--mute);
+      }
+      .q .a {
+        font: 600 13px Fredoka;
+        color: var(--dec);
+        white-space: nowrap;
+      }
+      .q .a.no {
+        color: var(--off);
+      }
+      .json {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 12.5px;
+        background: var(--card);
+        border-radius: 10px;
+        padding: 10px;
+        white-space: pre;
+        overflow: auto;
+      }
+      .json .x {
+        text-decoration: line-through;
+        color: var(--llm);
+      }
+      .wire {
+        border: 2px dashed var(--line);
+        border-radius: 12px;
+        padding: 8px;
+        background: var(--card);
+        display: grid;
+        gap: 5px;
+        font-size: 13px;
+      }
+      .wire > div {
+        border-radius: 8px;
+        padding: 4px 8px;
+        background: var(--soft);
+      }
+      .wire .sw {
+        border: 1.5px solid var(--dec);
+        background: var(--dec-soft);
+      }
+      .wire .cut {
+        text-decoration: line-through;
+        color: var(--off);
+        background: transparent;
+        border: 1.5px dashed var(--line);
+      }
+      .bubble {
+        background: var(--card);
+        border-radius: 14px 14px 14px 4px;
+        padding: 10px 12px;
+        font-size: 14px;
+      }
+      .bubble mark {
+        background: var(--dec-soft);
+        color: inherit;
+        border-radius: 4px;
+        padding: 0 2px;
+      }
+      .note {
+        font-size: 13px;
+        color: var(--mute);
+        margin-top: 8px;
+      }
+
+      /* mini A2UI renderer */
+      .a2-card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 12px;
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+      }
+      .a2-col {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .a2-row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .a2-text {
+        font-size: 14px;
+      }
+      .a2-text.first {
+        font: 600 16px Fredoka;
+      }
+      .a2-btn {
+        align-self: flex-start;
+        border: 0;
+        border-radius: 999px;
+        padding: 6px 14px;
+        background: var(--msg);
+        color: light-dark(#fff, #111);
+        font: 600 14px Nunito;
+        cursor: default;
+      }
+      .a2-btn[disabled] {
+        background: var(--off);
+      }
+      .a2-dt {
+        display: grid;
+        gap: 2px;
+        font-size: 12px;
+        color: var(--mute);
+      }
+      .a2-dt span {
+        font-size: 14px;
+        color: var(--ink);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 4px 8px;
+      }
+
+      /* demo */
+      .demo {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        padding: 18px;
+      }
+      .controls {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+        margin-bottom: 14px;
+      }
+      .controls button {
+        border: 1px solid var(--line);
+        background: var(--soft);
+        color: var(--ink);
+        border-radius: 999px;
+        padding: 7px 16px;
+        font: 600 14px Nunito;
+        cursor: pointer;
+      }
+      .controls button.primary {
+        background: var(--dec);
+        border-color: var(--dec);
+        color: #fff;
+      }
+      .controls button:focus-visible,
+      .stepper button:focus-visible {
+        outline: 3px solid var(--msg);
+        outline-offset: 2px;
+      }
+      .stepper {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+      }
+      .stepper button {
+        border: 1.5px solid var(--line);
+        background: var(--card);
+        color: var(--mute);
+        border-radius: 12px;
+        padding: 6px 12px;
+        font: 600 13px Fredoka;
+        cursor: pointer;
+      }
+      .stepper button.done {
+        color: var(--dec);
+        border-color: var(--dec);
+      }
+      .stepper button.cur {
+        background: var(--dec);
+        color: #fff;
+        border-color: var(--dec);
+      }
+      .stage {
+        display: grid;
+        grid-template-columns: 1fr 1.1fr 0.95fr;
+        gap: 16px;
+      }
+      .pane {
+        background: var(--soft);
+        border-radius: 16px;
+        padding: 14px;
+        min-height: 440px;
+      }
+      .pane > .k {
+        font: 600 12px Fredoka;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--mute);
+        margin-bottom: 10px;
+        display: flex;
+        justify-content: space-between;
+      }
+      .chat {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .msg {
+        border-radius: 14px;
+        padding: 8px 12px;
+        font-size: 14px;
+        max-width: 92%;
+        animation: pop 0.3s ease;
+      }
+      .msg.user {
+        align-self: flex-end;
+        background: var(--msg);
+        color: light-dark(#fff, #111);
+        border-radius: 14px 14px 4px 14px;
+      }
+      .msg.agent {
+        background: var(--card);
+        border-radius: 14px 14px 14px 4px;
+      }
+      .msg.sys {
+        background: transparent;
+        border: 1px dashed var(--line);
+        font-size: 13px;
+        color: var(--mute);
+      }
+      .msg .tag {
+        display: block;
+        font: 600 11px Fredoka;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        margin-bottom: 2px;
+      }
+      .tag.dec {
+        color: var(--dec);
+      }
+      .tag.llm {
+        color: var(--llm);
+      }
+      .qlog {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+        max-height: 560px;
+        overflow: auto;
+      }
+      .qgroup {
+        margin-bottom: 10px;
+        animation: pop 0.3s ease;
+      }
+      .qgroup h4 {
+        margin: 0 0 6px;
+        font: 600 14px Fredoka;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .qgroup h4 .badge {
+        width: 22px;
+        height: 22px;
+        font-size: 12px;
+      }
+      .prune {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin: 2px 0 6px;
+      }
+      .prune .chip {
+        font-size: 12px;
+        padding: 2px 8px;
+      }
+      .screen {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .surf {
+        animation: pop 0.35s ease;
+      }
+      .surf .who {
+        font: 600 11px Fredoka;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        margin: 0 0 4px 2px;
+      }
+      .counter {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        margin-top: 14px;
+      }
+      .counter div {
+        background: var(--soft);
+        border-radius: 14px;
+        padding: 10px 14px;
+      }
+      .counter .num {
+        font-size: 28px;
+      }
+      .counter .num.dec {
+        color: var(--dec);
+      }
+      .counter .num.llm {
+        color: var(--llm);
+      }
+      .counter small {
+        color: var(--mute);
+        display: block;
+      }
+      details.msgs {
+        margin-top: 14px;
+      }
+      details.msgs summary {
+        cursor: pointer;
+        font-weight: 700;
+      }
+      details.msgs pre {
+        max-height: 320px;
+        overflow: auto;
+        background: var(--soft);
+        border-radius: 12px;
+        padding: 12px;
+        font:
+          12px/1.5 'JetBrains Mono',
+          monospace;
+      }
+      .pick {
+        width: 100%;
+        border-collapse: collapse;
+        background: var(--card);
+        border-radius: 16px;
+        overflow: hidden;
+        font-size: 15px;
+      }
+      .pick th,
+      .pick td {
+        text-align: left;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      .pick th {
+        font: 600 14px Fredoka;
+        color: var(--mute);
+        background: var(--soft);
+      }
+      footer {
+        color: var(--mute);
+        font-size: 14px;
+        padding: 30px 0 50px;
+      }
+      @keyframes pop {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+        }
+      }
+      @media (max-width: 900px) {
+        .flow,
+        .lanes,
+        .stage,
+        .people {
+          grid-template-columns: 1fr;
+        }
+        .step:not(:last-child)::after {
+          content: '↓';
+          right: 50%;
+          top: auto;
+          bottom: -14px;
+          transform: translate(50%, 50%);
+        }
+        .tech-head .when {
+          margin-left: 0;
+        }
+        .pane {
+          min-height: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <h1>Decision models in A2UI, explained</h1>
+        <p>
+          Your LLM is the chef: it can cook anything, but it writes slowly. A decision model is a
+          fast helper who can only point. You lay A2UI things on the table, ask multiple-choice
+          questions, and turn the answers into ordinary A2UI messages.
+        </p>
+      </div>
+    </header>
+
+    <section id="idea">
+      <div class="wrap">
+        <h2>The one idea</h2>
+        <p class="lede">
+          A decision model never writes UI. It answers yes/no and pick-one questions, with a
+          probability for each answer, and it answers a whole batch at once. Your code decides what
+          to put on the table and what to do with the answers.
+        </p>
+        <div class="people">
+          <div class="person">
+            <div class="face" style="background: var(--llm)">C</div>
+            <div>
+              <b>The chef (your LLM)</b><br />Writes the UI token by token in Express. Can make
+              anything. Takes seconds.
+            </div>
+          </div>
+          <div class="person">
+            <div class="face" style="background: var(--dec)">H</div>
+            <div>
+              <b>The helper (a decision model)</b><br />Only points at choices you lay out. Can't
+              invent. Answers a batch in a fraction of a second.
+            </div>
+          </div>
+        </div>
+        <div class="flow">
+          <div class="step">
+            <div class="k">1. On the table</div>
+            <h3>A2UI things you already have</h3>
+            <div class="chips">
+              <span class="chip">catalog components</span><span class="chip">your templates</span
+              ><span class="chip">a tool's JSON</span><span class="chip">the LLM's text</span>
+            </div>
+          </div>
+          <div class="step">
+            <div class="k">2. Your code asks</div>
+            <h3>Multiple-choice questions</h3>
+            <div class="chips">
+              <span class="chip">Keep <code>Slider</code>?</span
+              ><span class="chip">Which card?</span><span class="chip">Which field goes here?</span>
+            </div>
+          </div>
+          <div class="step">
+            <div class="k">3. The helper points</div>
+            <h3>Answers with confidence</h3>
+            <div class="chips">
+              <span class="chip dec">yes <span class="p">0.93</span></span
+              ><span class="chip dec">TableOption <span class="p">0.9</span></span
+              ><span class="chip dec">/name</span>
+            </div>
+          </div>
+          <div class="step">
+            <div class="k">4. Your code builds</div>
+            <h3>Ordinary A2UI messages</h3>
+            <div class="chips">
+              <span class="chip msg">createSurface</span
+              ><span class="chip msg">updateComponents</span
+              ><span class="chip msg">updateDataModel</span>
+            </div>
+          </div>
+          <div class="step">
+            <div class="k">5. Any renderer</div>
+            <h3>Draws it natively</h3>
+            <div class="chips">
+              <span class="chip">Flutter</span><span class="chip">React</span
+              ><span class="chip">Lit</span><span class="chip">Angular</span
+              ><span class="chip">SwiftUI</span>
+            </div>
+          </div>
+        </div>
+        <div class="fallback">
+          <span class="chip llm">not sure</span>
+          <span
+            >When an answer is below your threshold (<code>pick(min_probability=0.8)</code>), the
+            helper abstains and <b>the chef writes that part in Express</b>, as it does today. You
+            can't end up with a worse UI, only a faster one more often.</span
+          >
+        </div>
+      </div>
+    </section>
+
+    <section id="techniques">
+      <div class="wrap">
+        <h2>Five techniques, one picture each</h2>
+        <p class="lede">
+          Each technique is a different thing to lay on the table. Every card uses the same three
+          lanes and real values from one run of <code>a2ui-agent-experimental</code> 0.1.0 with a
+          scripted model, for the request "Schedule lunch with Priya Thursday near the office".
+        </p>
+        <div id="tech"></div>
+
+        <h3 style="margin: 26px 0 10px">Which one do I reach for?</h3>
+        <table class="pick">
+          <thead>
+            <tr>
+              <th>What you already have</th>
+              <th>Reach for</th>
+              <th>What it saves the chef</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Nothing yet, just the user's message</td>
+              <td>1. Cascade router</td>
+              <td>Writing UI for text-only turns, and reading a catalog it won't use</td>
+            </tr>
+            <tr>
+              <td>A tool's JSON and a card you built for it</td>
+              <td>2. Tool-pointer binder</td>
+              <td>Reading the JSON and copying it into a layout</td>
+            </tr>
+            <tr>
+              <td>A screen you designed, with optional parts</td>
+              <td>3. Gated template</td>
+              <td>Writing a layout you already drew</td>
+            </tr>
+            <tr>
+              <td>An agent that answers in plain text</td>
+              <td>4. Prose upgrader</td>
+              <td>Learning A2UI at all; cards appear only when they help</td>
+            </tr>
+            <tr>
+              <td>A check to run while the user acts</td>
+              <td>5. Predicate RPC</td>
+              <td>A full agent turn for one yes/no</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="demo">
+      <div class="wrap">
+        <h2>Demo: all five on one order</h2>
+        <p class="lede">
+          Follow "Schedule lunch with Priya Thursday near the office" through one conversation. The
+          question ids, answers and A2UI messages for steps 1 to 4 come from a real run with a
+          scripted model. Step 5 is illustrative. Open "A2UI messages" to see exactly what the
+          renderer received.
+        </p>
+        <div class="demo">
+          <div class="controls">
+            <button class="primary" id="play">▶ Play</button>
+            <button id="prev">← Back</button>
+            <button id="next">Next →</button>
+            <button id="reset">Start over</button>
+          </div>
+          <div class="stepper" id="stepper"></div>
+          <div class="stage">
+            <div class="pane">
+              <div class="k"><span>Conversation</span></div>
+              <div class="chat" id="chat"></div>
+            </div>
+            <div class="pane">
+              <div class="k">
+                <span>Questions the helper answered</span><span id="qcount"></span>
+              </div>
+              <div class="qlog" id="qlog"></div>
+            </div>
+            <div class="pane">
+              <div class="k"><span>What the renderer shows</span></div>
+              <div class="screen" id="screen"></div>
+            </div>
+          </div>
+          <div class="counter">
+            <div><span class="num dec" id="c-q">0</span><small>multiple-choice answers</small></div>
+            <div>
+              <span class="num dec" id="c-dec">0</span><small>surfaces built from answers</small>
+            </div>
+            <div>
+              <span class="num llm" id="c-llm">0</span><small>surfaces the LLM wrote</small>
+            </div>
+          </div>
+          <details class="msgs">
+            <summary>A2UI messages sent so far</summary>
+            <pre id="json"></pre>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="wrap">
+        Package: <code>pip install a2ui-agent-experimental</code> · namespace
+        <code>a2ui.experimental.decision</code> · modules <code>cascade</code>, <code>binder</code>,
+        <code>gated</code>, <code>prose</code>, <code>rpc</code>. Experimental: APIs can change in
+        any release.
+      </div>
+    </footer>
+
+    <script>
+      {
+        const $ = id => document.getElementById(id);
+        const esc = s =>
+          String(s).replace(
+            /[&<>"']/g,
+            c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c],
+          );
+        const CAT = 'https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json';
+        const ALL = [
+          'Text',
+          'Image',
+          'Icon',
+          'Video',
+          'AudioPlayer',
+          'Row',
+          'Column',
+          'List',
+          'Card',
+          'Tabs',
+          'Modal',
+          'Divider',
+          'Button',
+          'TextField',
+          'CheckBox',
+          'ChoicePicker',
+          'Slider',
+          'DateTimeInput',
+        ];
+        const KEPT = ['Button', 'Card', 'Column', 'DateTimeInput', 'Icon', 'List', 'Row', 'Text'];
+
+        /* ---------- A2UI messages (steps 2-4 copied from the trace run) ---------- */
+        const M = {
+          schedule: [
+            {version: '1.0', createSurface: {surfaceId: 'schedule', catalogId: CAT}},
+            {
+              version: '1.0',
+              updateComponents: {
+                surfaceId: 'schedule',
+                components: [
+                  {id: 'root', component: 'Card', child: 'col'},
+                  {id: 'col', component: 'Column', children: ['title', 'with', 'when']},
+                  {id: 'title', component: 'Text', text: 'New lunch'},
+                  {id: 'with', component: 'Text', text: {'@path': '/with'}},
+                  {
+                    id: 'when',
+                    component: 'DateTimeInput',
+                    label: 'When',
+                    value: {'@path': '/when'},
+                    enableDate: true,
+                    enableTime: true,
+                  },
+                ],
+              },
+            },
+            {
+              version: '1.0',
+              updateDataModel: {
+                surfaceId: 'schedule',
+                path: '/',
+                value: {with: 'With Priya Shah', when: '2026-12-10T12:30'},
+              },
+            },
+          ],
+          tables: [
+            {version: '1.0', createSurface: {surfaceId: 'tables', catalogId: CAT}},
+            {
+              version: '1.0',
+              updateComponents: {
+                surfaceId: 'tables',
+                components: [
+                  {
+                    component: 'Text',
+                    id: 'root__text_1',
+                    text: {'@path': '/name'},
+                    variant: 'body',
+                  },
+                  {
+                    component: 'Text',
+                    id: 'root__text_2',
+                    text: '6 min walk - table at 12:45 for 2',
+                    variant: 'body',
+                  },
+                  {component: 'Text', id: 'root__text_3', text: 'Book', variant: 'body'},
+                  {
+                    component: 'Button',
+                    id: 'root__button_1',
+                    child: 'root__text_3',
+                    variant: 'default',
+                    action: {event: {name: 'book_table'}},
+                  },
+                  {
+                    component: 'Column',
+                    id: 'root__column_1',
+                    children: ['root__text_1', 'root__text_2', 'root__button_1'],
+                    justify: 'start',
+                    align: 'stretch',
+                  },
+                  {component: 'Card', id: 'root', child: 'root__column_1'},
+                ],
+              },
+            },
+            {
+              version: '1.0',
+              updateDataModel: {
+                surfaceId: 'tables',
+                path: '/',
+                value: {name: 'Luna Noodle Bar', walkMinutes: 6, nextTable: '12:45', partySize: 2},
+              },
+            },
+          ],
+          invite: [
+            {version: '1.0', createSurface: {surfaceId: 'invite', catalogId: CAT}},
+            {
+              version: '1.0',
+              updateComponents: {
+                surfaceId: 'invite',
+                components: [
+                  {id: 'root', component: 'Card', child: 'col'},
+                  {
+                    id: 'col',
+                    component: 'Column',
+                    children: ['title', 'when', 'travel', 'place_in_person', 'send'],
+                  },
+                  {id: 'title', component: 'Text', text: {'@path': '/title'}},
+                  {id: 'when', component: 'Text', text: {'@path': '/time'}},
+                  {id: 'travel', component: 'Text', text: {'@path': '/travelNote'}},
+                  {id: 'place_in_person', component: 'Text', text: {'@path': '/place'}},
+                  {id: 'send_label', component: 'Text', text: 'Send invite'},
+                  {
+                    id: 'send',
+                    component: 'Button',
+                    child: 'send_label',
+                    action: {event: {name: 'send_invite'}},
+                  },
+                ],
+              },
+            },
+            {
+              version: '1.0',
+              updateDataModel: {
+                surfaceId: 'invite',
+                path: '/',
+                value: {
+                  title: 'Lunch with Priya',
+                  time: 'Thu 12:45',
+                  travelNote: '6 min walk from Pier 57',
+                  place: 'Luna Noodle Bar',
+                },
+              },
+            },
+          ],
+          booked: [
+            {
+              version: '1.0',
+              createSurface: {
+                surfaceId: 'booked',
+                catalogId: CAT,
+                components: [
+                  {id: 'root', component: 'Card', child: 'root_child'},
+                  {
+                    id: 'root_child',
+                    component: 'Column',
+                    children: [
+                      'root_child_children_0',
+                      'root_child_children_1',
+                      'root_child_children_2',
+                    ],
+                  },
+                  {id: 'root_child_children_0', component: 'Text', text: 'Booked'},
+                  {id: 'root_child_children_1', component: 'Text', text: {'@path': '/restaurant'}},
+                  {id: 'root_child_children_2', component: 'Text', text: {'@path': '/time'}},
+                ],
+              },
+            },
+            {
+              version: '1.0',
+              updateDataModel: {
+                surfaceId: 'booked',
+                path: '/',
+                value: {restaurant: 'Luna Noodle Bar', time: '12:45'},
+              },
+            },
+          ],
+        };
+
+        /* ---------- a tiny Basic-catalog renderer for the subset used here ---------- */
+        function surfaceOf(msgs) {
+          const comps = {};
+          let data = {};
+          for (const m of msgs) {
+            const list = m.createSurface?.components || m.updateComponents?.components || [];
+            list.forEach(c => (comps[c.id] = c));
+            if (m.updateDataModel) data = m.updateDataModel.value;
+          }
+          return {comps, data};
+        }
+        function val(v, data) {
+          if (v && typeof v === 'object' && '@path' in v) return data[v['@path'].slice(1)] ?? '';
+          return v ?? '';
+        }
+        function renderNode(id, s, opts, depth = {first: true}) {
+          const c = s.comps[id];
+          if (!c) return '';
+          switch (c.component) {
+            case 'Card':
+              return `<div class="a2-card">${renderNode(c.child, s, opts, depth)}</div>`;
+            case 'Column':
+            case 'Row':
+              return `<div class="${c.component === 'Row' ? 'a2-row' : 'a2-col'}">${c.children
+                .map(k => renderNode(k, s, opts, depth))
+                .join('')}</div>`;
+            case 'Text': {
+              const t = val(c.text, s.data);
+              if (!t) return '';
+              const cls = depth.first ? 'a2-text first' : 'a2-text';
+              depth.first = false;
+              return `<div class="${cls}">${esc(t)}</div>`;
+            }
+            case 'Button': {
+              const label = val(s.comps[c.child]?.text, s.data);
+              const off = opts.disabled?.includes(c.id);
+              return `<button class="a2-btn" ${off ? 'disabled' : ''} tabindex="-1">${esc(label)}${
+                opts.checked?.includes(c.id) ? ' ✓' : ''
+              }</button>`;
+            }
+            case 'DateTimeInput': {
+              const v = String(val(c.value, s.data)).replace('T', ' ');
+              return `<label class="a2-dt">${esc(val(c.label, s.data))}<span>${esc(v)}</span></label>`;
+            }
+          }
+          return '';
+        }
+        const render = (msgs, opts = {}) => renderNode('root', surfaceOf(msgs), opts);
+
+        /* ---------- technique cards ---------- */
+        const q = (id, text, a, no) =>
+          `<div class="q"><span class="id">${esc(id)}</span><span>${esc(text)}</span><span class="a ${
+            no ? 'no' : ''
+          }">${esc(a)}</span></div>`;
+        const lane = (k, body) => `<div class="lane"><div class="k">${k}</div>${body}</div>`;
+        const TECH = [
+          {
+            n: 1,
+            name: 'Cascade router',
+            api: 'cascade.DecisionCascadeRouter',
+            when: 'Use first, on every turn',
+            kid: 'Before the chef starts, the helper checks: does this even need a plate? Then it hands the chef only the ingredients this dish needs.',
+            table: `<div class="chips">${ALL.map(c => `<span class="chip">${c}</span>`).join('')}</div><div class="note">The user's message and all 18 Basic catalog components.</div>`,
+            asks:
+              q('gate:needs_ui', 'Does this need a UI?', 'yes 0.93') +
+              q('route:tier', 'Which route?', 'pruned catalog') +
+              q('prune:0:Slider', 'Keep Slider? (one per component, 18 in all)', 'no', true) +
+              q('prune:0:DateTimeInput', 'Keep DateTimeInput?', 'yes'),
+            out: `<div class="chips">${ALL.map(c => `<span class="chip ${KEPT.includes(c) ? 'dec' : 'off'}">${c}</span>`).join('')}</div><div class="note">8 of 18 kept. The chef writes the free-form part in Express from a prompt with 8 components. Other routes: text only, a ready template, or the full catalog.</div>`,
+          },
+          {
+            n: 2,
+            name: 'Tool-pointer binder',
+            api: 'binder.ToolPointerBinder',
+            when: 'Use when a tool returns JSON',
+            kid: 'A crate arrives. The helper picks the right plate and says which item goes in each spot. The chef never touches it.',
+            table: `<div class="json">find_tables() →
+{
+  "name": "Luna Noodle Bar",
+  "walkMinutes": 6,
+  "nextTable": "12:45",
+  "partySize": 2,
+  <span class="x">"apiKey": "sk-…"</span>   ← removed first
+}</div><div class="note" style="margin-top:8px">Plus a <code>@macro TableOption</code> you wrote, with 7 slots: restaurant, walk_minutes, table_time, party_size, outdoor, density, on_book.</div>`,
+            asks:
+              q('select:target', 'Which card fits this data?', 'TableOption') +
+              q('bind:…:restaurant', 'Which field is the restaurant?', '/name') +
+              q('bind:…:table_time', 'Which field is the table time?', '/nextTable') +
+              q('bind:…:outdoor', 'Outdoor seating?', 'no', true) +
+              q('bind:…:on_book', 'Which action for the button?', 'book_table') +
+              `<div class="note">8 questions in one batch: 1 target and 7 slots.</div>`,
+            out:
+              render(M.tables) +
+              `<div class="note">createSurface, updateComponents (Card, Column, 3 Text, Button), updateDataModel. No LLM call.</div>`,
+          },
+          {
+            n: 3,
+            name: 'Gated template',
+            api: 'gated.GatedTemplateEvaluator',
+            when: 'Use when you designed the screen',
+            kid: 'The signature plate always looks the same. The helper only flips the switches: sauce on the side? fries or salad?',
+            table: `<div class="wire"><div>Card › Column</div><div>title</div><div>when</div><div class="sw">travel  ·  a2ui_gate</div><div class="sw">place_in_person  ·  a2ui_variant</div><div class="sw">place_video  ·  a2ui_variant</div><div>Send invite button</div></div><div class="note">A valid A2UI v1.0 template you wrote, with switches in <code>@metadata.extensions</code>.</div>`,
+            asks:
+              q('gate:travel', 'Show travel time? (in person, after another meeting)', 'yes 0.91') +
+              q('variant:location', 'Where does this meeting happen?', 'in_person 0.86'),
+            out:
+              `<div class="wire" style="margin-bottom:8px"><div>title</div><div>when</div><div class="sw">travel ✓</div><div class="sw">place_in_person ✓</div><div class="cut">place_video</div><div>Send invite button</div></div>` +
+              render(M.invite),
+          },
+          {
+            n: 4,
+            name: 'Prose upgrader',
+            api: 'prose.ProseSurfaceUpgrader',
+            when: 'Use when your agent answers in text',
+            kid: 'The waiter listens to the chat. When something worth a card comes up, it brings one. Otherwise it stays out of the way.',
+            table: `<div class="bubble">You're booked at <mark>Luna Noodle Bar</mark> at <mark>12:45</mark>. I'll add it to your calendar.</div><div class="note">Text the LLM already wrote, plus your <code>booking</code> template with typed fields.</div>`,
+            asks:
+              q('gate:has_structured_content', 'Is there a concrete record in this text?', 'yes') +
+              q('select:template', 'Which card fits it?', 'booking') +
+              `<div class="note">Then an extractor pulls each field and checks it really appears in the text. If a required field is missing, no card.</div>`,
+            out: render(M.booked),
+          },
+          {
+            n: 5,
+            name: 'Predicate RPC',
+            api: 'rpc.build_predicate_agent_functions',
+            when: 'Use for a check while the user acts',
+            kid: 'Before the big red button works, the helper gives one quick nod. The question stays in the kitchen.',
+            table: `<div class="a2-card"><div class="a2-col"><div class="a2-text">Note to Priya: "Lunch? My treat"</div><button class="a2-btn" disabled tabindex="-1">Send invite</button></div></div><div class="note">A named function the agent adds to the catalog, called by the renderer.</div>`,
+            asks:
+              q('note_is_polite', 'Is this note fine to send?', 'yes') +
+              `<div class="note">Input limit 2000 chars, 5 s timeout, per-session rate limit. The client sends only the input.</div>`,
+            out: `<div class="a2-card"><div class="a2-col"><div class="a2-text">Note to Priya: "Lunch? My treat"</div><button class="a2-btn" tabindex="-1">Send invite ✓</button></div></div><div class="note">true goes back to the renderer. Illustrative: this one isn't in the trace run.</div>`,
+          },
+        ];
+        $('tech').innerHTML = TECH.map(
+          t => `<article class="tech" id="t${t.n}">
+  <div class="tech-head"><span class="badge">${t.n}</span><h3>${t.name}</h3><code class="api">${t.api}</code><span class="when">${t.when}</span></div>
+  <p style="margin:-4px 0 14px">${esc(t.kid)}</p>
+  <div class="lanes">${lane('On the table', t.table)}${lane('The helper is asked', t.asks)}${lane('Out comes', t.out)}</div>
+</article>`,
+        ).join('');
+
+        /* ---------- demo ---------- */
+        const STEPS = [
+          {
+            label: 'Start',
+            chat: [['user', 'Schedule lunch with Priya Thursday near the office']],
+            qs: null,
+          },
+          {
+            label: '1 Router',
+            chat: [
+              ['sys', 'Router: needs UI, pruned catalog, 8 of 18 components'],
+              [
+                'agent-llm',
+                'The LLM writes the scheduling form in Express, with 8 components in its prompt.',
+              ],
+            ],
+            qs: {
+              n: 1,
+              name: 'Cascade router',
+              items: [
+                ['gate:needs_ui', 'Needs a UI?', 'yes 0.93'],
+                ['route:tier', 'Which route?', 'pruned catalog'],
+              ],
+              prune: true,
+              count: 20,
+            },
+            surf: ['schedule', 'llm'],
+          },
+          {
+            label: '2 Binder',
+            chat: [
+              ['tool', 'Agent calls find_tables(near: "Pier 57", time: "Thu 12:30")'],
+              ['sys', 'Binder: apiKey removed, TableOption filled'],
+            ],
+            qs: {
+              n: 2,
+              name: 'Tool-pointer binder',
+              items: [
+                ['select:target', 'Which card?', 'TableOption'],
+                ['bind:…:restaurant', 'restaurant', '/name'],
+                ['bind:…:walk_minutes', 'walk_minutes', '6'],
+                ['bind:…:table_time', 'table_time', '12:45'],
+                ['bind:…:party_size', 'party_size', '2'],
+                ['bind:…:outdoor', 'outdoor?', 'no'],
+                ['bind:…:density', 'density', 'detailed'],
+                ['bind:…:on_book', 'on_book', 'book_table'],
+              ],
+              count: 8,
+            },
+            surf: ['tables', 'dec'],
+          },
+          {
+            label: '3 Gated',
+            chat: [['sys', 'Invite template: travel on, in-person variant, video row pruned']],
+            qs: {
+              n: 3,
+              name: 'Gated template',
+              items: [
+                ['gate:travel', 'Show travel time?', 'yes 0.91'],
+                ['variant:location', 'In person or video?', 'in_person 0.86'],
+              ],
+              count: 2,
+            },
+            surf: ['invite', 'dec', {disabled: ['send']}],
+          },
+          {
+            label: '4 Prose',
+            chat: [
+              ['user', 'Taps Book'],
+              [
+                'agent-llm',
+                "You're booked at Luna Noodle Bar at 12:45. I'll add it to your calendar.",
+              ],
+              ['sys', 'Prose upgrader: record found, booking card'],
+            ],
+            qs: {
+              n: 4,
+              name: 'Prose upgrader',
+              items: [
+                ['gate:has_structured_content', 'A record in this text?', 'yes'],
+                ['select:template', 'Which card?', 'booking'],
+              ],
+              count: 2,
+            },
+            surf: ['booked', 'dec'],
+          },
+          {
+            label: '5 RPC',
+            chat: [
+              ['user', 'Types a note: "Lunch? My treat"'],
+              ['sys', 'Renderer calls note_is_polite → true. Send invite enabled.'],
+            ],
+            qs: {
+              n: 5,
+              name: 'Predicate RPC (illustrative)',
+              items: [['note_is_polite', 'Fine to send?', 'yes']],
+              count: 1,
+            },
+            surf: null,
+          },
+        ];
+        let cur = 0,
+          timer = null;
+        function draw() {
+          $('stepper').innerHTML = STEPS.map(
+            (s, i) =>
+              `<button data-i="${i}" class="${i === cur ? 'cur' : i < cur ? 'done' : ''}" aria-current="${
+                i === cur ? 'step' : 'false'
+              }">${esc(s.label)}</button>`,
+          ).join('');
+          const done = STEPS.slice(0, cur + 1);
+          $('chat').innerHTML = done
+            .flatMap(s => s.chat)
+            .map(([who, text]) => {
+              if (who === 'user') return `<div class="msg user">${esc(text)}</div>`;
+              if (who === 'agent-llm')
+                return `<div class="msg agent"><span class="tag llm">LLM wrote this</span>${esc(text)}</div>`;
+              if (who === 'tool')
+                return `<div class="msg sys"><span class="tag">Tool call</span>${esc(text)}</div>`;
+              return `<div class="msg sys"><span class="tag dec">Decision</span>${esc(text)}</div>`;
+            })
+            .join('');
+          let total = 0;
+          $('qlog').innerHTML = done
+            .filter(s => s.qs)
+            .map(s => {
+              total += s.qs.count;
+              const g = s.qs;
+              return `<div class="qgroup"><h4><span class="badge">${g.n}</span>${esc(g.name)} · ${g.count} ${
+                g.count === 1 ? 'question' : 'questions'
+              }</h4>${g.items.map(([id, t, a]) => q(id, t, a, a === 'no')).join('')}${
+                g.prune
+                  ? `<div class="note" style="margin:0 0 4px">prune:0:&lt;Component&gt; × 18</div><div class="prune">${ALL.map(
+                      c => `<span class="chip ${KEPT.includes(c) ? 'dec' : 'off'}">${c}</span>`,
+                    ).join('')}</div>`
+                  : ''
+              }</div>`;
+            })
+            .reverse()
+            .join('');
+          $('qcount').textContent = total ? `${total} total` : '';
+          const rpcDone = cur >= 5;
+          const surfs = done.filter(s => s.surf);
+          $('screen').innerHTML = surfs.length
+            ? surfs
+                .map(s => {
+                  const [key, who, opts] = s.surf;
+                  const o = key === 'invite' && rpcDone ? {checked: ['send']} : opts || {};
+                  return `<div class="surf"><div class="who" style="color:var(--${who === 'llm' ? 'llm' : 'dec'})">${
+                    who === 'llm' ? 'Written by the LLM (Express)' : 'Built from decisions'
+                  } · surface "${key}"</div>${render(M[key], o)}</div>`;
+                })
+                .reverse()
+                .join('')
+            : '<div class="note">Nothing on screen yet.</div>';
+          $('c-q').textContent = total;
+          $('c-dec').textContent = surfs.filter(s => s.surf[1] === 'dec').length;
+          $('c-llm').textContent = surfs.filter(s => s.surf[1] === 'llm').length;
+          $('json').textContent = surfs
+            .flatMap(s => M[s.surf[0]])
+            .map(m => JSON.stringify(m))
+            .join('\n');
+          $('prev').disabled = cur === 0;
+          $('next').disabled = cur === STEPS.length - 1;
+        }
+        const go = i => {
+          cur = Math.max(0, Math.min(STEPS.length - 1, i));
+          draw();
+        };
+        const stop = () => {
+          clearInterval(timer);
+          timer = null;
+          $('play').textContent = '▶ Play';
+        };
+        $('next').onclick = () => (stop(), go(cur + 1));
+        $('prev').onclick = () => (stop(), go(cur - 1));
+        $('reset').onclick = () => (stop(), go(0));
+        $('stepper').onclick = e => {
+          const b = e.target.closest('button');
+          if (b) (stop(), go(+b.dataset.i));
+        };
+        $('play').onclick = () => {
+          if (timer) return stop();
+          if (cur === STEPS.length - 1) go(0);
+          $('play').textContent = '❚❚ Pause';
+          timer = setInterval(() => {
+            if (cur >= STEPS.length - 1) return stop();
+            go(cur + 1);
+          }, 2200);
+        };
+        draw();
+      }
+    </script>
+  </body>
+</html>
