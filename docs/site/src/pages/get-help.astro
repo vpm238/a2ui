@@ -16,9 +16,19 @@
  */
 import '../styles/tokens.css';
 
+import assetsManifest from '../../assets-manifest.json';
+import MarketingHead from '../components/MarketingHead.astro';
 import StarlightHeader from '../components/StarlightHeader.astro';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+function releaseAsset(id: string): string {
+  const asset = (assetsManifest.assets as Record<string, {filename: string}>)[id];
+  if (!asset) {
+    throw new Error(`Missing "${id}" in docs/site/assets-manifest.json.`);
+  }
+  return `${base}/docs-assets/${asset.filename}`;
+}
 
 interface ConsultantEntry {
   slug: string;
@@ -27,6 +37,8 @@ interface ConsultantEntry {
   domain: string;
   logoLight: string;
   logoDark: string;
+  logoWidth: number;
+  logoNaturalHeight: number;
   logoHeight: number;
   appName: string;
   appTagline: string;
@@ -50,22 +62,56 @@ interface ConsultantEntry {
 
 const consultants: ConsultantEntry[] = [
   {
+    slug: 'copilotkit',
+    agency: 'CopilotKit',
+    agencyUrl: 'https://go.copilotkit.ai/a2ui1.0-copilotkit',
+    domain: 'Developer tools',
+    logoLight: releaseAsset('get-help/copilotkit/logo-light'),
+    logoDark: releaseAsset('get-help/copilotkit/logo-dark'),
+    logoWidth: 120,
+    logoNaturalHeight: 28,
+    logoHeight: 25,
+    appName: 'A2UI Playground',
+    appTagline: 'Live multi-catalog generative UI',
+    summary:
+      'Streams A2UI Express and JSON surfaces from Gemini Flash over AG-UI while a side-by-side inspector displays the compiled wire operations. Switches live between CopilotKit Standard, shadcn/ui, Material 3 Expressive, and custom catalogs without re-running the agent.',
+    stack: 'React · Next.js · A2UI Express · CopilotKit · AG-UI',
+    catalog: '69 standard + 52 playground components',
+    videoSrc: releaseAsset('get-help/copilotkit/walkthrough'),
+    videoLabel: 'Walkthrough',
+    videoCaption: 'CopilotKit · A2UI Playground live capture',
+    primaryImg: releaseAsset('get-help/copilotkit/primary'),
+    primaryAlt:
+      'CopilotKit A2UI Playground streaming a Q3 Regional Sales Performance dashboard alongside 13 lines of A2UI Express code.',
+    primaryCaption: 'Live Q3 sales dashboard rendered alongside streamed A2UI Express source.',
+    catalogImg: releaseAsset('get-help/copilotkit/catalog'),
+    catalogAlt:
+      'CopilotKit A2UI Playground component reference showing 69 standard components, 52 playground components, and 3 server macros.',
+    catalogCaption:
+      'Component reference covering 69 standard components, 52 playground additions, and 3 macros.',
+    demoUrl: 'https://go.copilotkit.ai/a2ui-playground',
+    catalogUrl: 'https://a2ui.open.bot/components',
+    repoUrl: 'https://github.com/CopilotKit/CopilotKit',
+  },
+  {
     slug: 'lr',
     agency: 'L+R',
     agencyUrl: 'https://www.levinriegner.com/integrated-offerings/a2ui-consulting-development/',
     domain: 'E-commerce',
     logoLight: `${base}/assets/consultants/logos/lr-light.svg`,
     logoDark: `${base}/assets/consultants/logos/lr-dark.svg`,
+    logoWidth: 36,
+    logoNaturalHeight: 16,
     logoHeight: 20,
     appName: 'Alder',
-    appTagline: 'Dual-screen conversational stylist',
+    appTagline: 'Conversational stylist for fashion retail',
     summary:
-      'Pairs conversational outfit search with a synchronized dressing room across dual-pane mobile and web layouts. Host code validates catalog and basket state locally, and an in-app inspector displays raw A2UI message batches.',
+      "Pairs a guided style chat with a live outfit-building 'dressing room' cart across foldable phones and web ecommerce. Host code validates catalog and bag state locally, and an in-app inspector displays raw A2UI message batches.",
     stack: 'Flutter · GenUI · Genkit Dart',
     catalog: '60 commerce components',
     videoSrc: `${base}/assets/consultants/lr-walkthrough.mp4`,
-    videoLabel: 'Preview',
-    videoCaption: 'L+R · Alder screen preview',
+    videoLabel: 'Walkthrough',
+    videoCaption: 'L+R · Alder walkthrough',
     primaryImg: `${base}/assets/consultants/lr-primary.webp`,
     primaryAlt:
       'Alder dual-screen conversational stylist showing chat discovery paired with a live dressing room panel.',
@@ -85,6 +131,8 @@ const consultants: ConsultantEntry[] = [
     domain: 'Finance',
     logoLight: `${base}/assets/consultants/logos/moonwise-light.svg`,
     logoDark: `${base}/assets/consultants/logos/moonwise-dark.svg`,
+    logoWidth: 261,
+    logoNaturalHeight: 45,
     logoHeight: 22,
     appName: 'Homeward',
     appTagline: 'Conversational home-buying planner',
@@ -116,6 +164,8 @@ const consultants: ConsultantEntry[] = [
     domain: 'Healthcare',
     logoLight: `${base}/assets/consultants/logos/oaktree-light.svg`,
     logoDark: `${base}/assets/consultants/logos/oaktree-dark.svg`,
+    logoWidth: 340,
+    logoNaturalHeight: 88,
     logoHeight: 28,
     appName: 'VitalLoop',
     appTagline: 'Personal health and vital-sign tracker',
@@ -149,6 +199,8 @@ const consultants: ConsultantEntry[] = [
     domain: 'Healthcare',
     logoLight: `${base}/assets/consultants/logos/solid-light.webp`,
     logoDark: `${base}/assets/consultants/logos/solid-dark.webp`,
+    logoWidth: 393,
+    logoNaturalHeight: 160,
     logoHeight: 26,
     appName: 'GenUI Clinic',
     appTagline: 'Pre-consultation physician workspace',
@@ -180,6 +232,8 @@ const consultants: ConsultantEntry[] = [
     domain: 'Finance',
     logoLight: `${base}/assets/consultants/logos/somnio-light.svg`,
     logoDark: `${base}/assets/consultants/logos/somnio-dark.svg`,
+    logoWidth: 156,
+    logoNaturalHeight: 48,
     logoHeight: 27,
     appName: 'Investing Companion',
     appTagline: 'Multi-state portfolio assistant',
@@ -204,12 +258,46 @@ const consultants: ConsultantEntry[] = [
     figmaUrl: 'https://www.figma.com/design/SMA3Y4sLh9D03Cp3xl37zh/A2UI-FINANCE-UI-KIT',
   },
   {
+    slug: 'soverius',
+    agency: 'Soverius AI',
+    agencyUrl: 'https://soverius.ai/',
+    domain: 'AI Engineering',
+    logoLight: releaseAsset('get-help/soverius/logo-light'),
+    logoDark: releaseAsset('get-help/soverius/logo-dark'),
+    logoWidth: 3111,
+    logoNaturalHeight: 894,
+    logoHeight: 28,
+    appName: 'A2UI Express Browser Demo',
+    appTagline: 'Local Gemma 4 UI with error recovery',
+    summary:
+      'Runs base and fine-tuned Gemma 4 models in the browser over WebGPU and the Chrome Prompt API with zero server inference. Compiles streamed A2UI Express into Angular surfaces and feeds compiler diagnostics back into local retry loops.',
+    stack: 'Angular 22 · WebGPU · Gemma 4 · A2UI Express · CopilotKit',
+    catalog: 'CopilotKit Angular Standard Catalog',
+    videoSrc: releaseAsset('get-help/soverius/walkthrough'),
+    videoLabel: 'Walkthrough',
+    videoCaption: 'Soverius AI · A2UI Express Browser Demo walkthrough',
+    primaryImg: releaseAsset('get-help/soverius/primary'),
+    primaryAlt:
+      'Soverius AI A2UI Express Browser Demo showing the three-pane Angular workbench and System prompt inspector.',
+    primaryCaption:
+      'Three-pane Angular workbench for on-device Gemma 4 inference, Express source, and live preview.',
+    catalogImg: releaseAsset('get-help/soverius/catalog'),
+    catalogAlt:
+      'Expanded System prompt inspector displaying A2UI Express component signatures from the CopilotKit Angular Standard Catalog.',
+    catalogCaption:
+      'Generated A2UI Express component signatures from the registered CopilotKit Angular Standard Catalog.',
+    demoUrl: 'https://a2ui-express-demo-8d8183.web.app/',
+    repoUrl: 'https://github.com/Soverius-AI/gemma4-a2ui-express-demo',
+  },
+  {
     slug: 'vgv',
     agency: 'Very Good Ventures',
     agencyUrl: 'https://verygood.ventures',
     domain: 'Smart home',
     logoLight: `${base}/assets/consultants/logos/vgv-light.svg`,
     logoDark: `${base}/assets/consultants/logos/vgv-dark.svg`,
+    logoWidth: 302,
+    logoNaturalHeight: 57,
     logoHeight: 24,
     appName: 'Riviera Home',
     appTagline: 'Shared kitchen wall display',
@@ -243,34 +331,11 @@ const sortedConsultants = [...consultants].sort((a, b) => a.agency.localeCompare
 <!doctype html>
 <html lang="en" data-theme="light">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Get Help | A2UI</title>
-    <meta
-      name="description"
-      content="Add the officially supported A2UI skill to your coding agent, or work with independent companies offering consulting services on A2UI."
+    <MarketingHead
+      title="Get Help | A2UI"
+      description="Add the officially supported A2UI skill to your coding agent, or work with independent companies offering consulting services on A2UI."
+      preloadImageHref={sortedConsultants[0]?.primaryImg}
     />
-    <link rel="icon" type="image/svg+xml" href={`${base}/assets/favicon.svg`} />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap"
-      rel="stylesheet"
-    />
-    <script is:inline>
-      (() => {
-        try {
-          const saved =
-            localStorage.getItem('starlight-theme') || localStorage.getItem('a2ui-theme');
-          document.documentElement.setAttribute(
-            'data-theme',
-            saved === 'dark' || saved === 'light' ? saved : 'light'
-          );
-        } catch (e) {
-          document.documentElement.setAttribute('data-theme', 'light');
-        }
-      })();
-    </script>
   </head>
 
   <body class="a2-page">
@@ -285,7 +350,7 @@ const sortedConsultants = [...consultants].sort((a, b) => a.agency.localeCompare
         <div class="a2-hero__grid-bg" aria-hidden="true"></div>
         <div class="a2-wrap c-hero__inner">
           <h1 class="a2-h1 c-h1">
-            Get help <span class="a2-h-accent">with&nbsp;A2UI.</span>
+            Get help with&nbsp;<span class="a2-h-accent">A2UI.</span>
           </h1>
 
           <div class="c-skill-bar" role="region" aria-labelledby="c-skill-heading">
@@ -335,7 +400,7 @@ const sortedConsultants = [...consultants].sort((a, b) => a.agency.localeCompare
 
           <div class="c-grid" id="c-grid">
             {
-              sortedConsultants.map((item) => (
+              sortedConsultants.map((item, cardIndex) => (
                 <article
                   class="c-card"
                   data-card
@@ -363,15 +428,21 @@ const sortedConsultants = [...consultants].sort((a, b) => a.agency.localeCompare
                       <img
                         src={item.logoLight}
                         alt={item.agency}
+                        width={item.logoWidth}
+                        height={item.logoNaturalHeight}
                         class="c-agency-logo c-agency-logo--light"
                         style={`height: ${item.logoHeight}px;`}
+                        loading={cardIndex < 2 ? undefined : 'lazy'}
                         decoding="async"
                       />
                       <img
                         src={item.logoDark}
                         alt={item.agency}
+                        width={item.logoWidth}
+                        height={item.logoNaturalHeight}
                         class="c-agency-logo c-agency-logo--dark"
                         style={`height: ${item.logoHeight}px;`}
+                        loading="lazy"
                         decoding="async"
                       />
                     </a>
@@ -487,7 +558,8 @@ const sortedConsultants = [...consultants].sort((a, b) => a.agency.localeCompare
                       >
                         <video
                           src={item.videoSrc}
-                          poster={item.primaryImg}
+                          poster={cardIndex < 2 ? item.primaryImg : undefined}
+                          data-poster={cardIndex >= 2 ? item.primaryImg : undefined}
                           width="1280"
                           height="800"
                           muted
@@ -495,7 +567,7 @@ const sortedConsultants = [...consultants].sort((a, b) => a.agency.localeCompare
                           playsinline
                           disablepictureinpicture
                           disableremoteplayback
-                          preload="metadata"
+                          preload="none"
                         />
                       </div>
                       <div
@@ -679,7 +751,7 @@ const sortedConsultants = [...consultants].sort((a, b) => a.agency.localeCompare
         <span id="c-lb-caption"></span>
         <a
           id="c-lb-agency-link"
-          href="https://a2ui.org"
+          href="https://a2ui.org/"
           target="_blank"
           rel="noopener noreferrer"
           class="c-text-link"
@@ -722,6 +794,15 @@ const sortedConsultants = [...consultants].sort((a, b) => a.agency.localeCompare
           toggle.setAttribute('aria-label', `${paused ? 'Play' : 'Pause'} ${app} video`);
         }
 
+        function ensureVideoPoster(vid) {
+          if (!vid) return;
+          const deferredPoster = vid.getAttribute('data-poster');
+          if (deferredPoster && !vid.getAttribute('poster')) {
+            vid.setAttribute('poster', deferredPoster);
+            vid.removeAttribute('data-poster');
+          }
+        }
+
         function syncVisibleVideos() {
           const vh = window.innerHeight || document.documentElement.clientHeight;
           cards.forEach((card) => {
@@ -732,6 +813,9 @@ const sortedConsultants = [...consultants].sort((a, b) => a.agency.localeCompare
             const userPaused = card.getAttribute('data-user-paused') === 'true';
             const rect = card.getBoundingClientRect();
             const inView = rect.bottom > 40 && rect.top < vh - 40;
+            if (inView) {
+              ensureVideoPoster(vid);
+            }
             if (!prefersReducedMotion && inView && onVideoTab && !userPaused) {
               vid.play().catch(() => {});
               syncToggleIcon(card, false);
@@ -742,6 +826,23 @@ const sortedConsultants = [...consultants].sort((a, b) => a.agency.localeCompare
           });
         }
 
+        if ('IntersectionObserver' in window) {
+          const posterObserver = new IntersectionObserver(
+            (entries, observer) => {
+              entries.forEach((entry) => {
+                if (!entry.isIntersecting) return;
+                const card = entry.target;
+                ensureVideoPoster(card.querySelector('video'));
+                observer.unobserve(card);
+              });
+            },
+            { rootMargin: '400px 0px' }
+          );
+          cards.forEach((card) => posterObserver.observe(card));
+        } else {
+          cards.forEach((card) => ensureVideoPoster(card.querySelector('video')));
+        }
+
         if (prefersReducedMotion) {
           cards.forEach((card) => {
             card.setAttribute('data-user-paused', 'true');
@@ -750,29 +851,46 @@ const sortedConsultants = [...consultants].sort((a, b) => a.agency.localeCompare
             syncToggleIcon(card, true);
           });
         } else {
-          syncVisibleVideos();
-          if ('IntersectionObserver' in window) {
-            const observer = new IntersectionObserver(
-              (entries) => {
-                entries.forEach((entry) => {
-                  const card = entry.target;
-                  const vid = card.querySelector('video');
-                  if (!vid) return;
-                  const activeTab = card.querySelector('.c-tab.is-active');
-                  const onVideoTab =
-                    !activeTab || activeTab.getAttribute('data-media-tab') === 'video';
-                  const userPaused = card.getAttribute('data-user-paused') === 'true';
-                  if (entry.isIntersecting && onVideoTab && !userPaused) {
-                    vid.play().catch(() => {});
-                    syncToggleIcon(card, false);
-                  } else if (!entry.isIntersecting && !vid.paused) {
-                    vid.pause();
-                  }
-                });
-              },
-              { threshold: 0.25 }
-            );
-            cards.forEach((card) => observer.observe(card));
+          const startVideoPlayback = () => {
+            syncVisibleVideos();
+            if ('IntersectionObserver' in window) {
+              const observer = new IntersectionObserver(
+                (entries) => {
+                  entries.forEach((entry) => {
+                    const card = entry.target;
+                    const vid = card.querySelector('video');
+                    if (!vid) return;
+                    const activeTab = card.querySelector('.c-tab.is-active');
+                    const onVideoTab =
+                      !activeTab || activeTab.getAttribute('data-media-tab') === 'video';
+                    const userPaused = card.getAttribute('data-user-paused') === 'true';
+                    if (entry.isIntersecting && onVideoTab && !userPaused) {
+                      ensureVideoPoster(vid);
+                      vid.play().catch(() => {});
+                      syncToggleIcon(card, false);
+                    } else if (!entry.isIntersecting && !vid.paused) {
+                      vid.pause();
+                    }
+                  });
+                },
+                { threshold: 0.25 }
+              );
+              cards.forEach((card) => observer.observe(card));
+            }
+          };
+
+          const scheduleVideoPlayback = () => {
+            if ('requestIdleCallback' in window) {
+              window.requestIdleCallback(startVideoPlayback, { timeout: 1500 });
+            } else {
+              window.setTimeout(startVideoPlayback, 250);
+            }
+          };
+
+          if (document.readyState === 'complete') {
+            scheduleVideoPlayback();
+          } else {
+            window.addEventListener('load', scheduleVideoPlayback, { once: true });
           }
         }
 
@@ -886,7 +1004,7 @@ const sortedConsultants = [...consultants].sort((a, b) => a.agency.localeCompare
           const mode = activeTab ? activeTab.getAttribute('data-media-tab') : 'video';
           const agencyName = card.getAttribute('data-agency-name') || '';
           const appName = card.getAttribute('data-app-name') || '';
-          const agencyUrl = card.getAttribute('data-agency-url') || 'https://a2ui.org';
+          const agencyUrl = card.getAttribute('data-agency-url') || 'https://a2ui.org/';
 
           lbTitle.textContent = `${agencyName} · ${appName}`;
           lbAgencyLink.textContent = `Visit ${agencyName} ↗`;

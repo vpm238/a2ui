@@ -1,0 +1,461 @@
+{
+  "host": {
+    "tier": "pruned_catalog",
+    "needs_ui": 0.93,
+    "catalog_total": 18,
+    "kept": ["Button", "Card", "Column", "DateTimeInput", "Icon", "List", "Row", "Text"],
+    "questions": [
+      {
+        "id": "gate:needs_ui",
+        "kind": "boolean",
+        "prompt": "Does this request benefit from a visual UI surface over plain text?",
+        "options": []
+      },
+      {
+        "id": "route:tier",
+        "kind": "choice",
+        "prompt": "Which rendering tier best fits this request?",
+        "options": ["pruned_catalog", "full_catalog"]
+      },
+      {
+        "id": "prune:0:Text",
+        "kind": "boolean",
+        "prompt": "Keep component 'Text' for this UI?",
+        "options": []
+      },
+      {
+        "id": "prune:0:Image",
+        "kind": "boolean",
+        "prompt": "Keep component 'Image' for this UI?",
+        "options": []
+      },
+      {
+        "id": "prune:0:Icon",
+        "kind": "boolean",
+        "prompt": "Keep component 'Icon' for this UI?",
+        "options": []
+      },
+      {
+        "id": "prune:0:Video",
+        "kind": "boolean",
+        "prompt": "Keep component 'Video' for this UI?",
+        "options": []
+      },
+      {
+        "id": "prune:0:AudioPlayer",
+        "kind": "boolean",
+        "prompt": "Keep component 'AudioPlayer' for this UI?",
+        "options": []
+      },
+      {
+        "id": "prune:0:Row",
+        "kind": "boolean",
+        "prompt": "Keep component 'Row' (A layout component that arranges its children horizontally. To create a grid layout, nest Columns within this Row.) for this UI?",
+        "options": []
+      },
+      {
+        "id": "prune:0:Column",
+        "kind": "boolean",
+        "prompt": "Keep component 'Column' (A layout component that arranges its children vertically. To create a grid layout, nest Rows within this Column.) for this UI?",
+        "options": []
+      },
+      {
+        "id": "prune:0:List",
+        "kind": "boolean",
+        "prompt": "Keep component 'List' for this UI?",
+        "options": []
+      },
+      {
+        "id": "prune:0:Card",
+        "kind": "boolean",
+        "prompt": "Keep component 'Card' for this UI?",
+        "options": []
+      },
+      {
+        "id": "prune:0:Tabs",
+        "kind": "boolean",
+        "prompt": "Keep component 'Tabs' for this UI?",
+        "options": []
+      },
+      {
+        "id": "prune:0:Modal",
+        "kind": "boolean",
+        "prompt": "Keep component 'Modal' for this UI?",
+        "options": []
+      },
+      {
+        "id": "prune:0:Divider",
+        "kind": "boolean",
+        "prompt": "Keep component 'Divider' for this UI?",
+        "options": []
+      },
+      {
+        "id": "prune:0:Button",
+        "kind": "boolean",
+        "prompt": "Keep component 'Button' for this UI?",
+        "options": []
+      },
+      {
+        "id": "prune:0:TextField",
+        "kind": "boolean",
+        "prompt": "Keep component 'TextField' for this UI?",
+        "options": []
+      },
+      {
+        "id": "prune:0:CheckBox",
+        "kind": "boolean",
+        "prompt": "Keep component 'CheckBox' for this UI?",
+        "options": []
+      },
+      {
+        "id": "prune:0:ChoicePicker",
+        "kind": "boolean",
+        "prompt": "Keep component 'ChoicePicker' (A component that allows selecting one or more options from a list.) for this UI?",
+        "options": []
+      },
+      {
+        "id": "prune:0:Slider",
+        "kind": "boolean",
+        "prompt": "Keep component 'Slider' for this UI?",
+        "options": []
+      },
+      {
+        "id": "prune:0:DateTimeInput",
+        "kind": "boolean",
+        "prompt": "Keep component 'DateTimeInput' for this UI?",
+        "options": []
+      }
+    ],
+    "reason": "selected_pruned_catalog"
+  },
+  "receiving": {
+    "target": "urn:demo:macros:TableOption",
+    "calls": 1,
+    "bindings": {
+      "restaurant": {
+        "@path": "/name"
+      },
+      "walk_minutes": 6,
+      "table_time": "12:45",
+      "party_size": 2,
+      "outdoor": false,
+      "density": "detailed",
+      "on_book": {
+        "event": {
+          "name": "book_table"
+        }
+      }
+    },
+    "questions": [
+      {
+        "id": "select:target",
+        "kind": "choice",
+        "prompt": "Select the best UI target for this tool output, or none.",
+        "options": ["urn:demo:macros:TableOption"]
+      },
+      {
+        "id": "bind:urn:demo:macros:TableOption:restaurant",
+        "kind": "choice",
+        "prompt": "Bind payload pointer for 'restaurant' of 'TableOption'.",
+        "options": ["/name", "/nextTable"]
+      },
+      {
+        "id": "bind:urn:demo:macros:TableOption:walk_minutes",
+        "kind": "choice",
+        "prompt": "Bind payload pointer for 'walk_minutes' of 'TableOption'.",
+        "options": ["/walkMinutes", "/partySize"]
+      },
+      {
+        "id": "bind:urn:demo:macros:TableOption:table_time",
+        "kind": "choice",
+        "prompt": "Bind payload pointer for 'table_time' of 'TableOption'.",
+        "options": ["/name", "/nextTable"]
+      },
+      {
+        "id": "bind:urn:demo:macros:TableOption:party_size",
+        "kind": "choice",
+        "prompt": "Bind payload pointer for 'party_size' of 'TableOption'.",
+        "options": ["/walkMinutes", "/partySize"]
+      },
+      {
+        "id": "bind:urn:demo:macros:TableOption:outdoor",
+        "kind": "boolean",
+        "prompt": "Should boolean parameter 'outdoor' of 'TableOption' be true?",
+        "options": []
+      },
+      {
+        "id": "bind:urn:demo:macros:TableOption:density",
+        "kind": "choice",
+        "prompt": "Select enum value for 'density' of 'TableOption'.",
+        "options": ["compact", "detailed"]
+      },
+      {
+        "id": "bind:urn:demo:macros:TableOption:on_book",
+        "kind": "choice",
+        "prompt": "Select action for 'on_book' of 'TableOption'.",
+        "options": ["book_table"]
+      }
+    ],
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "tables",
+          "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+        }
+      },
+      {
+        "version": "1.0",
+        "updateComponents": {
+          "surfaceId": "tables",
+          "components": [
+            {
+              "component": "Text",
+              "id": "root__text_1",
+              "text": {
+                "@path": "/name"
+              },
+              "variant": "body"
+            },
+            {
+              "component": "Text",
+              "id": "root__text_2",
+              "text": "6 min walk - table at 12:45 for 2",
+              "variant": "body"
+            },
+            {
+              "component": "Text",
+              "id": "root__text_3",
+              "text": "Book",
+              "variant": "body"
+            },
+            {
+              "component": "Button",
+              "id": "root__button_1",
+              "child": "root__text_3",
+              "variant": "default",
+              "action": {
+                "event": {
+                  "name": "book_table"
+                }
+              }
+            },
+            {
+              "component": "Column",
+              "id": "root__column_1",
+              "children": ["root__text_1", "root__text_2", "root__button_1"],
+              "justify": "start",
+              "align": "stretch"
+            },
+            {
+              "component": "Card",
+              "id": "root",
+              "child": "root__column_1"
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "tables",
+          "path": "/",
+          "value": {
+            "name": "Luna Noodle Bar",
+            "walkMinutes": 6,
+            "nextTable": "12:45",
+            "partySize": 2
+          }
+        }
+      }
+    ],
+    "tool_json": {
+      "name": "Luna Noodle Bar",
+      "walkMinutes": 6,
+      "nextTable": "12:45",
+      "partySize": 2,
+      "apiKey": "sk_live_\u2026"
+    }
+  },
+  "house": {
+    "questions": [
+      {
+        "id": "gate:travel",
+        "kind": "boolean",
+        "prompt": "Show travel time when the meeting is in person and follows another meeting.",
+        "options": []
+      },
+      {
+        "id": "variant:location",
+        "kind": "choice",
+        "prompt": "Where does this meeting happen?",
+        "options": ["in_person", "video"]
+      }
+    ],
+    "pruned": ["place_video"],
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "invite",
+          "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+        }
+      },
+      {
+        "version": "1.0",
+        "updateComponents": {
+          "surfaceId": "invite",
+          "components": [
+            {
+              "id": "root",
+              "component": "Card",
+              "child": "col"
+            },
+            {
+              "id": "col",
+              "component": "Column",
+              "children": ["title", "when", "travel", "place_in_person", "send"]
+            },
+            {
+              "id": "title",
+              "component": "Text",
+              "text": {
+                "@path": "/title"
+              }
+            },
+            {
+              "id": "when",
+              "component": "Text",
+              "text": {
+                "@path": "/time"
+              }
+            },
+            {
+              "id": "travel",
+              "component": "Text",
+              "text": {
+                "@path": "/travelNote"
+              }
+            },
+            {
+              "id": "place_in_person",
+              "component": "Text",
+              "text": {
+                "@path": "/place"
+              }
+            },
+            {
+              "id": "send_label",
+              "component": "Text",
+              "text": "Send invite"
+            },
+            {
+              "id": "send",
+              "component": "Button",
+              "child": "send_label",
+              "action": {
+                "event": {
+                  "name": "send_invite"
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "invite",
+          "path": "/",
+          "value": {
+            "title": "Lunch with Priya",
+            "time": "Thu 12:45",
+            "travelNote": "6 min walk from Pier 57",
+            "place": "Luna Noodle Bar"
+          }
+        }
+      }
+    ]
+  },
+  "waiter": {
+    "prose": "Done! I booked Luna Noodle Bar for you and Priya at 12:45. It's a 6 minute walk from Pier 57.",
+    "abstained": false,
+    "questions": [
+      {
+        "id": "gate:has_structured_content",
+        "kind": "boolean",
+        "prompt": "Does this response contain specific, concrete structured record values rather than general advice, definitions, or conversation?",
+        "options": []
+      },
+      {
+        "id": "select:template",
+        "kind": "choice",
+        "prompt": "Select the matching UI template for the concrete record in this response, or none.",
+        "options": ["booking"]
+      }
+    ],
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "booked",
+          "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+          "components": [
+            {
+              "id": "root",
+              "component": "Card",
+              "child": "root_child"
+            },
+            {
+              "id": "root_child",
+              "component": "Column",
+              "children": [
+                "root_child_children_0",
+                "root_child_children_1",
+                "root_child_children_2",
+                "root_child_children_3"
+              ]
+            },
+            {
+              "id": "root_child_children_0",
+              "component": "Text",
+              "text": "Booked"
+            },
+            {
+              "id": "root_child_children_1",
+              "component": "Text",
+              "text": {
+                "@path": "/restaurant"
+              }
+            },
+            {
+              "id": "root_child_children_2",
+              "component": "Text",
+              "text": {
+                "@path": "/time"
+              }
+            },
+            {
+              "id": "root_child_children_3",
+              "component": "Text",
+              "text": {
+                "@path": "/guests"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "booked",
+          "path": "/",
+          "value": {
+            "restaurant": "Luna Noodle Bar",
+            "time": "12:45"
+          }
+        }
+      }
+    ]
+  }
+}

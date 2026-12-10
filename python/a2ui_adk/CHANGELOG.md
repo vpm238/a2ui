@@ -1,5 +1,20 @@
 ## Unreleased
 
+## 0.4.0 (2026-12-02)
+
+- `A2uiEventConverter`, `A2uiSubagentMap`, `a2ui_rpc_callback` and
+  `a2ui_rpc_interceptor` work with `a2a-sdk` 1.x as well as 0.3. The `a2a`
+  extra now needs `a2ui-a2a>0.4.0`; with `a2a-sdk` 1.x, use
+  `google-adk>=2.14.0`.
+  [#4418](https://github.com/a2ui-project/a2ui/pull/4418)
+- `A2uiSubagentMap.update_from_server_event` accepts a surface that its owner
+  creates again, as ADK's `RemoteA2aAgent` with `a2a-sdk` 1.x delivers a part
+  in both a status update and the final artifact. Creating a surface that
+  another agent owns still raises `SurfaceIdAlreadyExistsError`.
+  [#4418](https://github.com/a2ui-project/a2ui/pull/4418)
+
+## 0.3.0 (2026-11-10)
+
 - `a2ui_rpc_callback` takes `renderer_calls`, a provider of the session's
   `RendererFunctionCalls` such as `A2uiRendererCallsStore.get`, and `catalogs`
   becomes optional (pass one or both). The callback processes each message
@@ -40,6 +55,11 @@
   `before_model_callback` that does the same for agents without the toolset.
   It needs the `a2a` extra.
   [#3795](https://github.com/a2ui-project/a2ui/pull/3795)
+- Package dependencies updated to require `a2ui-agent-sdk>0.10.0` and
+  `a2ui-a2a>0.2.0` (for the `a2a` extra).
+
+## 0.2.0 (2026-11-02)
+
 - **BREAKING CHANGE**: `GenAIFileResolver` is removed, along with the
   `FileResolver` it extended in `a2ui-agent-sdk`.
   [#3731](https://github.com/a2ui-project/a2ui/pull/3731)

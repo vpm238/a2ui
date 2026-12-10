@@ -1,0 +1,1158 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Typeahead UI demo</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* VOICE  occasion: a playful launch demo for developers, toy-box warmth with product-grade cards
+   IDEA   a toy playroom: a little helper snaps UI bricks onto your sentence as you type
+   PICTURE the live composer with cards assembling under it, plus a decision log of questions asked
+   COLOUR  warm white ground, brick red, sky blue, sunflower yellow, leaf green as the four brick colours
+   TYPE    Fredoka for titles and bricks, Nunito for text
+   LAYOUT  title band, then composer (left, wide) and decision log (right); stacks below 760px */
+      :root {
+        color-scheme: light dark;
+        --bg: light-dark(#fffaf2, #171512);
+        --card: light-dark(#ffffff, #221f1b);
+        --ink: light-dark(#22201c, #f3eee6);
+        --mute: light-dark(#6b645a, #b3aa9c);
+        --line: light-dark(#e9e0d2, #3a352e);
+        --red: #e3402f;
+        --blue: #2f7de1;
+        --yel: #f6b81a;
+        --grn: #2e9b5a;
+        --pur: #8a5cd6;
+        --ghost: light-dark(#f3ede3, #2b2722);
+      }
+      :root[data-theme='light'] {
+        color-scheme: light;
+      }
+      :root[data-theme='dark'] {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      html,
+      body {
+        margin: 0;
+      }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.55 Nunito,
+          system-ui,
+          sans-serif;
+        overflow-x: clip;
+      }
+      h1,
+      h2,
+      h3,
+      .brick,
+      .chip b {
+        font-family: Fredoka, Nunito, sans-serif;
+        font-weight: 600;
+      }
+      h1 {
+        font-size: clamp(32px, 5vw, 48px);
+        line-height: 1.05;
+        letter-spacing: -0.02em;
+        margin: 0 0 8px;
+        text-wrap: balance;
+      }
+      h2 {
+        font-size: clamp(26px, 3.6vw, 36px);
+        line-height: 1.1;
+        margin: 0 0 6px;
+      }
+      h3 {
+        font-size: 18px;
+        margin: 0;
+      }
+      p {
+        margin: 0 0 10px;
+        max-width: 68ch;
+      }
+      .band {
+        padding: clamp(24px, 4vw, 56px) max(5vw, 16px);
+      }
+      .wrap {
+        max-width: 1240px;
+        margin: 0 auto;
+      }
+      .top {
+        background: var(--yel);
+        color: #22201c;
+      }
+      .top p {
+        color: #3b352c;
+      }
+      .note {
+        font-size: 13px;
+        color: var(--mute);
+      }
+      .top .note {
+        color: #4a4236;
+      }
+      .stage {
+        display: grid;
+        grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+        gap: 20px;
+        align-items: start;
+      }
+      .panel {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 16px;
+      }
+      .presets {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      button {
+        font: inherit;
+        cursor: pointer;
+        min-height: 44px;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background: var(--card);
+        color: var(--ink);
+        padding: 0 14px;
+      }
+      button:focus-visible,
+      input:focus-visible {
+        outline: 3px solid var(--blue);
+        outline-offset: 2px;
+      }
+      button[aria-pressed='true'] {
+        background: var(--ink);
+        color: var(--bg);
+        border-color: var(--ink);
+      }
+      .composer {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        border: 2px solid var(--ink);
+        border-radius: 16px;
+        padding: 6px 6px 6px 14px;
+        background: var(--card);
+      }
+      .composer input {
+        flex: 1;
+        font: inherit;
+        font-size: 18px;
+        border: 0;
+        background: transparent;
+        color: var(--ink);
+        min-height: 44px;
+        outline: none;
+      }
+      .play {
+        background: var(--red);
+        color: #fff;
+        border-color: var(--red);
+        font-weight: 700;
+      }
+      .cards {
+        display: grid;
+        gap: 12px;
+        margin-top: 14px;
+        min-height: 420px;
+        align-content: start;
+      }
+      .card {
+        border-radius: 16px;
+        padding: 14px;
+        background: var(--ghost);
+        border: 2px dashed var(--line);
+        transition:
+          transform 0.25s ease,
+          opacity 0.25s ease;
+      }
+      .card.on {
+        background: var(--card);
+        border: 2px solid var(--line);
+        border-left-width: 8px;
+      }
+      .card.new {
+        transform: translateY(-6px);
+      }
+      .k-intent {
+        border-left-color: var(--yel) !important;
+      }
+      .k-who {
+        border-left-color: var(--blue) !important;
+      }
+      .k-when {
+        border-left-color: var(--grn) !important;
+      }
+      .k-where {
+        border-left-color: var(--red) !important;
+      }
+      .k-act {
+        border-left-color: var(--pur) !important;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+      .chip {
+        display: inline-flex;
+        gap: 6px;
+        align-items: center;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 6px 12px;
+        background: var(--card);
+        font-size: 15px;
+        min-height: 40px;
+      }
+      .chip.sel {
+        border: 2px solid var(--blue);
+      }
+      .chip small {
+        color: var(--mute);
+      }
+      .slots {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 4px 12px;
+        margin-top: 8px;
+        font-size: 15px;
+      }
+      .slots .t {
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+        color: var(--mute);
+      }
+      .slots .busy {
+        color: var(--mute);
+      }
+      .slots .pick {
+        font-weight: 700;
+        color: var(--grn);
+      }
+      .rest {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        gap: 6px 12px;
+        font-size: 15px;
+        margin-top: 8px;
+        align-items: center;
+      }
+      .rest .n {
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      .rest .best {
+        font-weight: 700;
+      }
+      .why {
+        font-size: 14px;
+        color: var(--mute);
+        margin-top: 8px;
+      }
+      .send {
+        background: var(--pur);
+        color: #fff;
+        border-color: var(--pur);
+        font-weight: 700;
+      }
+      .warn {
+        margin-top: 10px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        background: color-mix(in srgb, var(--yel) 22%, var(--card));
+        font-size: 15px;
+      }
+      .log {
+        max-height: 620px;
+        overflow: auto;
+      }
+      .log ol {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 8px;
+      }
+      .log li {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 8px 10px;
+        font-size: 14px;
+      }
+      .log .q {
+        font-weight: 700;
+      }
+      .bar {
+        height: 8px;
+        border-radius: 4px;
+        background: var(--line);
+        margin: 6px 0 2px;
+        overflow: hidden;
+      }
+      .bar i {
+        display: block;
+        height: 100%;
+        background: var(--blue);
+      }
+      .meta {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        color: var(--mute);
+        font-size: 13px;
+      }
+      .tot {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .tot div {
+        background: var(--ghost);
+        border-radius: 12px;
+        padding: 8px 10px;
+      }
+      .tot b {
+        display: block;
+        font:
+          600 26px/1.1 Fredoka,
+          sans-serif;
+      }
+      .tot span {
+        font-size: 13px;
+        color: var(--mute);
+      }
+      .brick {
+        display: inline-flex;
+        align-items: center;
+        border-radius: 8px;
+        padding: 2px 8px;
+        font-size: 12px;
+        color: #fff;
+        white-space: nowrap;
+      }
+      .b-guess {
+        background: var(--yel);
+        color: #22201c;
+      }
+      .b-gate {
+        background: var(--red);
+      }
+      .b-sort {
+        background: var(--blue);
+      }
+      .b-house {
+        background: var(--grn);
+      }
+      .b-pop {
+        background: var(--pur);
+      }
+      .b-ask {
+        background: #22201c;
+      }
+      :root[data-theme='dark'] .b-ask {
+        background: #f3eee6;
+        color: #22201c;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme='light']) .b-ask {
+          background: #f3eee6;
+          color: #22201c;
+        }
+      }
+      .lane {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 10px;
+        margin-top: 18px;
+      }
+      .st {
+        display: grid;
+        grid-template-rows: auto 1fr;
+        gap: 8px;
+      }
+      .st h3 {
+        font-size: 15px;
+        color: var(--mute);
+        font-family: Nunito, sans-serif;
+        font-weight: 700;
+      }
+      .tog {
+        display: block;
+        text-align: left;
+        width: 100%;
+        padding: 12px;
+        border-radius: 14px;
+        border: 2px solid var(--line);
+        background: var(--card);
+        min-height: 150px;
+      }
+      .tog b {
+        display: block;
+        font:
+          600 19px/1.15 Fredoka,
+          sans-serif;
+        margin-bottom: 6px;
+      }
+      .tog span {
+        font-size: 14px;
+        color: var(--mute);
+        display: block;
+      }
+      .tog[aria-pressed='true'] {
+        color: #fff;
+        border-color: transparent;
+      }
+      .tog[aria-pressed='true'] span {
+        color: inherit;
+        opacity: 0.92;
+      }
+      .tog.c-guess[aria-pressed='true'] {
+        background: var(--yel);
+        color: #22201c;
+      }
+      .tog.c-gate[aria-pressed='true'] {
+        background: var(--red);
+      }
+      .tog.c-sort[aria-pressed='true'] {
+        background: var(--blue);
+      }
+      .tog.c-house[aria-pressed='true'] {
+        background: var(--grn);
+      }
+      .tog.c-pop[aria-pressed='true'] {
+        background: var(--pur);
+      }
+      .tog.c-ask[aria-pressed='true'] {
+        background: #22201c;
+      }
+      .jobs {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 20px;
+        margin-top: 20px;
+      }
+      .jobs ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 6px;
+      }
+      .jobs li {
+        padding: 8px 12px;
+        border-radius: 10px;
+        background: var(--ghost);
+        font-size: 15px;
+      }
+      .jobs li.done {
+        text-decoration: line-through;
+        color: var(--mute);
+      }
+      .jobs li.plus {
+        background: color-mix(in srgb, var(--grn) 18%, var(--card));
+      }
+      .big {
+        font:
+          600 clamp(40px, 7vw, 64px)/1 Fredoka,
+          sans-serif;
+      }
+      @media (max-width: 980px) {
+        .lane {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 760px) {
+        .stage,
+        .jobs {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .log {
+          max-height: none;
+        }
+      }
+      @media (max-width: 480px) {
+        .lane {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .tot b {
+          font-size: 21px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .card {
+          transition: none;
+        }
+        .card.new {
+          transform: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="band top">
+      <div class="wrap">
+        <h1>Typeahead UI: the screen builds itself while you type</h1>
+        <p>
+          A small decision model answers quick yes/no and pick-one questions about your half-written
+          sentence. Each answer snaps one A2UI card into place, and the big model is not called at
+          all.
+        </p>
+        <p class="note">
+          Illustration prototype. The answers below come from scripted rules in this page, not from
+          a live model. Sample people, places and times.
+        </p>
+      </div>
+    </header>
+
+    <main>
+      <section class="band">
+        <div class="wrap stage">
+          <div>
+            <div class="presets" role="group" aria-label="Example sentences" id="presets"></div>
+            <form class="composer" id="form">
+              <input
+                id="draft"
+                autocomplete="off"
+                aria-label="Message draft"
+                placeholder="Start typing, or press Play"
+              />
+              <button type="button" class="play" id="play">Play</button>
+            </form>
+            <div class="cards" id="cards" aria-live="polite"></div>
+          </div>
+          <aside class="panel log" aria-label="Decision log">
+            <div class="tot">
+              <div><b id="tQ">0</b><span>questions asked</span></div>
+              <div><b id="tMs">0 ms</b><span>decision time</span></div>
+              <div><b>0</b><span>big-model calls</span></div>
+            </div>
+            <h3>What the helper asked</h3>
+            <p class="note">Newest first. Bars show the winning answer's probability.</p>
+            <ol id="log"></ol>
+          </aside>
+        </div>
+      </section>
+
+      <section class="band" style="background: var(--ghost)">
+        <div class="wrap">
+          <h2>Snap the bricks together</h2>
+          <p>
+            Every strategy is a brick that clicks onto one spot in an agent turn. They don't replace
+            each other. Each one you add takes a job off the big model or gives your app a new
+            trick.
+          </p>
+          <div class="lane" id="lane"></div>
+          <div class="jobs">
+            <div>
+              <h3 style="margin-bottom: 8px">Jobs the big model still does on this turn</h3>
+              <ul id="jobs"></ul>
+            </div>
+            <div>
+              <div class="big" id="left">6 of 6</div>
+              <p id="leftTxt">jobs still on the big model.</p>
+              <p class="note">
+                Yellow (guess-ahead) is an idea we are exploring. The other five bricks ship in
+                <code>a2ui-agent-experimental</code> 0.1.0.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      {
+        const $ = id => document.getElementById(id);
+        const esc = s =>
+          String(s).replace(
+            /[&<>"']/g,
+            c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c],
+          );
+        const presets = [
+          {
+            id: 'lunch',
+            label: 'Lunch in person',
+            text: 'Schedule lunch with Priya tomorrow near my design review',
+          },
+          {
+            id: 'video',
+            label: 'Quick video call',
+            text: 'Set up a video call with Priya tomorrow afternoon',
+          },
+          {
+            id: 'ext',
+            label: 'Coffee with a client',
+            text: 'Book coffee with Priya Raman from Acme tomorrow morning',
+          },
+          {id: 'split', label: 'Split a bill', text: 'Split the $84 dinner with Sam and Ana'},
+        ];
+        const people = [
+          {n: 'Priya Shah', r: 'Design team', ext: false},
+          {n: 'Priya Raman', r: 'Acme Corp, external', ext: true},
+        ];
+        // Tomorrow's agenda (sample). Times in minutes after midnight.
+        const agenda = [
+          {s: 570, e: 600, t: 'Standup', where: 'Video'},
+          {s: 690, e: 750, t: 'Design review', where: 'Pier 57 office'},
+          {s: 900, e: 930, t: '1:1 with Lee', where: 'Video'},
+        ];
+        const places = [
+          {n: 'Luna Noodle Bar', walk: 6, tables: [765, 795]},
+          {n: 'Green Fig Cafe', walk: 12, tables: [615, 630, 780, 810, 840]},
+          {n: 'Harbor Tacos', walk: 18, tables: [750, 840]},
+        ];
+        // Where you are before the meeting: after standup (morning) or after the design review (lunch).
+        const prevFor = o =>
+          o.part === 'morning'
+            ? {end: 600, t: 'Standup', at: 'the office'}
+            : {end: 750, t: 'Design review', at: 'Pier 57'};
+        const tableAt = (p, ready) => p.tables.find(x => x >= ready + p.walk + 3);
+        const bestPlace = o => {
+          const r = prevFor(o).end;
+          return places
+            .map(p => ({p, t: tableAt(p, r)}))
+            .filter(x => x.t)
+            .sort((a, b) => a.t - b.t || a.p.walk - b.p.walk)[0];
+        };
+        const fmt = m => {
+          const h = Math.floor(m / 60),
+            mm = m % 60,
+            ap = h >= 12 ? 'PM' : 'AM',
+            hh = ((h + 11) % 12) + 1;
+          return hh + ':' + String(mm).padStart(2, '0') + ' ' + ap;
+        };
+        const day = (() => {
+          const d = new Date();
+          d.setDate(d.getDate() + 1);
+          return d.toLocaleDateString(undefined, {weekday: 'long', month: 'short', day: 'numeric'});
+        })();
+
+        let log = [],
+          asked = new Set(),
+          ms = 0,
+          chosenWho = null,
+          timer = null,
+          debounce = null;
+
+        function ask(key, kind, q, ans, p, brick) {
+          if (asked.has(key)) return;
+          asked.add(key);
+          const t = 60 + Math.round((key.length * 37) % 90);
+          ms += t;
+          log.unshift({kind, q, ans, p, t, brick});
+        }
+        function analyse(x) {
+          const s = x.toLowerCase(),
+            o = {};
+          o.event =
+            /\b(sched|meet|lunch|coffee|call|book|set up|catch up|dinner)/.test(s) &&
+            !/split/.test(s);
+          o.split = /split|owe|share the/.test(s);
+          o.who = /priya/.test(s)
+            ? /raman|acme/.test(s)
+              ? 1
+              : /shah|design/.test(s)
+                ? 0
+                : -1
+            : null;
+          o.when = /tomorrow|thursday|friday|monday|next week/.test(s);
+          o.part = /morning/.test(s)
+            ? 'morning'
+            : /afternoon/.test(s)
+              ? 'afternoon'
+              : /lunch/.test(s)
+                ? 'lunch'
+                : null;
+          o.video = /video|call|zoom|online|remote/.test(s);
+          o.food = /lunch|coffee|dinner|breakfast/.test(s);
+          o.inperson = (o.food && !o.video) || /in person|near|at the/.test(s);
+          o.amount = (s.match(/\$\s?(\d+(?:\.\d+)?)/) || [])[1];
+          o.names = ['sam', 'ana', 'lee', 'priya'].filter(n =>
+            new RegExp('\\b' + n + '\\b').test(s),
+          );
+          return o;
+        }
+        function render() {
+          const x = $('draft').value,
+            o = analyse(x),
+            cards = [];
+          if (x.trim().length > 3) {
+            if (o.split) {
+              ask(
+                'intent-split',
+                'choice',
+                'What is the user trying to do?',
+                'split_expense',
+                0.9,
+                'guess',
+              );
+              cards.push(
+                card(
+                  'intent',
+                  'Split an expense',
+                  'A bill-splitting card, filled from your words.',
+                ),
+              );
+              if (o.amount) {
+                ask('amt', 'choice', 'Which number is the total?', '$' + o.amount, 0.95, 'sort');
+              }
+              if (o.names.length) {
+                ask(
+                  'ppl-' + o.names.length,
+                  'choice',
+                  'Who shares the bill?',
+                  o.names.join(', ') + ' and you',
+                  0.86,
+                  'sort',
+                );
+              }
+              if (o.amount && o.names.length) {
+                const n = o.names.length + 1,
+                  each = (o.amount / n).toFixed(2);
+                cards.push(
+                  card(
+                    'who',
+                    'Each person pays $' + each,
+                    '<div class="row">' +
+                      ['You']
+                        .concat(o.names.map(c => c[0].toUpperCase() + c.slice(1)))
+                        .map(
+                          n =>
+                            '<span class="chip"><b>' +
+                            esc(n) +
+                            '</b> <small>$' +
+                            each +
+                            '</small></span>',
+                        )
+                        .join('') +
+                      '</div>',
+                  ),
+                );
+                ask('even', 'yes_no', 'Split evenly?', 'yes', 0.78, 'house');
+                cards.push(
+                  card(
+                    'act',
+                    'Request payments',
+                    '<button type="button" class="send" data-send>Send requests</button><div id="rpc"></div>',
+                  ),
+                );
+              } else cards.push(ghost('Waiting for an amount and people'));
+            } else if (o.event) {
+              ask('intent-ev', 'yes_no', 'Is this a calendar request?', 'yes', 0.94, 'gate');
+              cards.push(card('intent', 'New event', 'Looks like something for your calendar.'));
+              if (o.who !== null) {
+                if (o.who === -1 && !chosenWho) {
+                  ask('who-amb', 'choice', 'Which Priya?', 'Priya Shah', 0.71, 'sort');
+                }
+                const w = chosenWho !== null ? chosenWho : o.who === -1 ? 0 : o.who;
+                if (o.who !== -1)
+                  ask('who-' + o.who, 'choice', 'Which Priya?', people[o.who].n, 0.97, 'sort');
+                cards.push(
+                  card(
+                    'who',
+                    'With ' + people[w].n,
+                    '<div class="row">' +
+                      people
+                        .map(
+                          (p, i) =>
+                            '<button type="button" class="chip' +
+                            (i === w ? ' sel' : '') +
+                            '" data-who="' +
+                            i +
+                            '" aria-pressed="' +
+                            (i === w) +
+                            '"><b>' +
+                            esc(p.n) +
+                            '</b> <small>' +
+                            esc(p.r) +
+                            '</small></button>',
+                        )
+                        .join('') +
+                      '</div>' +
+                      (o.who === -1 && chosenWho === null
+                        ? '<div class="why">Two contacts match. The helper picked the one you meet most often. Tap to change.</div>'
+                        : ''),
+                  ),
+                );
+              } else cards.push(ghost('Who is it with?'));
+              const w =
+                o.who === null ? null : chosenWho !== null ? chosenWho : o.who === -1 ? 0 : o.who;
+              if (o.when) {
+                const mode = o.video ? 'video' : o.inperson ? 'in_person' : null;
+                if (mode)
+                  ask(
+                    'mode-' + mode,
+                    'choice',
+                    'In person, video or phone?',
+                    mode.replace('_', ' '),
+                    mode === 'video' ? 0.92 : 0.83,
+                    'house',
+                  );
+                if (mode === 'in_person' && o.food)
+                  ask('travel', 'yes_no', 'Does this need travel time?', 'yes', 0.88, 'house');
+                cards.push(card('when', day, whenHtml(o, mode)));
+                if (mode === 'in_person' && o.food)
+                  cards.push(card('where', 'Tables near Pier 57', whereHtml(o)));
+                if (mode)
+                  cards.push(
+                    card(
+                      'act',
+                      'Ready to send',
+                      '<button type="button" class="send" data-send>Send invite</button><div id="rpc"></div>',
+                    ),
+                  );
+              } else cards.push(ghost('When?'));
+              if (w !== null && people[w].ext)
+                ask('ext', 'yes_no', 'Is a guest outside your company?', 'yes', 0.96, 'ask');
+            } else {
+              ask(
+                'gate-' + Math.min(5, Math.floor(x.length / 12)),
+                'yes_no',
+                'Would a card help more than text?',
+                'not yet',
+                0.38,
+                'gate',
+              );
+              cards.push(ghost('Plain text so far. No card needed yet.'));
+            }
+          } else cards.push(ghost('Cards will appear here as the sentence takes shape.'));
+          const old = $('cards').children.length;
+          $('cards').innerHTML = cards.join('');
+          [...$('cards').children].forEach((c, i) => {
+            if (i >= old) {
+              c.classList.add('new');
+              requestAnimationFrame(() => requestAnimationFrame(() => c.classList.remove('new')));
+            }
+          });
+          drawLog();
+        }
+        function card(k, title, body) {
+          return (
+            '<div class="card on k-' +
+            k +
+            '"><h3>' +
+            esc(title) +
+            '</h3><div style="margin-top:6px">' +
+            body +
+            '</div></div>'
+          );
+        }
+        function ghost(t) {
+          return '<div class="card"><span class="note">' + esc(t) + '</span></div>';
+        }
+        function whenHtml(o, mode) {
+          let start, why;
+          if (mode === 'in_person' && o.food) {
+            const pv = prevFor(o),
+              b = bestPlace(o);
+            start = b.t;
+            why =
+              pv.t +
+              ' ends at ' +
+              fmt(pv.end) +
+              '. ' +
+              b.p.walk +
+              ' min walk from ' +
+              pv.at +
+              ' to ' +
+              b.p.n +
+              ', which has the earliest open table, at ' +
+              fmt(start) +
+              '.' +
+              (o.part === 'morning'
+                ? ' You are back before the ' + fmt(690) + ' design review.'
+                : '');
+          } else if (mode === 'video') {
+            start = o.part === 'afternoon' ? 935 : 755;
+            why =
+              'First free 30 minutes ' +
+              (o.part === 'afternoon' ? 'after your 1:1' : 'after the design review') +
+              ', with a 5 minute buffer. No travel needed.';
+          } else if (o.part === 'morning') {
+            start = 615;
+            why = 'Free between standup and the design review.';
+          } else {
+            start = null;
+            why = 'Waiting to hear if this is in person or a call.';
+          }
+          const rows = agenda.map(
+            a =>
+              '<span class="t">' +
+              fmt(a.s) +
+              '</span><span class="busy">' +
+              esc(a.t) +
+              ' · ' +
+              esc(a.where) +
+              '</span>',
+          );
+          if (start !== null) {
+            let i = agenda.findIndex(a => a.s > start);
+            if (i < 0) i = agenda.length;
+            rows.splice(
+              i,
+              0,
+              '<span class="t pick">' +
+                fmt(start) +
+                '</span><span class="pick">Suggested: ' +
+                (mode === 'video' ? 'video call' : 'meet') +
+                '</span>',
+            );
+          }
+          return (
+            '<div class="slots">' + rows.join('') + '</div><div class="why">' + esc(why) + '</div>'
+          );
+        }
+        function whereHtml(o) {
+          const r = prevFor(o).end,
+            b = bestPlace(o);
+          return (
+            '<div class="rest">' +
+            places
+              .map(p => {
+                const t = tableAt(p, r);
+                return (
+                  '<span class="' +
+                  (p === b.p ? 'best' : '') +
+                  '">' +
+                  esc(p.n) +
+                  '</span><span class="n">' +
+                  p.walk +
+                  ' min walk</span><span class="n">' +
+                  (t ? fmt(t) : 'full') +
+                  '</span>'
+                );
+              })
+              .join('') +
+            '</div><div class="why">Ranked by the earliest table you can walk to after ' +
+            esc(prevFor(o).t.toLowerCase()) +
+            '.</div>'
+          );
+        }
+        const bricks = {
+          guess: 'Guess-ahead',
+          gate: 'Gatekeeper',
+          sort: 'Shape sorter',
+          house: 'Dollhouse',
+          pop: 'Pop-up book',
+          ask: 'Ask a grown-up',
+        };
+        function drawLog() {
+          $('tQ').textContent = log.length;
+          $('tMs').textContent = ms + ' ms';
+          $('log').innerHTML = log
+            .map(
+              l =>
+                '<li><div class="meta"><span>' +
+                esc(l.kind) +
+                '</span><span class="brick b-' +
+                l.brick +
+                '">' +
+                bricks[l.brick] +
+                '</span></div><div class="q">' +
+                esc(l.q) +
+                '</div><div class="bar"><i style="width:' +
+                Math.round(l.p * 100) +
+                '%"></i></div><div class="meta"><span>' +
+                esc(l.ans) +
+                ' · ' +
+                l.p.toFixed(2) +
+                '</span><span>' +
+                l.t +
+                ' ms</span></div></li>',
+            )
+            .join('');
+        }
+        function reset() {
+          log = [];
+          asked = new Set();
+          ms = 0;
+          chosenWho = null;
+        }
+        function play(text) {
+          clearInterval(timer);
+          reset();
+          $('draft').value = '';
+          render();
+          let i = 0;
+          const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (reduce) {
+            $('draft').value = text;
+            render();
+            return;
+          }
+          timer = setInterval(() => {
+            i++;
+            $('draft').value = text.slice(0, i);
+            if (i % 4 === 0 || i === text.length || text[i] === ' ') render();
+            if (i >= text.length) clearInterval(timer);
+          }, 55);
+        }
+        $('presets').innerHTML = presets
+          .map(
+            (p, i) =>
+              '<button type="button" data-p="' +
+              i +
+              '" aria-pressed="' +
+              (i === 0) +
+              '">' +
+              esc(p.label) +
+              '</button>',
+          )
+          .join('');
+        $('presets').addEventListener('click', e => {
+          const b = e.target.closest('[data-p]');
+          if (!b) return;
+          [...$('presets').children].forEach(c => c.setAttribute('aria-pressed', c === b));
+          play(presets[+b.dataset.p].text);
+        });
+        $('play').addEventListener('click', () => {
+          const on = $('presets').querySelector('[aria-pressed=true]');
+          play(presets[on ? +on.dataset.p : 0].text);
+        });
+        $('form').addEventListener('submit', e => e.preventDefault());
+        $('draft').addEventListener('input', () => {
+          clearInterval(timer);
+          clearTimeout(debounce);
+          if (!$('draft').value) reset();
+          debounce = setTimeout(render, 250);
+        });
+        $('cards').addEventListener('click', e => {
+          const w = e.target.closest('[data-who]');
+          if (w) {
+            chosenWho = +w.dataset.who;
+            asked.delete('ext');
+            render();
+            return;
+          }
+          if (e.target.closest('[data-send]')) {
+            const o = analyse($('draft').value),
+              wi =
+                o.who === null ? null : chosenWho !== null ? chosenWho : o.who === -1 ? 0 : o.who;
+            const ext = wi !== null && people[wi].ext;
+            ask(
+              'rpc-' + Date.now(),
+              'yes_no',
+              'Server check: is it OK to send this now?',
+              ext ? 'confirm first' : 'yes',
+              ext ? 0.64 : 0.97,
+              'ask',
+            );
+            drawLog();
+            $('rpc').innerHTML = ext
+              ? '<div class="warn">' +
+                esc(people[wi].n) +
+                ' is outside your company. Share the meeting place with them? The server asked before sending.</div>'
+              : '<div class="warn">Sent. The server checked the request in about 100 ms, without waking the big model.</div>';
+          }
+        });
+        // Additive lane
+        const lane = [
+          {
+            k: 'guess',
+            at: 'While you type',
+            name: 'Guess-ahead',
+            what: 'Cards appear before you press send.',
+            job: null,
+            plus: 'Show cards while the user is still typing',
+          },
+          {
+            k: 'gate',
+            at: 'Before the big model',
+            name: 'Gatekeeper',
+            what: 'Text or UI? Only the toys you need.',
+            job: 'Decide if this turn needs a UI and read the whole catalog',
+          },
+          {
+            k: 'sort',
+            at: 'When a tool answers',
+            name: 'Shape sorter',
+            what: 'Tool JSON drops into the right card.',
+            job: 'Copy tool data into a layout',
+          },
+          {
+            k: 'house',
+            at: 'Building the screen',
+            name: 'Dollhouse',
+            what: 'Your template, rooms switched on or off.',
+            job: 'Write the layout for a known screen',
+          },
+          {
+            k: 'pop',
+            at: 'After the answer',
+            name: 'Pop-up book',
+            what: 'Plain chat grows a card when it helps.',
+            job: 'Decide whether a text answer deserves a card',
+          },
+          {
+            k: 'ask',
+            at: 'When you click',
+            name: 'Ask a grown-up',
+            what: 'A fast server yes/no before risky actions.',
+            job: 'Check a risky click before it runs',
+          },
+        ];
+        const on = new Set(['guess', 'gate']);
+        function drawLane() {
+          $('lane').innerHTML = lane
+            .map(
+              b =>
+                '<div class="st"><h3>' +
+                esc(b.at) +
+                '</h3><button type="button" class="tog c-' +
+                b.k +
+                '" data-b="' +
+                b.k +
+                '" aria-pressed="' +
+                on.has(b.k) +
+                '"><b>' +
+                esc(b.name) +
+                '</b><span>' +
+                esc(b.what) +
+                '</span></button></div>',
+            )
+            .join('');
+          const jobs = lane.filter(b => b.job),
+            left = jobs.filter(b => !on.has(b.k)).length;
+          $('jobs').innerHTML =
+            jobs
+              .map(b => '<li class="' + (on.has(b.k) ? 'done' : '') + '">' + esc(b.job) + '</li>')
+              .join('') +
+            (on.has('guess') ? '<li class="plus">New: ' + esc(lane[0].plus) + '</li>' : '');
+          $('left').textContent = left + ' of ' + jobs.length;
+          $('leftTxt').textContent =
+            left === 0
+              ? 'Every job moved off the big model. It is free to do the part only it can: understand and answer.'
+              : 'jobs still on the big model. Snap on more bricks.';
+        }
+        $('lane').addEventListener('click', e => {
+          const b = e.target.closest('[data-b]');
+          if (!b) return;
+          const k = b.dataset.b;
+          on.has(k) ? on.delete(k) : on.add(k);
+          drawLane();
+        });
+        drawLane();
+        play(presets[0].text);
+      }
+    </script>
+  </body>
+</html>

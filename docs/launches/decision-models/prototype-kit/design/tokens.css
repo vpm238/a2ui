@@ -1,0 +1,32 @@
+/* Design tokens lifted from reference/decision-models-explained.html. Use these names. */
+:root {
+  color-scheme: light dark;
+  /* surfaces */
+  --bg: light-dark(#fffaf2, #171512); /* page ground */
+  --card: light-dark(#ffffff, #221f1b); /* cards, rows */
+  --soft: light-dark(#f6efe3, #2b2722); /* lanes, panes, tiles */
+  --line: light-dark(#e9e0d2, #3a352e); /* borders */
+  /* text */
+  --ink: light-dark(#22201c, #f3eee6);
+  --mute: light-dark(#6b645a, #b3aa9c);
+  /* meaning: red = the LLM wrote it, green = a decision built it, blue = A2UI messages */
+  --llm: #c8462f;
+  --llm-soft: light-dark(#fbe6e1, #3a221d);
+  --dec: #2e9b5a;
+  --dec-soft: light-dark(#e3f4e9, #1d3527);
+  --msg: light-dark(#2f4a7a, #9dbbf0);
+  --msg-soft: light-dark(#e8eef9, #1f2838);
+  --off: light-dark(#b9b0a3, #5d564d); /* dropped, pruned, abstained */
+  /* type */
+  --font-display: Fredoka, Nunito, sans-serif; /* 600: names, numbers, labels */
+  --font-text: Nunito, system-ui, sans-serif; /* 400/600/700 body, 16px/1.55 */
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace; /* ids, JSON, API names */
+  /* shape */
+  --r-card: 20px;
+  --r-pane: 16px;
+  --r-lane: 14px;
+  --r-row: 10px;
+  --r-chip: 999px;
+  --gap: 14px;
+  --page-max: 1180px;
+}

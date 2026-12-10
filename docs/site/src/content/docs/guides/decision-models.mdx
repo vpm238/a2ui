@@ -1,0 +1,153 @@
+---
+title: 'Speed Up Agent UIs with Decision Models'
+description: 'Use the experimental a2ui-agent-experimental package to route turns, bind tool output, gate templates, upgrade prose and check actions with a fast decision model.'
+---
+
+import {Aside, Badge} from '@astrojs/starlight/components';
+
+A decision model answers batches of yes/no, multiple-choice, and rating questions with calibrated probabilities instead of generating text, and the `a2ui-agent-experimental` Python package uses those answers to take layout and routing work off your main LLM. <Badge text="Experimental" variant="caution" />
+
+<Aside type="caution" title="Experimental package">
+  `a2ui-agent-experimental` is built on the public [Agent SDK extension
+  interfaces](../extending-the-agent-sdk/). Its APIs can change or be removed in any release, and
+  every entry point emits a `UserWarning`. Set `A2UI_SUPPRESS_EXPERIMENTAL_FEATURE_WARNINGS=1` to
+  silence the warnings.
+</Aside>
+
+## Install the package
+
+The package depends only on `a2ui-core` and `a2ui-agent-sdk`. It has no dependency on a model provider, an HTTP client, or an agent framework.
+
+```bash
+pip install a2ui-agent-experimental
+```
+
+## Connect a decision model
+
+A decision model is any async callable that takes a `DecisionBatch` and returns one `DecisionAnswer` per question. Start with `MockDecisionModel`, which answers from a script and makes no network calls, so you can wire up the rest of your agent first.
+
+```python
+from a2ui.experimental.decision import MockDecisionModel
+
+decision_model = MockDecisionModel(
+    scripted_answers={
+        "needs_calendar": 0.93,
+        "meeting_kind": ("in_person", 0.81),
+        "gate:needs_ui": 0.91,
+        "route:template": ("meeting_card", 0.88),
+    }
+)
+```
+
+To use a real backend, write an adapter with the same signature. The adapter sends `batch.questions` (plus `batch.shared_context`, `batch.conversation`, and `batch.input_parts`) to your decision model and maps each result to a `DecisionAnswer`.
+
+```python
+from collections.abc import Sequence
+
+from a2ui.experimental.decision import DecisionAnswer, DecisionBatch
+
+
+async def my_decision_model(batch: DecisionBatch) -> Sequence[DecisionAnswer]:
+    ...
+```
+
+The [decision playground sample](https://github.com/a2ui-project/a2ui/tree/main/samples/agent/adk/decision_playground) includes adapters for Jev from TypeSafe, the Gemini Decisions API, and token-probability scoring over any OpenAI-compatible completions server.
+
+## Ask typed questions
+
+`ask()` sends named questions in one batch. Build each question with `yes_no()`, `choice()`, or `score()`.
+
+```python
+from a2ui.experimental.decision import ask, choice, yes_no
+
+answers = await ask(
+    decision_model,
+    "schedule lunch with Priya on Thursday near the office",
+    needs_calendar=yes_no("Does the user want to put something on a calendar?"),
+    meeting_kind=choice(
+        "What kind of meeting is this?",
+        ["in_person", "video", "phone"],
+    ),
+)
+
+answers.needs_calendar.yes  # 0.93
+answers.meeting_kind.pick(min_probability=0.7)  # "in_person"
+```
+
+`pick()` returns `None` when the top answer is below `min_probability`, below `min_margin`, or is the implicit `"none"` option. Treat `None` as a signal to fall back to your LLM.
+
+## Route each turn
+
+`DecisionCascadeRouter` decides in one batch whether a turn needs UI, whether a registered template fits, and which catalog components the LLM needs when it has to author a surface.
+
+```python
+from a2ui.core.basic_catalog import BasicCatalog
+from a2ui.experimental.decision import ExpressSurfaceSpec
+from a2ui.experimental.decision.cascade import DecisionCascadeRouter
+
+router = DecisionCascadeRouter(
+    decision_model,
+    templates=[
+        ExpressSurfaceSpec(
+            id="meeting_card",
+            description="Propose a meeting time, place, and attendees",
+            dsl='surface "main" { root = Text("Lunch with Priya") }',
+        ),
+    ],
+)
+
+route = await router.route(
+    "schedule lunch with Priya on Thursday",
+    [BasicCatalog("v1.0")],
+    latency_budget_ms=300,
+)
+```
+
+The returned `RouteDecision` has a `tier`:
+
+- `TEXT_ONLY`: answer in prose and skip the UI prompt.
+- `TEMPLATE`: render `route.template` with no LLM call for the UI.
+- `PRUNED_CATALOG`: call your LLM with `route.catalogs`, which keep only the components the turn needs (plus the containers that hold them).
+- `FULL_CATALOG`: call your LLM with every catalog.
+
+A `latency_budget_ms` below `CascadeConfig.tight_budget_ms` (500 ms by default) limits the result to `TEMPLATE` or `TEXT_ONLY`.
+
+## Wire the router into your agent turn
+
+Call the router before your LLM, and branch on the tier. In this example, `answer_in_text`, `render_template`, and `generate_with_llm` stand for your agent's own code, not SDK functions.
+
+```python
+from a2ui.experimental.decision.cascade import CascadeTier
+
+
+async def handle_turn(user_message: str, catalogs):
+    route = await router.route(user_message, catalogs, latency_budget_ms=800)
+
+    if route.tier is CascadeTier.TEXT_ONLY:
+        return await answer_in_text(user_message)
+    if route.tier is CascadeTier.TEMPLATE:
+        return await render_template(route.template, user_message)
+    return await generate_with_llm(user_message, catalogs=route.catalogs)
+```
+
+## Additional strategies
+
+Each module in `a2ui.experimental.decision` works on its own, at a different point in a turn, so you can combine them.
+
+| Module    | Main class or function            | Runs when                   | What it takes off the LLM                                                                                          |
+| :-------- | :-------------------------------- | :-------------------------- | :----------------------------------------------------------------------------------------------------------------- |
+| `cascade` | `DecisionCascadeRouter`           | Before the LLM              | Deciding whether to show UI, choosing a template, and reading the full catalog                                     |
+| `binder`  | `ToolPointerBinder`               | A tool returns JSON         | Copying tool output into a layout; binds to Express templates, `@macro` components, or Client-Side Templates       |
+| `gated`   | `GatedTemplateEvaluator`          | Rendering a known template  | Writing a fixed layout; toggles `a2ui_gate` regions and picks `a2ui_variant` options                               |
+| `prose`   | `ProseSurfaceUpgrader`            | After a plain-text answer   | Deciding whether a text answer deserves a card, then extracting grounded values                                    |
+| `rpc`     | `build_predicate_agent_functions` | The user triggers an action | A full LLM turn to check a request; runs as a rate-limited [agent function](../../concepts/actions-and-functions/) |
+
+The binder, gated, and prose modules redact fields that look like secrets (such as `apiKey`, `token`, or `password`) before any model or surface sees them. All modules validate their output as A2UI v1.0 messages before returning it.
+
+<Aside type="tip" title="Try every strategy without API keys">
+  Run the decision playground with `./run.sh mock` to step through each module with an inspector
+  that shows every question, probability, and emitted message. See the [playground
+  README](https://github.com/a2ui-project/a2ui/tree/main/samples/agent/adk/decision_playground).
+</Aside>
+
+For the full list of exports, see the [`a2ui-agent-experimental` README](https://github.com/a2ui-project/a2ui/tree/main/python/a2ui_agent_experimental).
