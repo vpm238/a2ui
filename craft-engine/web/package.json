@@ -26,7 +26,8 @@
     }
   },
   "devDependencies": {
-    "playwright": "*",
+    "esbuild": "0.25",
+    "playwright": "1.63.0",
     "react": "19",
     "react-dom": "19"
   }

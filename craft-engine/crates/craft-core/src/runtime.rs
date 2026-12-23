@@ -15,9 +15,10 @@
 //! Expands a template into a tree of building blocks, keeps its local state and fires its handlers.
 
 use std::cell::Cell;
-use std::collections::{HashMap, HashSet};
 use std::fmt;
 use std::sync::{Arc, OnceLock};
+
+use foldhash::{HashMap, HashMapExt, HashSet, HashSetExt};
 
 use crate::binary::plain_map;
 use crate::functions::{equality_units, Context, FunctionError, WorkMeter};
@@ -563,6 +564,16 @@ pub struct Runtime {
     next_owner: u64,
     /// By the payload's address. The node is kept alive, so its address is not reused.
     references: HashMap<usize, (NodeRef, Arc<References>)>,
+    /// What each call does, by the address of its node, which is kept alive too.
+    calls: HashMap<usize, KnownCall>,
+}
+
+/// What a call does, and where: a library can be registered under two names.
+struct KnownCall {
+    _node: NodeRef,
+    library: LibraryName,
+    declaration: Option<Str>,
+    kind: Arc<CallKind>,
 }
 
 fn host_value(value: Value, limits: &Limits) -> Result<Value, LimitError> {
@@ -585,6 +596,7 @@ impl Runtime {
             owners: HashMap::new(),
             next_owner: 0,
             references: HashMap::new(),
+            calls: HashMap::new(),
         }
     }
 
@@ -597,6 +609,7 @@ impl Runtime {
     pub fn set_registry(&mut self, registry: Registry) {
         self.registry = registry;
         self.references.clear();
+        self.calls.clear();
         let registry = &self.registry;
         self.states
             .retain(|(_, widget), i| i.generation == registry.generation(&widget.library));
@@ -777,6 +790,29 @@ impl Runtime {
         let (_, found) =
             entry.or_insert_with(|| (payload.clone(), Arc::new(References::of(payload))));
         found.clone()
+    }
+
+    /// What `call`, at `node`, does in the body that `env` is of.
+    fn classify(&mut self, call: &Call, node: &NodeRef, env: &Env) -> Arc<CallKind> {
+        let address = Arc::as_ptr(node) as usize;
+        if let Some(known) = self.calls.get(&address) {
+            if known.library == env.library && known.declaration == env.declaration {
+                return known.kind.clone();
+            }
+        }
+        let declaration = env.declaration.as_deref();
+        let kind = self
+            .registry
+            .classify(&call.name, &env.library, declaration);
+        let known = KnownCall {
+            _node: node.clone(),
+            library: env.library.clone(),
+            declaration: env.declaration.clone(),
+            kind: Arc::new(kind),
+        };
+        let kind = known.kind.clone();
+        self.calls.insert(address, known);
+        kind
     }
 }
 
@@ -1478,8 +1514,7 @@ impl<'r> Pass<'r> {
     // Calls.
 
     fn eval_call(&mut self, call: &Call, node: &NodeRef, env: &Arc<Env>) -> Eval<Value> {
-        let registry = &self.runtime.registry;
-        match registry.classify(&call.name, &env.library, env.declaration.as_deref()) {
+        match &*self.runtime.classify(call, node, env) {
             CallKind::Absent => {
                 check_arguments(call, &[])?;
                 Ok(Value::Missing)
@@ -1507,16 +1542,16 @@ impl<'r> Pass<'r> {
                     Arguments::Lazy(Arc::new(lazy.collect()))
                 };
                 Ok(special(Special::Widget(WidgetCall {
-                    widget,
+                    widget: widget.clone(),
                     arguments,
                     site: env.clone(),
                     node: Some(node.clone()),
                 })))
             }
-            CallKind::Function(function) => self.eval_function(call, &function, env),
+            CallKind::Function(function) => self.eval_function(call, function, env),
             CallKind::Unknown => fail(
                 ErrorKind::UnknownFunction,
-                unknown_call(registry, &call.name, env),
+                unknown_call(&self.runtime.registry, &call.name, env),
             ),
         }
     }

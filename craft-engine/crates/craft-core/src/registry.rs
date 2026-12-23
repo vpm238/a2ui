@@ -14,9 +14,10 @@
 
 //! The registered libraries and functions, and what each name in a library stands for.
 
-use std::collections::{HashMap, HashSet};
 use std::fmt;
 use std::sync::{Arc, OnceLock};
+
+use foldhash::{HashMap, HashMapExt, HashSet};
 
 use crate::functions::{ArgType, Function};
 use crate::limits::{check_library, LibraryError, Limits};

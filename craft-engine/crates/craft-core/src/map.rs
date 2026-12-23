@@ -14,14 +14,15 @@
 
 //! An insertion-ordered map from names to values.
 
-use std::collections::HashMap;
 use std::sync::Arc;
+
+use foldhash::HashMap;
 
 /// A shared, immutable string.
 pub type Str = Arc<str>;
 
 /// Maps longer than this get a hash index; shorter ones are scanned, which is faster.
-const SCANNED: usize = 8;
+const SCANNED: usize = 16;
 
 /// An insertion-ordered map. Setting a key that is present keeps its position.
 #[derive(Clone, Debug)]

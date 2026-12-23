@@ -142,13 +142,13 @@ test('calls JavaScript functions', () => {
 test('builds and releases the items of a list', () => {
   const engine = engineWith({
     main: `import core;
-      widget root = LazyList(items: data.items, builder: (item) => Text(text: concat(a: data.mark, b: item)));`,
+      widget root = LazyList(items: data.items, builder: (item) => Text(text: concat(a: data.mark, b: item.name)));`,
   });
-  const data = {items: ['a', 'b'], mark: '-'};
+  const data = {items: [], mark: '-'};
   const {surface, view, host} = show(engine, 'main', 'root', {data});
   const {builder} = host.root.props;
-  assert.equal(builder.build(0, 'a').props.text, '-a');
-  const second = builder.build(1, 'b');
+  assert.equal(builder.build(0, {name: 'a'}).props.text, '-a');
+  const second = builder.build(1, {name: 'b'});
   builder.release(0);
   surface.setData({...data, mark: '+'});
   view.render();

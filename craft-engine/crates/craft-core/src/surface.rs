@@ -14,8 +14,9 @@
 
 //! Turns renders into patches: the few changes an adapter must make to the native UI.
 
-use std::collections::HashMap;
 use std::sync::Arc;
+
+use foldhash::{HashMap, HashMapExt};
 
 use crate::json;
 use crate::map::{Map, Str};

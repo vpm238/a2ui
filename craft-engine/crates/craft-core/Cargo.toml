@@ -10,6 +10,8 @@ rust-version.workspace = true
 workspace = true
 
 [dependencies]
+# A faster hash than the standard one, that still makes it hard to pick names that collide.
+foldhash = "0.2"
 
 [dev-dependencies]
 serde = { version = "1", features = ["derive"] }

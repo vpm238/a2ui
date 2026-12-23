@@ -139,8 +139,8 @@ const flex = direction => ({
 const buttonColors = {
   filled: ['#0B57D0', '#FFFFFF', 'transparent'],
   tonal: ['#D3E3FD', '#041E49', 'transparent'],
-  outlined: ['transparent', 'LinkText', '#747775'],
-  text: ['transparent', 'LinkText', 'transparent'],
+  outlined: ['transparent', 'light-dark(#0B57D0, #A8C7FA)', '#747775'],
+  text: ['transparent', 'light-dark(#0B57D0, #A8C7FA)', 'transparent'],
 };
 
 /**
