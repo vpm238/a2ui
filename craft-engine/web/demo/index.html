@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Craft engine demo</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --line: light-dark(#dadce0, #444746);
+        --soft: light-dark(#f3f6fc, #1e1f20);
+      }
+      body {
+        margin: 0;
+        font: 15px/1.5 system-ui, sans-serif;
+      }
+      header,
+      main {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 16px 20px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 24px;
+      }
+      header p {
+        margin: 4px 0 0;
+        max-width: 75ch;
+      }
+      main {
+        display: grid;
+        gap: 24px;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      }
+      @media (max-width: 860px) {
+        main {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      h2 {
+        margin: 0 0 8px;
+        font-size: 15px;
+      }
+      textarea,
+      pre {
+        box-sizing: border-box;
+        width: 100%;
+        margin: 0;
+        padding: 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--soft);
+        color: inherit;
+        font:
+          12px/1.5 ui-monospace,
+          monospace;
+      }
+      textarea {
+        height: 520px;
+        resize: vertical;
+        white-space: pre;
+      }
+      pre {
+        min-height: 84px;
+        max-height: 220px;
+        overflow: auto;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      #error {
+        min-height: 24px;
+        color: light-dark(#b3261e, #f2b8b5);
+      }
+      #screen {
+        box-sizing: border-box;
+        max-width: 100%;
+        padding: 0;
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 20px;
+        margin-bottom: 16px;
+      }
+      .controls label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      section > div + h2,
+      pre + h2 {
+        margin-top: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Craft engine demo</h1>
+      <p>
+        The template on the left is text, sent at run time. A Rust engine expands it and returns
+        small patches, and this page applies them to ordinary DOM elements. The same engine drives
+        Flutter, SwiftUI and Compose.
+      </p>
+    </header>
+    <main>
+      <section>
+        <h2><label for="source">Template (edit it)</label></h2>
+        <textarea id="source" spellcheck="false"></textarea>
+        <div id="error" role="status"></div>
+      </section>
+      <section>
+        <div class="controls">
+          <label>
+            Status
+            <select id="status">
+              <option value="onTime">On time</option>
+              <option value="boarding">Boarding</option>
+              <option value="delayed" selected>Delayed</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+          </label>
+          <label>
+            Width
+            <input id="width" type="range" min="320" max="760" value="390" />
+            <output id="pixels"></output>
+          </label>
+        </div>
+        <div id="screen"></div>
+        <h2>Last patch</h2>
+        <pre id="patch"></pre>
+        <h2>Events for the app</h2>
+        <pre id="events"></pre>
+      </section>
+    </main>
+    <script type="module" src="demo.js"></script>
+  </body>
+</html>

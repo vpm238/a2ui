@@ -1,0 +1,46 @@
+// Copyright 2024 Google LLC
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     https://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+// Shared pieces of the example's look, imported by the other libraries as
+// `ui::Card` and so on. Only exported declarations are visible to them.
+import core;
+
+// A card has no background of its own: the host's surface shows through, so
+// text in the host's colors stays readable in light and dark themes.
+export widget Card = Box(
+  width: "fill",
+  padding: 16,
+  border: {width: 1, color: "#FFDADCE0"},
+  cornerRadius: 12,
+  child: args.child,
+);
+
+export widget Badge = Box(
+  padding: [2, 10],
+  cornerRadius: 12,
+  color: args.color,
+  child: Text(text: args.label, variant: "label", color: "#FFFFFFFF"),
+);
+
+export widget SectionTitle = Column(gap: 2, children: [
+  Text(text: args.title, variant: "title", level: 2),
+  ...if isSet(value: args.subtitle): Text(text: args.subtitle, variant: "caption"),
+]);
+
+// No one red is readable on both light and dark backgrounds, so an error is
+// in the host's text color, marked by a red icon.
+export widget FieldError = Row(gap: 4, crossAxisAlignment: "center", children: [
+  Icon(name: "error", size: 16, color: "#FFD93025"),
+  Text(text: args.text, variant: "caption"),
+]);

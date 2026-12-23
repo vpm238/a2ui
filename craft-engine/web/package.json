@@ -1,0 +1,33 @@
+{
+  "name": "craft-web",
+  "version": "0.1.0",
+  "description": "Craft templates in the browser: the Rust engine as WebAssembly, drawn with the DOM or React",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "exports": {
+    ".": "./src/engine.js",
+    "./view": "./src/view.js",
+    "./dom": "./src/dom.js",
+    "./react": "./src/react.js",
+    "./react-dom-blocks": "./src/react_dom_blocks.js"
+  },
+  "scripts": {
+    "build": "./build.sh",
+    "demo": "node serve.mjs",
+    "test": "node --test test/engine.test.mjs test/browser.test.mjs"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "playwright": "*",
+    "react": "19",
+    "react-dom": "19"
+  }
+}

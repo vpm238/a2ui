@@ -1,0 +1,22 @@
+[package]
+name = "craft-ffi"
+description = "The Craft engine's C interface: for the web (WebAssembly), Flutter and React Native"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "craft"
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[features]
+default = ["source"]
+# Parsing templates from source. Without it, the engine only loads compiled ones, and is smaller.
+source = []
+
+[dependencies]
+craft-core = { path = "../craft-core" }
+
+[lints]
+workspace = true

@@ -1,0 +1,88 @@
+// Copyright 2024 Google LLC
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     https://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+// A flight status card for a chat surface. The agent binds the flight's
+// fields to its data model and passes the action that changes the flight.
+import core;
+import ui;
+
+widget StatusPill = ui::Badge(
+  label: switch args.status {
+    "onTime": "On time",
+    "boarding": "Boarding",
+    "delayed": "Delayed",
+    "cancelled": "Cancelled",
+    default: "Unknown",
+  },
+  color: switch args.status {
+    "onTime": "#FF137333",
+    "boarding": "#FF137333",
+    "delayed": "#FFB06000",
+    "cancelled": "#FFD93025",
+    default: "#FF5F6368",
+  },
+);
+
+widget Endpoint = Column(crossAxisAlignment: args.align, children: [
+  Text(text: args.code, variant: "display"),
+  Text(text: args.city, variant: "caption"),
+  Text(text: args.time, variant: "label"),
+]);
+
+widget Detail = Row(gap: 8, children: [
+  Text(text: args.label, variant: "caption"),
+  Text(text: orElse(value: args.value, otherwise: "-"), variant: "label"),
+]);
+
+export widget FlightCard { expanded: false } = ui::Card(child: Column(gap: 12, crossAxisAlignment: "stretch", children: [
+  Row(gap: 8, crossAxisAlignment: "center", children: [
+    Icon(name: "send", label: "Flight"),
+    Text(text: args.airline, variant: "title", level: 3),
+    Text(text: args.flightNumber, variant: "caption"),
+    Box(flex: 1),
+    StatusPill(status: args.status),
+  ]),
+  // Side by side from medium width up, stacked on phones.
+  switch atLeast(a: media.width, b: "medium") {
+    true: Row(gap: 8, crossAxisAlignment: "center", children: [
+      Endpoint(code: args.from.code, city: args.from.city, time: args.departs, align: "start"),
+      Box(flex: 1, child: Divider()),
+      Icon(name: "arrowForward"),
+      Box(flex: 1, child: Divider()),
+      Endpoint(code: args.to.code, city: args.to.city, time: args.arrives, align: "end"),
+    ]),
+    default: Column(gap: 8, children: [
+      Endpoint(code: args.from.code, city: args.from.city, time: args.departs, align: "start"),
+      Endpoint(code: args.to.code, city: args.to.city, time: args.arrives, align: "start"),
+    ]),
+  },
+  ...if state.expanded: Column(gap: 4, children: [
+    Detail(label: "Terminal", value: args.terminal),
+    Detail(label: "Gate", value: args.gate),
+    Detail(label: "Seat", value: args.seat),
+    ...if equals(a: args.status, b: "delayed"): Detail(label: "Delay", value: concat(a: args.delayMinutes, b: " min")),
+  ]),
+  Row(gap: 8, mainAxisAlignment: "end", children: [
+    Button(
+      variant: "text",
+      child: Text(text: switch state.expanded { true: "Hide details", default: "Show details" }),
+      onPressed: set state.expanded = not(value: state.expanded),
+    ),
+    Button(
+      variant: switch args.status { "cancelled": "filled", default: "outlined" },
+      child: Text(text: "Change flight"),
+      onPressed: args.onChange,
+    ),
+  ]),
+]));

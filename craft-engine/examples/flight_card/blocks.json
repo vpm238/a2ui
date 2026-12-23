@@ -1,0 +1,40 @@
+{
+  "Row": {
+    "args": {
+      "children": "widgets",
+      "gap": "number",
+      "mainAxisAlignment": "string",
+      "crossAxisAlignment": "string"
+    }
+  },
+  "Column": {
+    "args": {
+      "children": "widgets",
+      "gap": "number",
+      "mainAxisAlignment": "string",
+      "crossAxisAlignment": "string"
+    }
+  },
+  "Box": {
+    "args": {
+      "child": "widget",
+      "width": "value",
+      "height": "value",
+      "padding": "value",
+      "color": "string",
+      "cornerRadius": "number",
+      "border": "value",
+      "flex": "number"
+    }
+  },
+  "Text": {"args": {"text": "string", "variant": "string", "color": "string", "level": "number"}},
+  "Icon": {"args": {"name": "string", "label": "string", "size": "number", "color": "string"}},
+  "Divider": {"args": {"axis": "string", "thickness": "number", "color": "string"}},
+  "Button": {
+    "args": {"child": "widget", "onPressed": "handler", "variant": "string", "label": "string"}
+  },
+  "TextInput": {
+    "args": {"value": "string", "onChanged": "handler", "label": "string", "placeholder": "string"}
+  },
+  "LazyList": {"args": {"items": "value", "builder": "builder", "gap": "number", "height": "value"}}
+}
