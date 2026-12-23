@@ -4,7 +4,7 @@
 // you may not use this file except in compliance with the License.
 // You may obtain a copy of the License at
 //
-//     http://www.apache.org/licenses/LICENSE-2.0
+//     https://www.apache.org/licenses/LICENSE-2.0
 //
 // Unless required by applicable law or agreed to in writing, software
 // distributed under the License is distributed on an "AS IS" BASIS,
@@ -116,6 +116,7 @@ struct ShownBuilder {
 
 struct ShownItem {
     key: Part,
+    /// The item as the adapter has it: see `Surface::restore`.
     argument: Value,
     slot: Slot,
 }
@@ -182,7 +183,8 @@ impl Surface {
         }
     }
 
-    /// Makes the widget of a builder for one item, or updates it for a new `argument`.
+    /// Makes the widget of a builder for one item, or updates it for a new `argument`: the item as
+    /// it was in a patch, whose references to handlers stand for the handlers.
     pub fn build(&mut self, builder: u32, key: Part, argument: Value) -> Patch {
         let mut patch = Patch::default();
         let Some(shown) = self.builders.get_mut(&builder) else {
@@ -219,9 +221,8 @@ impl Surface {
         old: Option<Slot>,
         patch: &mut Patch,
     ) -> ShownItem {
-        let expansion = self
-            .runtime
-            .expand_builder(placed, key.clone(), argument.clone());
+        let restored = self.restore(&argument);
+        let expansion = self.runtime.expand_builder(placed, key.clone(), restored);
         let (slot, id) = self.show(old, expansion, patch);
         if let Some(id) = id {
             patch.changes.push(Change::Item {
@@ -234,6 +235,34 @@ impl Surface {
             key,
             argument,
             slot,
+        }
+    }
+
+    /// Undoes what writing a value to a patch did: puts handlers in the place of references to
+    /// them, and takes the `$` off escaped keys. An item can't bring widgets or builders along.
+    fn restore(&self, value: &Value) -> Value {
+        match value {
+            Value::List(items) => Value::list(items.iter().map(|v| self.restore(v)).collect()),
+            Value::Map(map) => {
+                if let Some(Value::Int(id)) = map.get("$handler") {
+                    let handler = u32::try_from(*id)
+                        .ok()
+                        .and_then(|id| self.handlers.get(&id));
+                    return handler.cloned().unwrap_or(Value::Missing);
+                }
+                if map.contains_key("$node") || map.contains_key("$builder") {
+                    return Value::Missing;
+                }
+                let entries = map.iter().map(|(key, value)| {
+                    let key = match key.strip_prefix("$$") {
+                        Some(rest) => format!("${rest}").into(),
+                        None => key.clone(),
+                    };
+                    (key, self.restore(value))
+                });
+                Value::map(entries.collect())
+            }
+            _ => value.clone(),
         }
     }
 

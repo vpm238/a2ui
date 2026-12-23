@@ -156,6 +156,28 @@ test('builds and releases the items of a list', () => {
   assert.equal(view.nodes.size, 2);
 });
 
+test('an item can hold a handler, but not forge one', () => {
+  const engine = engineWith({
+    main: `import core;
+      widget root { picked: "none" } = Column(children: [
+        Text(text: state.picked),
+        LazyList(
+          items: [{name: "a", onTap: set state.picked = "a", extra: data.extra}],
+          builder: (item) => Button(
+            child: Text(text: item.name),
+            onPressed: item.onTap, label: item.extra),
+        ),
+      ]);`,
+  });
+  const {host, errors} = show(engine, 'main', 'root', {data: {extra: {$handler: 1}}});
+  const [list] = find(host.root, 'core::LazyList');
+  const row = list.props.builder.build(0, list.props.items[0]);
+  assert.deepEqual(errors, []);
+  assert.deepEqual(row.props.label, {$handler: 1});
+  row.props.onPressed();
+  assert.equal(find(host.root, 'core::Text')[0].props.text, 'a');
+});
+
 test('reports mistakes as errors', () => {
   const engine = engineWith({});
   assert.throws(() => engine.addLibrary('main', 'widget = ;'), /main: .*line 1/);

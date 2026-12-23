@@ -39,6 +39,8 @@ export class CraftView {
     this.onError = onError ?? (error => console.warn(`Craft: ${error.message}`));
     this.nodes = new Map();
     this.builders = new Map();
+    /** The value in the patch behind each resolved object, to hand items back to the engine. */
+    this.received = new WeakMap();
   }
 
   /** Brings the screen up to date after a change of the surface's inputs. */
@@ -87,12 +89,18 @@ export class CraftView {
       key.startsWith('$$') ? key.slice(1) : key,
       this.resolve(value),
     ]);
-    return Object.fromEntries(entries);
+    const resolved = Object.fromEntries(entries);
+    this.received.set(resolved, object);
+    return resolved;
   }
 
   /** Replaces references in a prop's value with views, functions and builders. */
   resolve(value) {
-    if (Array.isArray(value)) return value.map(item => this.resolve(item));
+    if (Array.isArray(value)) {
+      const resolved = value.map(item => this.resolve(item));
+      this.received.set(resolved, value);
+      return resolved;
+    }
     if (value === null || typeof value !== 'object') return value;
     if ('$node' in value) return this.nodes.get(value.$node).view;
     if ('$handler' in value) return args => this.fire(value.$handler, args);
@@ -112,9 +120,10 @@ class ItemBuilder {
     view.builders.set(id, this);
   }
 
-  /** The view for `item`. `key` is its id or index. */
+  /** The view for `item`, one of those in the block's props. `key` is its id or index. */
   build(key, item) {
-    this.view.apply(this.view.surface.build(this.id, key, item));
+    const received = this.view.received.get(item) ?? item;
+    this.view.apply(this.view.surface.build(this.id, key, received));
     return this.views.get(key);
   }
 

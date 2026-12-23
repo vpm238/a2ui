@@ -87,6 +87,14 @@ view, unless the view is the one shown before. When the row leaves the screen, c
 A later `render` updates the rows that are still built. When the items themselves change, call
 `build` again for the rows in view, with their new items.
 
+Pass each item exactly as it was in the patch: with its `{"$handler": …}` references, and without
+taking the extra `$` off its keys. The engine puts the handlers back, so a button in a row can use a
+handler that its item carries. An item can't carry widgets or builders; make those in the builder's
+body.
+
+A list that moves a row may show it in its new place before it drops the old one. Release a key only
+when nothing shows it any more.
+
 ## Order of calls
 
 1. Open a surface, and set its arguments, data and media.

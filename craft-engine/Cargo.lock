@@ -195,6 +195,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "craft-cli"
+version = "0.1.0"
+dependencies = [
+ "craft-core",
+]
+
+[[package]]
 name = "craft-core"
 version = "0.1.0"
 dependencies = [
