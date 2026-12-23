@@ -42,7 +42,7 @@ Each language was tested as the one language for every platform. Swift on Androi
 | ----------------------- | ------------ | ------------------------------------------------- | ------------------------------------------- | -------------------- | -------------------------------- |
 | Rust core               | yes          | compiles for watchOS, tvOS, visionOS and Wear OS  | 0.19 MB, test engine                        | 0.5 to 1.4x the time | port about 7,900 lines           |
 | C++ core                | yes          | same reach, not compiled for Apple here           | 0.21 MB, test engine                        | 0.7 to 1.2x          | same port, without memory safety |
-| Embedded Dart           | yes          | Wear OS only; Apple's are not listed as supported | 2.7 MB, whole Craft engine                  | 1x                   | packaging, on an unstable API    |
+| Embedded Dart           | yes          | Wear OS only; Apple's are not listed as supported | 2.7 MB, whole Craft engine                  | 1x                   | packaging; unstable format       |
 | Kotlin Multiplatform    | mostly       | no visionOS; 64-bit watchOS has the lowest tier   | 0.01 MB, test engine                        | 1.3 to 2x on Native  | full port, plus a Flutter bridge |
 | Swift on every platform | yes          | all of Apple's                                    | 2.4 MB for the runtime core alone           | 2 to 3.3x            | full port                        |
 | QuickJS                 | yes          | portable C                                        | 0.46 MB, plus the bundle                    | 18 to 98x            | none, but too slow               |
