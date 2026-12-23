@@ -1,0 +1,15 @@
+embed: engine init 0.23 ms, isolate 1.82 ms, first screen (load, expand, patch, copy) 2.48 ms, patch 4857 bytes, RSS +7140 KB
+embed: native->Dart call 54.3 ns
+embed: release+acquire isolate 213.0 ns
+dart-embedded,5,update 130 us,resize 337 us
+dart-embedded,50,update 505 us,resize 5657 us
+embed: engine init 0.32 ms, isolate 1.70 ms, first screen (load, expand, patch, copy) 2.08 ms, patch 4857 bytes, RSS +7156 KB
+embed: native->Dart call 56.1 ns
+embed: release+acquire isolate 201.0 ns
+dart-embedded,5,update 80 us,resize 287 us
+dart-embedded,50,update 632 us,resize 4564 us
+embed: engine init 0.24 ms, isolate 1.61 ms, first screen (load, expand, patch, copy) 2.18 ms, patch 4857 bytes, RSS +7160 KB
+embed: native->Dart call 58.3 ns
+embed: release+acquire isolate 185.5 ns
+dart-embedded,5,update 76 us,resize 248 us
+dart-embedded,50,update 420 us,resize 3788 us
