@@ -13,6 +13,7 @@ app.
 const engine = loadCraft(native).createEngine(); // native: what createCraft() in C++ returned
 engine.setBuildingBlocks('core', blocks);
 engine.addLibrary('travel', source);
+engine.trustLibrary('travel'); // Your own templates. For others, use limitLibrary.
 <Craft
   open={() => engine.open('travel', 'FlightCard')}
   blocks={components}

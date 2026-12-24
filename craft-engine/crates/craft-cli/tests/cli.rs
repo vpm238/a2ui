@@ -34,6 +34,7 @@ fn compiles_a_template() {
     fs::remove_file(&path).unwrap();
     let mut engine = craft_core::bridge::Engine::default();
     engine.add_compiled("travel", &blob).unwrap();
+    engine.trust_library("travel");
 }
 
 #[test]

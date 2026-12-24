@@ -14,6 +14,7 @@
 
 //! Expands a template into a tree of building blocks, keeps its local state and fires its handlers.
 
+use std::borrow::Cow;
 use std::cell::Cell;
 use std::fmt;
 use std::sync::{Arc, OnceLock};
@@ -68,6 +69,9 @@ pub enum Handler {
     },
     /// `call handler {...}`
     Call { handler: Value, arguments: Payload },
+    /// A handler that was passed to a library with limits. What that library gives it can add to the
+    /// handler's own arguments, but not replace them.
+    Sealed(Value),
 }
 
 /// What a handler carries.
@@ -116,6 +120,8 @@ enum Arguments {
 #[derive(Debug)]
 struct Argument {
     source: Option<(NodeRef, Arc<Env>)>,
+    /// It goes from one library to another that has limits, so its handlers are sealed.
+    is_sealed: bool,
     outcome: OnceLock<Result<Value, Box<Failure>>>,
 }
 
@@ -123,13 +129,15 @@ impl Argument {
     fn ready(value: Value) -> Self {
         Argument {
             source: None,
+            is_sealed: false,
             outcome: OnceLock::from(Ok(value)),
         }
     }
 
-    fn lazy(node: NodeRef, env: Arc<Env>) -> Self {
+    fn lazy(node: NodeRef, env: Arc<Env>, is_sealed: bool) -> Self {
         Argument {
             source: Some((node, env)),
+            is_sealed,
             outcome: OnceLock::new(),
         }
     }
@@ -379,7 +387,9 @@ pub fn is_runnable(value: &Value) -> bool {
         Value::List(items) => items.iter().any(is_runnable),
         Value::Special(special) => match &**special {
             Special::HostHandler(_) => true,
-            Special::Handler(Handler::Call { handler, .. }) => is_runnable(handler),
+            Special::Handler(Handler::Call { handler, .. } | Handler::Sealed(handler)) => {
+                is_runnable(handler)
+            }
             Special::Handler(_) => true,
             _ => false,
         },
@@ -726,7 +736,7 @@ impl Runtime {
             fired: Fired::default(),
             changes: HashMap::new(),
         };
-        if let Err(stop) = firing.run(handler, &arguments) {
+        if let Err(stop) = firing.run(handler, &arguments, &Map::new()) {
             return Fired {
                 errors: vec![*stop],
                 ..Fired::default()
@@ -1286,6 +1296,7 @@ impl<'r> Pass<'r> {
                 self.count_payload(arguments)?;
                 self.count_fired(handler)
             }
+            Handler::Sealed(handler) => self.count_fired(handler),
         }
     }
 
@@ -1512,6 +1523,7 @@ impl<'r> Pass<'r> {
                     .as_ref()
                     .expect("a lazy argument has a source");
                 let outcome = match self.eval(node, env) {
+                    Ok(value) if argument.is_sealed && holds_special(&value) => Ok(sealed(&value)),
                     Ok(value) => Ok(value),
                     Err(Raised::Failure(failure)) => Err(failure),
                     Err(stop) => return Err(stop),
@@ -1598,9 +1610,13 @@ impl<'r> Pass<'r> {
                     Arguments::Nodes(node.clone())
                 } else {
                     self.charge(call.arguments.len() / 16)?;
-                    let lazy = call.arguments.iter();
-                    let lazy =
-                        lazy.map(|(k, n)| (k.clone(), Argument::lazy(n.clone(), env.clone())));
+                    let library = &widget.name.library;
+                    let is_sealed = *library != env.library
+                        && self.runtime.registry.permissions(library).is_some();
+                    let lazy = call.arguments.iter().map(|(name, node)| {
+                        let argument = Argument::lazy(node.clone(), env.clone(), is_sealed);
+                        (name.clone(), argument)
+                    });
                     Arguments::Lazy(Arc::new(lazy.collect()))
                 };
                 Ok(special(Special::Widget(WidgetCall {
@@ -1859,6 +1875,14 @@ fn unknown_call(registry: &Registry, name: &str, env: &Env) -> String {
         Err(UnresolvedReason::NotImported) => " Import its library first.",
         _ => "",
     };
+    let refused = registry.refused_imports(library);
+    if !refused.is_empty() {
+        let refused = truncated(&refused.join(", "));
+        return format!(
+            "{short} is neither a widget nor a function callable from {library}. The app doesn't \
+             let {library} import {refused}: it can trust or limit the library."
+        );
+    }
     format!("{short} is neither a widget nor a function callable from {library}.{hint}")
 }
 
@@ -1896,33 +1920,45 @@ impl Firing<'_> {
         })
     }
 
-    fn run(&mut self, handler: &Value, arguments: &Map<Value>) -> Fire<()> {
+    /// Fires `handler`. `added` is what a library with limits gave a sealed handler: `arguments`,
+    /// and what the handler has of its own, go before it.
+    fn run(&mut self, handler: &Value, arguments: &Map<Value>, added: &Map<Value>) -> Fire<()> {
         self.step(1)?;
         let special = match handler {
             Value::List(items) => {
-                return items.iter().try_for_each(|h| self.run(h, arguments));
+                return items.iter().try_for_each(|h| self.run(h, arguments, added));
             }
             Value::Special(special) => special,
             _ => return Ok(()),
+        };
+        let all = if added.is_empty() {
+            Cow::Borrowed(arguments)
+        } else {
+            self.step(size_of_map(added))?;
+            Cow::Owned(merged(added, arguments))
         };
         match &**special {
             Special::HostHandler(id) => {
                 self.step(size_of_map(arguments))?;
                 self.fired.events.push(HostEvent::Handler {
                     id: id.clone(),
-                    arguments: arguments.clone(),
+                    arguments: all.into_owned(),
                 });
             }
             Special::Handler(Handler::Event {
                 name,
                 arguments: own,
             }) => {
-                if let Some(own) = self.payload_map(own, arguments)? {
+                if let Some(own) = self.payload_map(own, &all)? {
                     let units = utf16_len(name) >> 4;
                     self.step(units + size_of_map(&own) + size_of_map(arguments))?;
+                    let mut sent = merged(&own, arguments);
+                    if !added.is_empty() {
+                        sent = merged(added, &sent);
+                    }
                     self.fired.events.push(HostEvent::Template {
                         name: name.clone(),
-                        arguments: merged(&own, arguments),
+                        arguments: sent,
                     });
                 }
             }
@@ -1930,7 +1966,7 @@ impl Firing<'_> {
                 owner,
                 parts,
                 value,
-            }) => match self.set(owner, parts, value, arguments) {
+            }) => match self.set(owner, parts, value, &all) {
                 Ok(()) => {}
                 Err(SetError::Refused(error)) => self.fired.errors.push(error),
                 Err(SetError::Stop(stop)) => return Err(stop),
@@ -1939,10 +1975,13 @@ impl Firing<'_> {
                 handler,
                 arguments: own,
             }) => {
-                if let Some(own) = self.payload_map(own, arguments)? {
+                if let Some(own) = self.payload_map(own, &all)? {
                     self.step(size_of_map(arguments) + size_of_map(&own))?;
-                    self.run(handler, &merged(arguments, &own))?;
+                    self.run(handler, &merged(arguments, &own), added)?;
                 }
+            }
+            Special::Handler(Handler::Sealed(handler)) => {
+                self.run(handler, &Map::new(), &all)?;
             }
             _ => {}
         }
@@ -2121,6 +2160,22 @@ impl Firing<'_> {
 }
 
 /// Whether `value` is or holds something that only the runtime makes.
+/// `value` with its handlers sealed.
+fn sealed(value: &Value) -> Value {
+    match value {
+        Value::List(items) => Value::list(items.iter().map(sealed).collect()),
+        Value::Map(map) => Value::map(map.iter().map(|(k, v)| (k.clone(), sealed(v))).collect()),
+        Value::Special(found) => match &**found {
+            Special::Handler(Handler::Sealed(_)) => value.clone(),
+            Special::Handler(_) | Special::HostHandler(_) => {
+                Value::Special(Arc::new(Special::Handler(Handler::Sealed(value.clone()))))
+            }
+            _ => value.clone(),
+        },
+        _ => value.clone(),
+    }
+}
+
 fn holds_special(value: &Value) -> bool {
     match value {
         Value::List(items) => items.iter().any(holds_special),

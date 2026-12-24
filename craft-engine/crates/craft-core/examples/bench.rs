@@ -46,6 +46,7 @@ impl Feed {
         engine.set_building_blocks("core", blocks).unwrap();
         for (name, blob) in templates {
             engine.add_compiled(name, blob).unwrap();
+            engine.trust_library(name);
         }
         let mut surface = engine.open("feed", "root");
         surface.set_media(390.0, 844.0, "", false).unwrap();

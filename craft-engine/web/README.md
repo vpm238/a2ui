@@ -38,6 +38,8 @@ engine.addLibrary(
    ]);`,
 );
 
+engine.trustLibrary('hello'); // Your own templates. For others, use limitLibrary.
+
 const view = mount({
   engine,
   container: document.querySelector('#app'),

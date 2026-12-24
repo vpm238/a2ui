@@ -86,6 +86,12 @@ impl CraftEngine {
         Ok(self.lock().set_building_blocks(&library, &widgets)?)
     }
 
+    /// Lets the templates of a library use everything, for templates that your own team writes. A
+    /// library that is neither trusted nor limited may use nothing, not even building blocks.
+    pub fn trust_library(&self, library: String) {
+        self.lock().trust_library(&library);
+    }
+
     /// Limits what the templates of a library may use, a JSON object such as
     /// `{"data": ["flight"], "events": ["changeFlight"], "imports": ["core"]}`.
     pub fn limit_library(&self, library: String, permissions: String) -> Result<()> {
@@ -273,6 +279,7 @@ mod tests {
             .set_function("f".into(), "f".into(), "{}".into(), function)
             .unwrap();
         engine.add_source("main".into(), text.into()).unwrap();
+        engine.trust_library("main".into());
         surface.set(engine.open("main".into(), "root".into())).ok();
         assert!(surface.get().unwrap().render().contains("nested: true"));
         assert!(surface.get().unwrap().render().contains("nested: true"));

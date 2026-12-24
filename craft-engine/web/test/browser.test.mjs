@@ -98,6 +98,7 @@ test('the demo shows a card that reacts, resizes and reloads', async () => {
 test('typing keeps the focus and the caret', async () => {
   const {page, errors} = await openBlank();
   await page.evaluate(() => {
+    window.engine.trustLibrary('main');
     window.engine.addLibrary(
       'main',
       `import core;
@@ -123,6 +124,7 @@ test('typing keeps the focus and the caret', async () => {
 test('a lazy list builds only the rows near the visible part', async () => {
   const {page, errors} = await openBlank();
   await page.evaluate(() => {
+    window.engine.trustLibrary('main');
     window.engine.addLibrary(
       'main',
       `import core;

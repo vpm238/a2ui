@@ -24,6 +24,7 @@ const text = async name => (await fetch(`/examples/flight_card/${name}`)).text()
 const craft = await loadCraft(fetch('/web/dist/craft.wasm'));
 const engine = craft.createEngine();
 engine.setBuildingBlocks('core', JSON.parse(await text('blocks.json')));
+for (const name of ['ui', 'travel', 'form']) engine.trustLibrary(name);
 engine.addLibrary('ui', await text('ui.craft'));
 engine.addLibrary('travel', await text('travel.craft'));
 engine.addLibrary(

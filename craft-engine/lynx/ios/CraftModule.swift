@@ -32,6 +32,7 @@ public final class CraftModule: NSObject, LynxModule {
   public static var methodLookup: [String: String] {
     [
       "setBuildingBlocks": NSStringFromSelector(#selector(setBuildingBlocks(_:_:_:))),
+      "trustLibrary": NSStringFromSelector(#selector(trustLibrary(_:_:))),
       "limitLibrary": NSStringFromSelector(#selector(limitLibrary(_:_:_:))),
       "addSource": NSStringFromSelector(#selector(addSource(_:_:_:))),
       "open": NSStringFromSelector(#selector(open(_:_:_:_:))),
@@ -61,6 +62,10 @@ public final class CraftModule: NSObject, LynxModule {
 
   func setBuildingBlocks(_ library: String, _ widgets: String, _ callback: Callback) {
     answer(callback) { try engine.setBuildingBlocks(library: library, widgets: widgets) }
+  }
+
+  func trustLibrary(_ library: String, _ callback: Callback) {
+    answer(callback) { engine.trustLibrary(library: library) }
   }
 
   func limitLibrary(_ library: String, _ permissions: String, _ callback: Callback) {

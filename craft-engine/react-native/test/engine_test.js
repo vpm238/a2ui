@@ -57,6 +57,7 @@ function throws(body, pattern) {
 function engineWith(templates) {
   const engine = craft.createEngine();
   engine.setBuildingBlocks('core', blocks);
+  for (const name of ['main', 'ui', 'travel', 'feed']) engine.trustLibrary(name);
   for (const [name, source] of Object.entries(templates)) engine.addLibrary(name, source);
   return engine;
 }

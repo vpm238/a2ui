@@ -162,9 +162,17 @@ impl Screen {
     }
 }
 
+/// Trusts the names that the tests give to an app's own templates.
+fn trust(engine: &mut Engine) {
+    for name in ["main", "ui", "travel", "other"] {
+        engine.trust_library(name);
+    }
+}
+
 fn engine(source: &str) -> Engine {
     let mut engine = Engine::default();
     engine.set_building_blocks("core", BLOCKS).unwrap();
+    trust(&mut engine);
     engine.add_source("main", source).unwrap();
     engine
 }
@@ -172,6 +180,7 @@ fn engine(source: &str) -> Engine {
 fn flight_engine() -> Engine {
     let mut engine = Engine::default();
     engine.set_building_blocks("core", BLOCKS).unwrap();
+    trust(&mut engine);
     engine.add_source("ui", UI).unwrap();
     engine.add_source("travel", TRAVEL).unwrap();
     engine
@@ -262,6 +271,7 @@ fn a_resize_matters_only_across_a_size_class() {
 fn a_compiled_library_renders_the_same() {
     let mut engine = Engine::default();
     engine.set_building_blocks("core", BLOCKS).unwrap();
+    trust(&mut engine);
     engine.add_compiled("ui", &compile(UI).unwrap()).unwrap();
     engine
         .add_compiled("travel", &compile(TRAVEL).unwrap())
@@ -423,6 +433,7 @@ fn a_lazy_list_builds_updates_and_releases_rows() {
 fn a_host_function_computes_a_value() {
     let mut engine = Engine::default();
     engine.set_building_blocks("core", BLOCKS).unwrap();
+    trust(&mut engine);
     let price = |arguments: String| {
         let arguments: Json = serde_json::from_str(&arguments).unwrap();
         match arguments["cents"].as_i64() {
@@ -662,7 +673,7 @@ fn two_hostile_templates_have_no_way_to_meet() {
     let call_banner = "export widget Card = ads::Banner(note: data.weather.now);";
     for (card, banner) in [(call_banner, banner), (card, call_card)] {
         let seen = attack(card, banner).render().to_string();
-        assert!(seen.contains("Import its library first"), "{seen}");
+        assert!(seen.contains("can trust or limit the library"), "{seen}");
         assert!(!seen.contains("sunny"), "{seen}");
     }
 

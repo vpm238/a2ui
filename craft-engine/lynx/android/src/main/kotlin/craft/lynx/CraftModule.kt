@@ -44,6 +44,10 @@ class CraftModule(context: Context, param: Any?) : LynxModule(context, param) {
     answer(callback) { engine.setBuildingBlocks(library, widgets) }
 
   @LynxMethod
+  fun trustLibrary(library: String, callback: Callback) =
+    answer(callback) { engine.trustLibrary(library) }
+
+  @LynxMethod
   fun limitLibrary(library: String, permissions: String, callback: Callback) =
     answer(callback) { engine.limitLibrary(library, permissions) }
 

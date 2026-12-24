@@ -1010,6 +1010,7 @@ fn canonical_special(value: &Value) -> Json {
             "parts": path_json(parts),
             "value": payload(value),
         }),
+        Special::Handler(Handler::Sealed(_)) => unreachable!("no case has a library with limits"),
         Special::Handler(Handler::Call { handler, arguments }) => json!({
             "$": "call",
             "handler": canonical_special(handler),

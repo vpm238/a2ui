@@ -22,7 +22,9 @@ Show a template in an app:
 final engine = CraftEngine()
   ..setBuildingBlocks('core', blocks) // examples/flight_card/blocks.json
   ..addSource('ui', uiSource)
-  ..addSource('travel', travelSource);
+  ..addSource('travel', travelSource)
+  ..trustLibrary('ui') // Your own templates. For others, use limitLibrary.
+  ..trustLibrary('travel');
 
 CraftView(
   engine: engine,

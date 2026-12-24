@@ -82,6 +82,16 @@ class CraftEngine with ChangeNotifier implements Finalizable {
         ),
       );
 
+  /// Lets the templates of a library use everything, also when the library is
+  /// replaced.
+  ///
+  /// For templates that your own team writes. A library that is neither trusted
+  /// nor limited may use nothing, not even building blocks.
+  void trustLibrary(String library) => _register(
+    (arena) =>
+        _library.trustLibrary(_live, arena.text(library), arena.length),
+  );
+
   /// Limits what the templates of a library may use, for templates that you
   /// don't trust.
   ///
@@ -466,6 +476,12 @@ class _Library {
         _Res Function(_Eng, _Txt, Size, _Txt, Size),
         _Res Function(_Eng, _Txt, int, _Txt, int)
       >('craft_engine_set_building_blocks');
+
+  late final trustLibrary = _library
+      .lookupFunction<
+        _Res Function(_Eng, _Txt, Size),
+        _Res Function(_Eng, _Txt, int)
+      >('craft_engine_trust_library');
 
   late final limitLibrary = _library
       .lookupFunction<

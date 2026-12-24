@@ -70,7 +70,7 @@ forever.
    them touched only one.
 3. **Safe with templates from strangers.** The engine is written in safe Rust, and every render has a
    budget of steps, nodes and depth. One template can't read another's state, and your app can limit
-   what each one may read and send. [How that works](docs/isolation.md).
+   what each one may read and send. [How that works](docs/trust-isolates.md).
 4. **Small and fast.** Expanding five flight cards takes 0.3 ms on a server, about half of the existing
    Dart engine's time. The engine is 144 KB on the web and about half a megabyte on Android, compressed.
    Updates are still slower than Dart's. See
@@ -85,7 +85,7 @@ where they win.
 1. [How it works](docs/architecture.md): the parts, one update step by step, and the decisions.
 2. [Why one engine, and why Rust](docs/why-rust.md): the reasons and the measurements.
 3. [The patch format](docs/patch-format.md): what to read if you write an adapter.
-4. [Keeping templates apart](docs/isolation.md): what a hostile template can and can't do.
+4. [Trust isolates](docs/trust-isolates.md): what a hostile template can and can't do.
 5. [Testing, and what isn't done](docs/testing.md).
 
 A template can't run code. For screens that need logic written by an AI model or a third party, there

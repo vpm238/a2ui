@@ -35,6 +35,7 @@ Map<String, Object?> exampleJson(String file) =>
 CraftEngine newEngine() {
   final engine = CraftEngine(libraryPath: craftLibrary)
     ..setBuildingBlocks('core', exampleJson('blocks.json'));
+  ['ui', 'travel', 'main', 'parts'].forEach(engine.trustLibrary);
   addTearDown(engine.dispose);
   return engine;
 }

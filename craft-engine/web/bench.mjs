@@ -44,7 +44,10 @@ const flight = (i, status) => ({
 function openFeed(count) {
   const engine = craft.createEngine();
   engine.setBuildingBlocks('core', blocks);
-  for (const [name, blob] of templates) engine.addLibrary(name, blob);
+  for (const [name, blob] of templates) {
+    engine.addLibrary(name, blob);
+    engine.trustLibrary(name);
+  }
   const surface = engine.open('feed', 'root');
   surface.setMedia({width: 390, height: 844});
   const flights = Array.from({length: count}, (_, i) => flight(i, 'onTime'));

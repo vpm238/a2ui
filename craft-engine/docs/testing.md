@@ -9,18 +9,18 @@
 
 ## What the tests cover
 
-| Part         | Tests                                                                                                                                                                            |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Engine       | 691 conformance cases shared with the Dart engine, and tests of the parser, each function, patches and limits                                                                    |
-| C interface  | Calls it as another language would, with host functions and bad input                                                                                                            |
-| Command line | Compiling, and reporting mistakes with their line                                                                                                                                |
-| Web          | The WebAssembly module in Node: patches, lists, memory growth, deep nesting. The DOM and React adapters in Chromium: clicks, typing, resizing, live reload, a list of 5,000 rows |
-| Flutter      | Widget tests against the real engine                                                                                                                                             |
-| Compose      | UI tests on the desktop, against the real engine                                                                                                                                 |
-| React Native | The C++ binding in Hermes, React Native's JavaScript engine: patches, React, host functions, lists and garbage collection                                                        |
-| Lynx         | The sample app in Lynx's web runtime in Chromium: taps, typing, a list, and that only changed views update. The engine against a module that answers late                        |
-| Isolation    | Attacks by hostile templates: other components' data, state, events and libraries, and too much work                                                                             |
-| SwiftUI      | The generated interface and the model behind the views, on Linux                                                                                                                 |
+| Part           | Tests                                                                                                                                                                            |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Engine         | 691 conformance cases shared with the Dart engine, and tests of the parser, each function, patches and limits                                                                    |
+| C interface    | Calls it as another language would, with host functions and bad input                                                                                                            |
+| Command line   | Compiling, and reporting mistakes with their line                                                                                                                                |
+| Web            | The WebAssembly module in Node: patches, lists, memory growth, deep nesting. The DOM and React adapters in Chromium: clicks, typing, resizing, live reload, a list of 5,000 rows |
+| Flutter        | Widget tests against the real engine                                                                                                                                             |
+| Compose        | UI tests on the desktop, against the real engine                                                                                                                                 |
+| React Native   | The C++ binding in Hermes, React Native's JavaScript engine: patches, React, host functions, lists and garbage collection                                                        |
+| Lynx           | The sample app in Lynx's web runtime in Chromium: taps, typing, a list, and that only changed views update. The engine against a module that answers late                        |
+| Trust isolates | Random hostile templates on screens with different secrets, and attacks by hand. Without trust isolates, the same test finds leaks                                               |
+| SwiftUI        | The generated interface and the model behind the views, on Linux                                                                                                                 |
 
 We also compared the Rust engine with the Dart one on random input: 1.1 million templates for the
 parser, and 4.6 million calls of the built-in functions. The functions never differed. The parser

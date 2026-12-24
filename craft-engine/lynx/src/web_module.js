@@ -44,6 +44,7 @@ export default function createCraftModule(_modules, _call, {initData}) {
   return {
     setBuildingBlocks: (library, widgets, callback) =>
       answer(callback, engine => engine.setBuildingBlocks(library, JSON.parse(widgets))),
+    trustLibrary: (library, callback) => answer(callback, engine => engine.trustLibrary(library)),
     limitLibrary: (library, permissions, callback) =>
       answer(callback, engine => engine.limitLibrary(library, JSON.parse(permissions))),
     addSource: (library, source, callback) =>

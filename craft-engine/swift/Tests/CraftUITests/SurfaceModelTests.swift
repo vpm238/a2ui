@@ -35,6 +35,7 @@ struct SurfaceModelTests {
   @Test func callsAHostFunction() throws {
     let engine = CraftEngine()
     try engine.setBuildingBlocks(library: "core", widgets: example("blocks.json"))
+    engine.trustLibrary(library: "main")
     try engine.setFunction(
       library: "fmt", name: "price", parameters: #"{"cents": "number"}"#, function: Price())
     try engine.addSource(

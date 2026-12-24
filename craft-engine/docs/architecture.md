@@ -39,10 +39,8 @@ template's local state, and returns both a patch and the events that the app sho
 
 ## What separates components
 
-A template can only name what the language gives it, and the language has no way to name another
-component's arguments or state. Your app can also limit which data, events and libraries a template may
-use. [Keeping templates apart](isolation.md) explains why that doesn't need a separate memory for each
-template, and what it doesn't cover.
+Each component runs in a [trust isolate](trust-isolates.md): it can use what it was given, and nothing else.
+That page has the rules, the tests and the limits.
 
 ## What is in the folders
 

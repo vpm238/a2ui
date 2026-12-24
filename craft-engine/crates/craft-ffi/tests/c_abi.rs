@@ -87,6 +87,7 @@ fn shows_a_template_and_calls_the_host() {
           onPressed: [set state.on = not(value: state.on), event "pressed" {on: state.on}],
         );"#;
     call!(craft_engine_add_source(engine, "main", source)).unwrap();
+    call!(craft_engine_trust_library(engine, "main")).unwrap();
 
     let (library, widget) = ("main", "root");
     let surface = unsafe {
@@ -158,6 +159,7 @@ fn a_nested_call_gives_an_error() {
     .unwrap();
     let source = "import core; import f; widget f = f::f();";
     call!(craft_engine_add_source(engine, "main", source)).unwrap();
+    call!(craft_engine_trust_library(engine, "main")).unwrap();
     unsafe {
         *place = craft_surface_open(engine, "main".as_ptr(), 4, name.as_ptr(), 1);
         let patch = read(craft_surface_render(*place)).unwrap();

@@ -41,6 +41,7 @@ const plainHost = () => ({
 function engineWith(templates, from = craft) {
   const engine = from.createEngine();
   engine.setBuildingBlocks('core', blocks);
+  for (const name of ['main', 'ui', 'travel']) engine.trustLibrary(name);
   for (const [name, source] of Object.entries(templates)) engine.addLibrary(name, source);
   return engine;
 }
@@ -124,6 +125,7 @@ test('the player loads compiled templates and gives the same patch', async () =>
 test('calls JavaScript functions', () => {
   const engine = craft.createEngine();
   engine.setBuildingBlocks('core', blocks);
+  engine.trustLibrary('main');
   engine.setFunction('fmt', 'price', {cents: 'number'}, ({cents}) => {
     if (cents < 0) throw new Error('too cheap');
     return `€${(cents / 100).toFixed(2)}`;
@@ -184,6 +186,15 @@ test('an item can hold a handler, but not forge one', () => {
   assert.equal(find(host.root, 'core::Text')[0].props.text, 'a');
 });
 
+test('a library that nobody trusted can use nothing', () => {
+  const engine = craft.createEngine();
+  engine.setBuildingBlocks('core', blocks);
+  engine.addLibrary('main', 'import core; widget root = Text(text: "hello");');
+  const {host, errors} = show(engine, 'main', 'root');
+  assert.equal(host.root.type, 'craft::Error');
+  assert.match(errors[0].message, /can trust or limit the library/);
+});
+
 test('a library with limits reads only its own data', () => {
   const engine = engineWith({
     weather: `import core; export widget Card =
@@ -212,6 +223,7 @@ test('survives the deepest templates that limits allow', () => {
   // The recursion must fit in the module's stack.
   const engine = craft.createEngine({maxDepth: 1000});
   engine.setBuildingBlocks('core', blocks);
+  engine.trustLibrary('main');
   const depth = 320;
   const nested = 'Box(child: '.repeat(depth) + 'Text(text: "x")' + ')'.repeat(depth);
   engine.addLibrary('main', `import core; widget root = ${nested};`);

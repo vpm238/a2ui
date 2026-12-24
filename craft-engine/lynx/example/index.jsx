@@ -33,6 +33,7 @@ function engine() {
     shared = new CraftEngine();
     // Not awaited: what is opened later sees them, and a failure shows in the template's place.
     shared.setBuildingBlocks('core', blocks);
+    for (const name of ['ui', 'travel', 'main']) shared.trustLibrary(name);
     shared.addLibrary('ui', uiSource);
     shared.addLibrary('travel', travelSource);
     shared.addLibrary('main', mainSource);

@@ -152,6 +152,15 @@ export class CraftEngine extends Native {
   }
 
   /**
+   * Lets the templates of a library use everything, also when the library is replaced. For templates
+   * that your own team writes. A library that is neither trusted nor limited may use nothing, not
+   * even building blocks.
+   */
+  trustLibrary(library) {
+    this.call('craft_engine_trust_library', library);
+  }
+
+  /**
    * Limits what the templates of a library may use, for templates that you don't trust. They may use
    * nothing that is not listed, except what another component passes them as an argument.
    *

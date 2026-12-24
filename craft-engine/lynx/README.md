@@ -10,6 +10,7 @@ import {Craft, CraftEngine, lynxBlocks} from 'craft-lynx';
 const engine = new CraftEngine();
 engine.setBuildingBlocks('core', blocks);
 engine.addLibrary('travel', source);
+engine.trustLibrary('travel'); // Your own templates. For others, use limitLibrary.
 
 <Craft
   open={() => engine.open('travel', 'FlightCard')}

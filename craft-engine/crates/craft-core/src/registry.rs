@@ -38,8 +38,10 @@ pub struct Registry {
     /// By full name: `fmt::price`.
     host_functions: HashMap<Str, Function>,
     host_function_libraries: HashMap<LibraryName, Vec<Str>>,
-    /// The libraries that may not use everything.
-    permissions: HashMap<LibraryName, Permissions>,
+    /// What each library may use. `None` is everything.
+    permissions: HashMap<LibraryName, Option<Permissions>>,
+    /// Whether a library that isn't in `permissions` may use nothing, instead of everything.
+    is_closed: bool,
     /// How often each name was registered; local state resets when its library's changes.
     generations: HashMap<LibraryName, u64>,
     app_version: Option<Str>,
@@ -244,13 +246,42 @@ impl Registry {
     /// Limits what the templates of a library may use. It stays when the library is replaced or
     /// removed, and applies to a library that is registered later.
     pub fn set_permissions(&mut self, name: LibraryName, permissions: Permissions) {
-        self.permissions.insert(name, permissions);
+        self.permissions.insert(name, Some(permissions));
+        self.changed(None);
+    }
+
+    /// Lets the templates of a library use everything, also when it is replaced.
+    pub fn trust(&mut self, name: LibraryName) {
+        self.permissions.insert(name, None);
+        self.changed(None);
+    }
+
+    /// From now on, a library may use nothing until it is trusted or gets permissions.
+    pub fn close(&mut self) {
+        self.is_closed = true;
         self.changed(None);
     }
 
     /// `None` if the library may use everything.
     pub(crate) fn permissions(&self, library: &LibraryName) -> Option<&Permissions> {
-        self.permissions.get(library)
+        static NOTHING: OnceLock<Permissions> = OnceLock::new();
+        match self.permissions.get(library) {
+            Some(permissions) => permissions.as_ref(),
+            None if self.is_closed => Some(NOTHING.get_or_init(Permissions::default)),
+            None => None,
+        }
+    }
+
+    /// The imports that a library asks for and may not use.
+    pub(crate) fn refused_imports(&self, from: &LibraryName) -> Vec<&str> {
+        let Some(permissions) = self.permissions(from) else {
+            return Vec::new();
+        };
+        let imports = self.library(from).map_or(&[][..], |l| &l.imports);
+        let refused = imports.iter().map(|i| &*i.0);
+        refused
+            .filter(|i| !permissions.imports.contains(*i))
+            .collect()
     }
 
     /// False if there was no such library.

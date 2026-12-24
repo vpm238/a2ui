@@ -35,6 +35,8 @@ Future<Widget> loadApp({String? libraryPath}) async {
 
   final engine = CraftEngine(libraryPath: libraryPath)
     ..setBuildingBlocks('core', await loadJson('blocks.json'))
+    ..trustLibrary('ui')
+    ..trustLibrary('travel')
     ..addSource('ui', await load('ui.craft'))
     ..addSource('travel', await load('travel.craft'));
   return ExampleApp(engine, await loadJson('arguments.json'));

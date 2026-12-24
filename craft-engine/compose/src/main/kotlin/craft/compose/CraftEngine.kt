@@ -47,6 +47,13 @@ class CraftEngine(limits: JsonObject = JsonObject(emptyMap())) : AutoCloseable {
     change { native.setBuildingBlocks(library, widgets) }
 
   /**
+   * Lets the templates of a library use everything, also when the library is replaced. For templates
+   * that your own team writes. A library that is neither trusted nor limited may use nothing, not
+   * even building blocks.
+   */
+  fun trustLibrary(library: String) = change { native.trustLibrary(library) }
+
+  /**
    * Limits what the templates of a library may use, for templates that you don't trust. They may use
    * nothing that is not listed, except what another component passes them as an argument.
    */

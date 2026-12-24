@@ -43,6 +43,8 @@ func makeEngine(blocks: String, ui: String, travel: String) throws -> CraftEngin
   try engine.setBuildingBlocks(library: "core", widgets: blocks)
   try engine.addSource(library: "ui", source: ui)
   try engine.addSource(library: "travel", source: travel)
+  engine.trustLibrary(library: "ui")  // Your own templates. For others, use limitLibrary.
+  engine.trustLibrary(library: "travel")
   return engine
 }
 

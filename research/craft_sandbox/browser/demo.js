@@ -52,6 +52,7 @@ const grants = {
 const engine = craft.createEngine();
 engine.setBuildingBlocks('core', blocks);
 engine.addLibrary('search', template);
+engine.trustLibrary('search');
 
 let sandbox;
 let state = {};

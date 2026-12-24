@@ -37,6 +37,7 @@ function open(source, {onEvent, prepare} = {}) {
   answered = createCraftModule({}, null, {initData: wasm});
   const engine = new CraftEngine(answered);
   engine.setBuildingBlocks('core', blocks);
+  engine.trustLibrary('main');
   const added = engine.addLibrary('main', source);
   prepare?.(engine);
   const surface = engine.open('main', 'root');

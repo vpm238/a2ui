@@ -29,6 +29,7 @@ func example(_ name: String) throws -> String {
 func flightEngine() throws -> CraftEngine {
   let engine = CraftEngine()
   try engine.setBuildingBlocks(library: "core", widgets: example("blocks.json"))
+  for name in ["ui", "travel", "main"] { engine.trustLibrary(library: name) }
   try engine.addSource(library: "ui", source: example("ui.craft"))
   try engine.addSource(library: "travel", source: example("travel.craft"))
   return engine
@@ -38,6 +39,7 @@ func flightEngine() throws -> CraftEngine {
 func engine(_ source: String) throws -> CraftEngine {
   let engine = CraftEngine()
   try engine.setBuildingBlocks(library: "core", widgets: example("blocks.json"))
+  for name in ["ui", "travel", "main"] { engine.trustLibrary(library: name) }
   try engine.addSource(library: "main", source: "import core;\n" + source)
   return engine
 }

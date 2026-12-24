@@ -29,6 +29,9 @@ const [ui, travel, blocks, args] = await Promise.all([
 
 const engine = craft.createEngine();
 engine.setBuildingBlocks('core', blocks);
+// The app's own templates. Limit templates that come from someone else: docs/trust-isolates.md.
+engine.trustLibrary('ui');
+engine.trustLibrary('travel');
 engine.addLibrary('ui', ui);
 engine.addLibrary('travel', travel);
 

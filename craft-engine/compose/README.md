@@ -25,6 +25,8 @@ val engine = CraftEngine().apply {
   setBuildingBlocks("core", blocksJson) // examples/flight_card/blocks.json
   addSource("ui", uiCraft)
   addSource("travel", travelCraft)
+  trustLibrary("ui") // Your own templates. For others, use limitLibrary.
+  trustLibrary("travel")
 }
 
 @Composable

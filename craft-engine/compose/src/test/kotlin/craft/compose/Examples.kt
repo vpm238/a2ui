@@ -31,6 +31,7 @@ fun flight(status: String) = JsonObject(flight + ("status" to JsonPrimitive(stat
 
 fun flightEngine() = CraftEngine().apply {
   setBuildingBlocks("core", blocksJson)
+  listOf("ui", "travel", "main").forEach(::trustLibrary)
   addSource("ui", example("ui.craft"))
   addSource("travel", example("travel.craft"))
 }
@@ -38,6 +39,7 @@ fun flightEngine() = CraftEngine().apply {
 /** An engine with one library, `main`. */
 fun engineOf(source: String) = CraftEngine().apply {
   setBuildingBlocks("core", blocksJson)
+  listOf("ui", "travel", "main").forEach(::trustLibrary)
   addSource("main", "import core;\n$source")
 }
 

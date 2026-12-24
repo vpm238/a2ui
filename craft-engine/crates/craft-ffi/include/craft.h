@@ -65,6 +65,10 @@ CraftResult* craft_engine_set_limits(CraftEngine* engine, const uint8_t* limits,
 CraftResult* craft_engine_set_building_blocks(CraftEngine* engine, const uint8_t* library,
                                               size_t library_length, const uint8_t* widgets,
                                               size_t widgets_length);
+// A library may use nothing until it is trusted or limited, not even building blocks.
+// Trust is for templates that the app's own team writes. They may use everything.
+CraftResult* craft_engine_trust_library(CraftEngine* engine, const uint8_t* library,
+                                        size_t library_length);
 // Limits what a library's templates may use, such as
 // {"data": ["flight"], "events": ["changeFlight"], "imports": ["core"]}.
 CraftResult* craft_engine_limit_library(CraftEngine* engine, const uint8_t* library,

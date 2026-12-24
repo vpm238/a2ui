@@ -31,7 +31,6 @@ use crate::value::Value;
 use crate::{binary, text};
 
 /// The registered templates and building blocks. Surfaces are opened from it.
-#[derive(Default)]
 pub struct Engine {
     registry: Registry,
 }
@@ -40,6 +39,14 @@ pub struct Engine {
 pub type HostFunction = Arc<dyn Fn(String) -> Result<String, String> + Send + Sync>;
 
 type Result<T, E = String> = std::result::Result<T, E>;
+
+impl Default for Engine {
+    fn default() -> Self {
+        let mut registry = Registry::default();
+        registry.close();
+        Engine { registry }
+    }
+}
 
 impl Engine {
     /// `limits` is a JSON object such as `{"maxSteps": 50000}`; `{}` keeps the defaults.
@@ -51,9 +58,9 @@ impl Engine {
                 _ => return Err(format!("{name} must be an integer")),
             }
         }
-        Ok(Engine {
-            registry: Registry::new(checked),
-        })
+        let mut registry = Registry::new(checked);
+        registry.close();
+        Ok(Engine { registry })
     }
 
     /// Declares the host's building blocks: a JSON object from each name to its metadata, such as
@@ -65,9 +72,16 @@ impl Engine {
         Ok(())
     }
 
+    /// Lets the templates of a library use everything, also when the library is replaced. For
+    /// templates that the app's own team writes. A library that is neither trusted nor limited may
+    /// use nothing, not even building blocks.
+    pub fn trust_library(&mut self, library: &str) {
+        self.registry.trust(LibraryName::new(library));
+    }
+
     /// Limits what the templates of a library may use: a JSON object such as
     /// `{"data": ["flight"], "events": ["changeFlight"], "imports": ["core"]}`. They may use nothing
-    /// that is not in it. A library without limits may use everything.
+    /// that is not in it.
     pub fn limit_library(&mut self, library: &str, permissions: &str) -> Result<()> {
         let mut allowed = Permissions::default();
         for (kind, names) in object(permissions)?.iter() {
