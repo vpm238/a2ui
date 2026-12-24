@@ -1,0 +1,26 @@
+import core;
+
+widget root { q: 0, picked: "", score: 0 } = let
+  answer = switch state.q { 0: "Paris", 1: "5", default: "Jupiter" },
+  prompt = switch state.q { 0: "Capital of France?", 1: "2 + 3?", default: "Largest planet?" },
+  options = switch state.q { 0: ["Paris", "Rome", "Oslo"], 1: ["4", "5", "6"], default: ["Mars", "Venus", "Jupiter"] },
+  counter = switch state.q { 0: "Question 1 of 3", 1: "Question 2 of 3", default: "Question 3 of 3" },
+  result = switch state.score { 0: "You got 0 of 3", 1: "You got 1 of 3", 2: "You got 2 of 3", default: "You got 3 of 3" },
+  done = equals(a: state.q, b: 3),
+  answered = notEquals(a: state.picked, b: "")
+in Column(gap: 12, children: [
+  ...if not(value: done): Progress(value: divide(a: state.q, b: 3)),
+  ...if not(value: done): Text(children: counter, size: "caption"),
+  ...if not(value: done): Text(children: prompt, size: "heading"),
+  ...if not(value: done): Column(gap: 8, children: [
+    ...for o in options: Button(children: o, kind: "secondary", disabled: answered, onClick: set state.picked = o),
+  ]),
+  ...if answered: Text(children: switch equals(a: state.picked, b: answer) { true: "Correct", default: "Wrong" }),
+  ...if and(a: answered, b: not(value: done)): Button(children: "Next", onClick: [
+    set state.score = add(a: state.score, b: switch equals(a: state.picked, b: answer) { true: 1, default: 0 }),
+    set state.q = add(a: state.q, b: 1),
+    set state.picked = "",
+  ]),
+  ...if done: Text(children: result, size: "heading"),
+  ...if done: Button(children: "Try again", onClick: [set state.q = 0, set state.score = 0, set state.picked = ""]),
+]);

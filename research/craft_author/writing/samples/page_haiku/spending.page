@@ -1,0 +1,30 @@
+# Spending
+
+<script>
+const [month, setMonth] = useState("December")
+const [rows, setRows] = useState(null)
+
+useEffect(() => {
+  async function load() {
+    setRows(null)
+    setRows(await tools.getSpending({month}))
+  }
+  load()
+}, [month])
+
+const total = rows ? rows.reduce((sum, r) => sum + r.amount, 0) : 0
+const sorted = rows ? [...rows].sort((a, b) => b.amount - a.amount) : []
+const chartData = sorted.map(r => ({label: r.category, value: r.amount}))
+const share = (amount) => total > 0 ? `${Math.round(amount / total * 100)}%` : "0%"
+</script>
+
+<Select label="Month" value={month} options={["November", "December"]} onChange={setMonth} />
+{rows === null && <Text>Loading</Text>}
+{rows !== null && <Text size="title">{currency(total)}</Text>}
+{rows !== null && <BarChart data={chartData} height={200} />}
+{rows !== null && sorted.map(r => (
+  <Row justify="between">
+    <Text>{r.category}</Text>
+    <Text>{`${currency(r.amount)} · ${share(r.amount)}`}</Text>
+  </Row>
+))}

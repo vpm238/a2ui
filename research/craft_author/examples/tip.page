@@ -1,0 +1,18 @@
+# Split the bill
+
+<script>
+const [total, setTotal] = useState(84)
+const [people, setPeople] = useState(3)
+const [tip, setTip] = useState(15)
+const each = total * (1 + tip / 100) / people
+</script>
+
+<Slider label="Bill" value={total} min={10} max={500} onChange={setTotal} />
+<Slider label="Tip" value={tip} min={0} max={30} onChange={setTip} />
+<Row gap={8}>
+  <Button onClick={() => setPeople(people - 1)} disabled={people === 1}>-</Button>
+  {people} people
+  <Button onClick={() => setPeople(p => p + 1)}>+</Button>
+</Row>
+
+Each person pays **{currency(each)}**.

@@ -1,0 +1,17 @@
+import core;
+import js;
+
+widget root { sort: "Price" } = Column(gap: 12, children: [
+  Select(
+    label: "Sort by",
+    value: state.sort,
+    options: ["Price", "Storage", "Rating"],
+    onChange: [set state.sort = event.value, event "run" {do: "sort", by: event.value}],
+  ),
+  ...for phone in data.phones: Card(title: phone.name, children: [
+    Text(children: js::currency(a: phone.price, b: "USD"), bold: true),
+    Text(children: concat(a: phone.storage, b: " GB")),
+    Text(children: concat(a: "Rating ", b: phone.rating)),
+    ...if phone.best: Badge(children: "Best value"),
+  ]),
+]);

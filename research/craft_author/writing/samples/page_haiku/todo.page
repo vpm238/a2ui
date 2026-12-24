@@ -1,0 +1,34 @@
+# To-do
+
+<script>
+const [tasks, setTasks] = useState([
+  {id: 1, text: "Buy milk", done: true},
+  {id: 2, text: "Call Sam", done: false},
+])
+const [draft, setDraft] = useState("")
+const [nextId, setNextId] = useState(3)
+const left = tasks.filter(t => !t.done).length
+
+function add() {
+  if (draft.trim() === "") return
+  setTasks([...tasks, {id: nextId, text: draft.trim(), done: false}])
+  setNextId(nextId + 1)
+  setDraft("")
+}
+
+function toggle(id) {
+  setTasks(tasks.map(t => t.id === id ? {...t, done: !t.done} : t))
+}
+
+function clearDone() {
+  setTasks(tasks.filter(t => !t.done))
+}
+</script>
+
+<TextField label="New task" value={draft} onChange={setDraft} onSubmit={add} />
+<Button onClick={add}>Add</Button>
+<Column gap={8}>
+  {tasks.map(t => <Checkbox label={t.text} checked={t.done} onChange={() => toggle(t.id)} />)}
+</Column>
+<Button kind="secondary" onClick={clearDone}>Clear done</Button>
+<Text size="caption">{left} left</Text>

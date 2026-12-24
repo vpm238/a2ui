@@ -1,0 +1,13 @@
+{
+  "name": "craft-isolation-hardened-js",
+  "version": "0.1.0",
+  "description": "The flight cards in Hardened JavaScript, timed and attacked",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "bench": "node bench.mjs && node --jitless bench.mjs && cargo run --release"
+  },
+  "dependencies": {
+    "ses": "2.4.1"
+  }
+}

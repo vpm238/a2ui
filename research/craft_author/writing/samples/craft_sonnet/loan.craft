@@ -1,0 +1,19 @@
+import core;
+import js;
+
+widget root { amount: 10000, years: 5, rate: 6 } = Column(gap: 12, children: [
+  Slider(label: "Amount", value: state.amount, min: 1000, max: 50000, step: 500,
+    onChange: [set state.amount = event.value, event "run" {amount: event.value, years: state.years, rate: state.rate}]),
+  Text(children: js::currency(a: state.amount, b: "USD")),
+  Slider(label: "Years", value: state.years, min: 1, max: 10, step: 1,
+    onChange: [set state.years = event.value, event "run" {amount: state.amount, years: event.value, rate: state.rate}]),
+  Text(children: js::plural(a: state.years, b: "year")),
+  Slider(label: "Rate", value: state.rate, min: 0, max: 15, step: 0.5,
+    onChange: [set state.rate = event.value, event "run" {amount: state.amount, years: state.years, rate: event.value}]),
+  Text(children: concat(a: state.rate, b: "% a year")),
+  Divider(),
+  Text(children: "Monthly payment"),
+  Text(children: js::currency(a: data.monthly, b: "USD"), size: "title"),
+  Text(children: "Total interest"),
+  Text(children: js::currency(a: data.interest, b: "USD"), size: "heading"),
+]);

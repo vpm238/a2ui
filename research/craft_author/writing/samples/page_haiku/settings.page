@@ -1,0 +1,31 @@
+# Notifications
+
+<script>
+const [notifications, setNotifications] = useState(true)
+const [email, setEmail] = useState(true)
+const [sound, setSound] = useState(false)
+const [volume, setVolume] = useState(5)
+const [last, setLast] = useState({notifications: true, email: true, sound: false, volume: 5})
+const [justSaved, setJustSaved] = useState(false)
+
+const dirty = notifications !== last.notifications || email !== last.email ||
+  sound !== last.sound || volume !== last.volume
+
+useEffect(() => {
+  setJustSaved(false)
+}, [notifications, email, sound, volume])
+
+function save() {
+  const current = {notifications, email, sound, volume}
+  send("save", current)
+  setLast(current)
+  setJustSaved(true)
+}
+</script>
+
+<Switch label="Notifications" checked={notifications} onChange={setNotifications} />
+{notifications && <Switch label="Email" checked={email} onChange={setEmail} />}
+{notifications && <Switch label="Sound" checked={sound} onChange={setSound} />}
+{notifications && sound && <Slider label="Volume" value={volume} min={0} max={10} step={1} onChange={setVolume} />}
+<Button kind="primary" disabled={!dirty} onClick={save}>Save</Button>
+{justSaved && <Text size="caption">Saved</Text>}

@@ -1,0 +1,15 @@
+import core;
+import js;
+
+widget Flight = Card(title: args.flight.airline, onClick: event "book" {id: args.flight.id}, children: [
+  Text(children: js::currency(a: args.flight.price, b: "USD"), bold: true),
+  Text(children: switch args.flight.stops { 0: "Direct", 1: "1 stop", default: "2 stops" }, size: "caption"),
+]);
+
+widget root { to: "Oslo", direct: false } = Column(gap: 12, children: [
+  TextField(label: "To", value: state.to, onChange: set state.to = event.value),
+  Button(children: switch data.loading { true: "Searching", default: "Search" }, disabled: data.loading, onClick: event "run" {do: "search", to: state.to}),
+  Checkbox(label: "Direct only", checked: state.direct, onChange: set state.direct = event.value),
+  ...if data.noResults: Text(children: "No flights found"),
+  ...for f in data.flights: ...if or(a: not(value: state.direct), b: equals(a: f.stops, b: 0)): Flight(flight: f),
+]);

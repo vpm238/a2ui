@@ -1,0 +1,22 @@
+## Find a flight
+
+<script>
+const [to, setTo] = useState("Oslo")
+const [flights, setFlights] = useState([])
+const [loading, setLoading] = useState(false)
+const cheapest = [...flights].sort((a, b) => a.price - b.price)
+async function search() {
+  setLoading(true)
+  setFlights(await tools.searchFlights({to}))
+  setLoading(false)
+}
+const Flight = ({flight, onPick}) => (
+  <Card onClick={onPick} title={flight.airline}><Text>{duration(flight)}</Text>{currency(flight.price)}</Card>
+)
+function duration(f) { let h = 0; while (h * 60 < f.minutes) h++; return h + " h" }
+</script>
+
+<TextField label="To" value={to} onChange={e => setTo(e.target.value)} />
+<Button onClick={search} disabled={loading}>{loading ? "Searching" : "Search"}</Button>
+{flights.length > 0 && <Text>{plural(flights.length, "flight")}</Text>}
+{cheapest.map(f => <Flight key={f.id} flight={f} onPick={() => send("book", {id: f.id})} />)}

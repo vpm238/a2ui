@@ -1,0 +1,11 @@
+import core;
+
+widget root { text: "" } = Column(gap: 8, children: [
+  Row(gap: 8, align: "end", children: [
+    TextField(label: "New task", value: state.text, onChange: set state.text = event.value, onSubmit: [event "run" {do: "add", text: state.text}, set state.text = ""]),
+    Button(children: "Add", onClick: [event "run" {do: "add", text: state.text}, set state.text = ""]),
+  ]),
+  ...for task in data.tasks: Checkbox(label: task.text, checked: task.done, onChange: event "run" {do: "toggle", id: task.id}),
+  Button(children: "Clear done", kind: "secondary", onClick: event "run" {do: "clear"}),
+  Text(children: data.left),
+]);

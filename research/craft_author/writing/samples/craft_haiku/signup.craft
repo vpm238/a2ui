@@ -1,0 +1,16 @@
+import core;
+
+widget root { email: "", password: "", agree: false, submitted: false } = let
+  emailOk = regex(value: state.email, pattern: "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"),
+  passOk = greaterThanOrEqual(a: length(value: state.password), b: 8),
+  ok = and(a: emailOk, b: and(a: passOk, b: state.agree)),
+  emailErr = switch and(a: greaterThan(a: length(value: state.email), b: 0), b: not(value: emailOk)) { true: "Enter a valid email", default: absent },
+  passErr = switch and(a: greaterThan(a: length(value: state.password), b: 0), b: not(value: passOk)) { true: "Use at least 8 characters", default: absent }
+in Column(gap: 12, children: [
+  ...if not(value: state.submitted): TextField(label: "Email", value: state.email, error: emailErr, onChange: set state.email = event.value),
+  ...if not(value: state.submitted): TextField(label: "Password", type: "password", value: state.password, error: passErr, onChange: set state.password = event.value),
+  ...if not(value: state.submitted): Checkbox(label: "I agree to the terms", checked: state.agree, onChange: set state.agree = event.value),
+  ...if not(value: state.submitted): Button(children: "Create account", disabled: not(value: ok), onClick: [set state.submitted = true, event "signup" {email: state.email}]),
+  ...if state.submitted: Text(children: "Check your inbox", size: "title"),
+  ...if state.submitted: Text(children: state.email),
+]);

@@ -1,0 +1,16 @@
+import core;
+import js;
+
+widget root { month: "December" } = Column(gap: 12, children: [
+  Select(label: "Month", value: state.month, options: ["November", "December"], onChange: [set state.month = event.value, event "run" {do: "load", month: event.value}]),
+  ...if not(value: data.ready): Text(children: "Loading"),
+  ...if data.ready: Text(children: js::currency(a: data.total, b: "USD"), size: "title"),
+  ...if data.ready: BarChart(data: data.bars, height: 160),
+  ...for r in data.rows: Row(justify: "between", children: [
+    Text(children: r.category),
+    Row(gap: 12, children: [
+      Text(children: js::currency(a: r.amount, b: "USD")),
+      Text(children: r.percent),
+    ]),
+  ]),
+]);

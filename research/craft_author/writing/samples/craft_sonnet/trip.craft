@@ -1,0 +1,16 @@
+import core;
+
+widget Stop = Card(title: args.place, onClick: args.toggle, children: [
+  Row(gap: 8, align: "center", children: [
+    Text(children: args.time),
+    Badge(children: args.kind),
+  ]),
+  ...if args.open: Text(children: args.note),
+]);
+
+widget root { day: "Day 1", louvre: false, marais: false, versailles: false } = Column(gap: 12, children: [
+  Tabs(value: state.day, options: ["Day 1", "Day 2"], onChange: set state.day = event.value),
+  ...if equals(a: state.day, b: "Day 1"): Stop(place: "Louvre", time: "09:00", kind: "museum", note: "Book ahead", open: state.louvre, toggle: set state.louvre = not(value: state.louvre)),
+  ...if equals(a: state.day, b: "Day 1"): Stop(place: "Le Marais", time: "13:00", kind: "food", note: "Try falafel", open: state.marais, toggle: set state.marais = not(value: state.marais)),
+  ...if equals(a: state.day, b: "Day 2"): Stop(place: "Versailles", time: "10:00", kind: "palace", note: "Bring water", open: state.versailles, toggle: set state.versailles = not(value: state.versailles)),
+]);
