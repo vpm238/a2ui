@@ -1,0 +1,13 @@
+[package]
+name="wasm_instances"
+version="0.1.0"
+edition="2021"
+[dependencies]
+craft-core={path="../../../craft-engine/crates/craft-core"}
+wasmi="2.0.6"
+wasmtime={version="=51.0.0",default-features=false,features=["cranelift","pulley","runtime","std","pooling-allocator"]}
+[profile.release]
+lto=true
+codegen-units=1
+
+[workspace]

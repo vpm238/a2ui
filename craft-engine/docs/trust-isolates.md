@@ -102,7 +102,7 @@ We found nothing in Dart's documentation that calls isolates a wall against host
 ## Why we didn't reuse something
 
 We looked for a library that keeps untrusted templates apart inside one app, with a proof of it, and found none.
-Most isolate running code. A template is data that our engine reads, so they have nothing to contain.
+Most isolate running code. A template is data that our engine reads.
 
 | Existing option                                  | Why not for each template                                                                                            |
 | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
@@ -112,18 +112,11 @@ Most isolate running code. A template is data that our engine reads, so they hav
 | Operating system processes                       | The strongest wall, but iOS apps can't start their own at will                                                       |
 | Policy engines, such as Cedar                    | They decide who may do what, but we need three lists of names. They wouldn't replace the checks in the engine        |
 
-These came closest:
+The closest is Luau, a Lua dialect. If every action is passed as a closure, it blocks the changed payment above by
+design, and it is fast. It would replace our engine with a C++ one, make templates code instead of data, and come
+without a proof. Verified WebAssembly tools, such as vWasm, prove something else: that code stays in its own memory.
 
-| Library                                                                                                    | What is missing                                                                                                         |
-| ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| [Hardened JavaScript](https://hardenedjs.org)                                                              | It is for JavaScript. We found no proof, and [four published holes](https://github.com/endojs/endo/security/advisories) |
-| [remedy-lua](https://docs.rs/remedy-lua)                                                                   | It keeps Lua scripts apart, so templates would have to be Lua. It has no proof                                          |
-| [vWasm](https://github.com/secure-foundations/vWasm)                                                       | It has a proof that code stays in its own memory, but only for x86-64 Linux                                             |
-| [Cocoon](https://github.com/PLaSSticity/Cocoon-implementation) and other Rust libraries that track secrets | They check Rust code when it is compiled, not templates that arrive later                                               |
-| [cap-std](https://github.com/bytecodealliance/cap-std)                                                     | It says itself that it isn't a sandbox for untrusted code                                                               |
-
-None of them would have stopped a template from changing a payment that it was handed. That happens in what
-templates pass to each other, which such a library leaves to its user.
+`research/craft_isolation` in the A2UI repository has the full comparison, with what we ran and what we only read.
 
 The idea is not ours. It is known as object capabilities: code can use only what it was handed. We reuse that,
 and Rust, whose compiler rules out most memory mistakes. The checks themselves are small and sit where the

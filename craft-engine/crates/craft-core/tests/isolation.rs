@@ -18,7 +18,11 @@
 //! random. If anything that the engine gives out differs between the two, a template has learned a
 //! secret. `CRAFT_CASES` sets how many cases to try, and `CRAFT_SEED` where to start.
 
+use std::sync::Arc;
+
+use craft_core::binary::encode_library;
 use craft_core::bridge::{compile, Engine, SurfaceHandle};
+use craft_core::model::{Call, Declaration, Kind, Library, LibraryName, Node, Part};
 
 /// A small random generator, so that a failure can be repeated from its seed.
 struct Random(u64);
@@ -251,12 +255,7 @@ fn open(
         .unwrap();
     let pin = secrets.bank;
     engine
-        .set_function(
-            "bank",
-            "pin",
-            "{}",
-            std::sync::Arc::new(move |_| Ok(pin.into())),
-        )
+        .set_function("bank", "pin", "{}", Arc::new(move |_| Ok(pin.into())))
         .unwrap();
     engine
         .add_source("main", &main_source(secrets.pin))
@@ -411,4 +410,66 @@ fn the_same_templates_learn_secrets_without_isolates() {
     let (ran, leaks) = look_for_leaks(setting("CRAFT_CASES", 1_500), true);
     println!("{} of {ran} cases leaked", leaks.len());
     assert!(leaks.len() as u64 > ran / 4, "{} of {ran}", leaks.len());
+}
+
+/// A compiled template can name a loop item or a builder's argument that isn't its own, which the
+/// parser refuses. It must not find those of the template around it.
+#[test]
+fn a_compiled_template_cannot_reach_its_callers_scope() {
+    let reads = [
+        Kind::LoopVar {
+            depth: 0,
+            parts: [].into(),
+        },
+        Kind::LoopVar {
+            depth: 1,
+            parts: [].into(),
+        },
+        Kind::BuilderArg {
+            argument: "item".into(),
+            parts: [Part::Key("pin".into())].into(),
+        },
+    ];
+    for read in reads {
+        let arguments = std::iter::once(("text".into(), Node::new(read))).collect();
+        let guest = Library {
+            imports: vec![LibraryName::core()],
+            widgets: vec![Arc::new(Declaration {
+                name: "Card".into(),
+                exported: true,
+                initial_state: None,
+                root: Node::new(Kind::Call(Call {
+                    name: "Text".into(),
+                    arguments,
+                })),
+            })],
+        };
+        let mut engine = Engine::default();
+        let blocks = r#"{"Text": {}, "Column": {}, "LazyList": {}}"#;
+        engine.set_building_blocks("core", blocks).unwrap();
+        let main = r#"import core; import guest;
+            widget root = Column(children: [
+              ...for item in [{pin: "secret-1"}]: guest::Card(),
+              LazyList(items: [1], builder: (item) => guest::Card()),
+            ]);"#;
+        engine.add_source("main", main).unwrap();
+        engine.trust_library("main");
+        engine
+            .add_compiled("guest", &encode_library(&guest).unwrap())
+            .unwrap();
+        engine
+            .limit_library("guest", r#"{"imports": ["core"]}"#)
+            .unwrap();
+        let mut surface = engine.open("main", "root");
+        let mut seen = surface.render();
+        let mut built = 0;
+        for id in 0..10 {
+            if let Ok(row) = surface.build(id, "0", r#"{"pin": "secret-2"}"#) {
+                built += usize::from(row.contains(r#""op":"item""#));
+                seen.push_str(&row);
+            }
+        }
+        assert!(built > 0, "no row was built: {seen}");
+        assert!(!seen.contains("secret-"), "{seen}");
+    }
 }
