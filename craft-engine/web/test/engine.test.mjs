@@ -154,6 +154,12 @@ test('builds and releases the items of a list', () => {
   view.render();
   assert.equal(second.props.text, '+b');
   assert.equal(view.nodes.size, 2);
+  surface.setData({items: []});
+  engine.addLibrary('main', 'import core; widget root = Text(text: "gone");');
+  surface.reload(engine);
+  view.render();
+  assert.equal(view.nodes.size, 1);
+  assert.equal(view.builders.size, 0);
 });
 
 test('an item can hold a handler, but not forge one', () => {

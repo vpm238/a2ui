@@ -80,7 +80,10 @@ export class CraftView {
           break;
       }
     }
-    for (const id of patch.removed) this.nodes.delete(id);
+    for (const id of patch.removed) {
+      this.nodes.delete(id);
+      this.builders.delete(id);
+    }
     patch.errors.forEach(this.onError);
   }
 

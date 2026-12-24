@@ -126,3 +126,43 @@ fn bad_input_gives_an_error() {
     unsafe { craft_surface_free(surface) };
     unsafe { craft_engine_free(engine) };
 }
+
+unsafe extern "C" fn nested(surface: usize, _: *const u8, _: usize) -> *mut CraftResult {
+    let surface = *(surface as *const *mut Surface);
+    let error = read(craft_surface_render(surface)).unwrap_err();
+    craft_result_new(0, error.as_ptr(), error.len())
+}
+
+#[test]
+fn a_nested_call_gives_an_error() {
+    let engine = craft_engine_new();
+    let mut surface: *mut Surface = std::ptr::null_mut();
+    let place = &raw mut surface;
+    call!(craft_engine_set_building_blocks(engine, "core", "{}")).unwrap();
+    let (name, none) = ("f", "{}");
+    read(unsafe {
+        let name = (name.as_ptr(), name.len());
+        let place = place as usize;
+        craft_engine_set_function(
+            engine,
+            name.0,
+            name.1,
+            name.0,
+            name.1,
+            none.as_ptr(),
+            2,
+            nested,
+            place,
+        )
+    })
+    .unwrap();
+    let source = "import core; import f; widget f = f::f();";
+    call!(craft_engine_add_source(engine, "main", source)).unwrap();
+    unsafe {
+        *place = craft_surface_open(engine, "main".as_ptr(), 4, name.as_ptr(), 1);
+        let patch = read(craft_surface_render(*place)).unwrap();
+        assert!(patch.contains("can't use the surface"), "{patch}");
+        craft_surface_free(*place);
+        craft_engine_free(engine);
+    }
+}

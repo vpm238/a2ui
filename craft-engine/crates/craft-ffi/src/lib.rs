@@ -18,6 +18,7 @@
 //! and every call that gives something back returns a `CraftResult`, which the caller frees.
 #![allow(unsafe_code)]
 
+use std::cell::{RefCell, RefMut};
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::ptr;
 use std::sync::Arc;
@@ -264,6 +265,16 @@ pub unsafe extern "C" fn craft_compile(source: *const u8, length: usize) -> *mut
 
 // Surfaces.
 
+/// A surface, and whether a call is using it.
+pub type Surface = RefCell<SurfaceHandle>;
+
+/// # Safety
+/// `surface` must be live.
+unsafe fn using<'a>(surface: *mut Surface) -> Result<RefMut<'a, SurfaceHandle>, String> {
+    let surface = (*surface).try_borrow_mut();
+    surface.map_err(|_| "A host function can't use the surface that called it".into())
+}
+
 /// Null if a name is not UTF-8.
 ///
 /// # Safety
@@ -275,9 +286,11 @@ pub unsafe extern "C" fn craft_surface_open(
     library_length: usize,
     widget: *const u8,
     widget_length: usize,
-) -> *mut SurfaceHandle {
+) -> *mut Surface {
     match (text(library, library_length), text(widget, widget_length)) {
-        (Ok(library), Ok(widget)) => Box::into_raw(Box::new((*engine).open(library, widget))),
+        (Ok(library), Ok(widget)) => {
+            Box::into_raw(Box::new(RefCell::new((*engine).open(library, widget))))
+        }
         _ => ptr::null_mut(),
     }
 }
@@ -285,7 +298,7 @@ pub unsafe extern "C" fn craft_surface_open(
 /// # Safety
 /// `surface` must come from `craft_surface_open`, and not be used again.
 #[no_mangle]
-pub unsafe extern "C" fn craft_surface_free(surface: *mut SurfaceHandle) {
+pub unsafe extern "C" fn craft_surface_free(surface: *mut Surface) {
     if !surface.is_null() {
         drop(Box::from_raw(surface));
     }
@@ -295,12 +308,12 @@ pub unsafe extern "C" fn craft_surface_free(surface: *mut SurfaceHandle) {
 /// `surface` must be live, and the text valid.
 #[no_mangle]
 pub unsafe extern "C" fn craft_surface_set_arguments(
-    surface: *mut SurfaceHandle,
+    surface: *mut Surface,
     arguments: *const u8,
     length: usize,
 ) -> *mut CraftResult {
     call(|| {
-        (*surface).set_arguments(text(arguments, length)?)?;
+        using(surface)?.set_arguments(text(arguments, length)?)?;
         Ok("")
     })
 }
@@ -309,12 +322,12 @@ pub unsafe extern "C" fn craft_surface_set_arguments(
 /// `surface` must be live, and the text valid.
 #[no_mangle]
 pub unsafe extern "C" fn craft_surface_set_data(
-    surface: *mut SurfaceHandle,
+    surface: *mut Surface,
     data: *const u8,
     length: usize,
 ) -> *mut CraftResult {
     call(|| {
-        (*surface).set_data(text(data, length)?)?;
+        using(surface)?.set_data(text(data, length)?)?;
         Ok("")
     })
 }
@@ -325,7 +338,7 @@ pub unsafe extern "C" fn craft_surface_set_data(
 /// `surface` must be live, and the text valid.
 #[no_mangle]
 pub unsafe extern "C" fn craft_surface_set_media(
-    surface: *mut SurfaceHandle,
+    surface: *mut Surface,
     width: f64,
     height: f64,
     platform: *const u8,
@@ -334,7 +347,7 @@ pub unsafe extern "C" fn craft_surface_set_media(
 ) -> *mut CraftResult {
     call(|| {
         let platform = text(platform, platform_length)?;
-        let changed = (*surface).set_media(width, height, platform, reduced_motion != 0)?;
+        let changed = using(surface)?.set_media(width, height, platform, reduced_motion != 0)?;
         Ok(changed.to_string())
     })
 }
@@ -343,11 +356,11 @@ pub unsafe extern "C" fn craft_surface_set_media(
 /// `surface` and `engine` must be live.
 #[no_mangle]
 pub unsafe extern "C" fn craft_surface_reload(
-    surface: *mut SurfaceHandle,
+    surface: *mut Surface,
     engine: *const Engine,
 ) -> *mut CraftResult {
     call(|| {
-        (*surface).reload(&*engine);
+        using(surface)?.reload(&*engine);
         Ok("")
     })
 }
@@ -357,8 +370,8 @@ pub unsafe extern "C" fn craft_surface_reload(
 /// # Safety
 /// `surface` must be live.
 #[no_mangle]
-pub unsafe extern "C" fn craft_surface_render(surface: *mut SurfaceHandle) -> *mut CraftResult {
-    call(|| Ok((*surface).render()))
+pub unsafe extern "C" fn craft_surface_render(surface: *mut Surface) -> *mut CraftResult {
+    call(|| Ok(using(surface)?.render()))
 }
 
 /// Gives a reaction: events, errors and a patch.
@@ -367,12 +380,12 @@ pub unsafe extern "C" fn craft_surface_render(surface: *mut SurfaceHandle) -> *m
 /// `surface` must be live, and the text valid.
 #[no_mangle]
 pub unsafe extern "C" fn craft_surface_fire(
-    surface: *mut SurfaceHandle,
+    surface: *mut Surface,
     handler: u32,
     arguments: *const u8,
     length: usize,
 ) -> *mut CraftResult {
-    call(|| (*surface).fire(handler, text(arguments, length)?))
+    call(|| using(surface)?.fire(handler, text(arguments, length)?))
 }
 
 /// Gives a patch that shows one item of a builder.
@@ -381,14 +394,14 @@ pub unsafe extern "C" fn craft_surface_fire(
 /// `surface` must be live, and the texts valid.
 #[no_mangle]
 pub unsafe extern "C" fn craft_surface_build(
-    surface: *mut SurfaceHandle,
+    surface: *mut Surface,
     builder: u32,
     key: *const u8,
     key_length: usize,
     item: *const u8,
     item_length: usize,
 ) -> *mut CraftResult {
-    call(|| (*surface).build(builder, text(key, key_length)?, text(item, item_length)?))
+    call(|| using(surface)?.build(builder, text(key, key_length)?, text(item, item_length)?))
 }
 
 /// Gives a patch that lets go of one item of a builder.
@@ -397,10 +410,10 @@ pub unsafe extern "C" fn craft_surface_build(
 /// `surface` must be live, and the text valid.
 #[no_mangle]
 pub unsafe extern "C" fn craft_surface_release(
-    surface: *mut SurfaceHandle,
+    surface: *mut Surface,
     builder: u32,
     key: *const u8,
     key_length: usize,
 ) -> *mut CraftResult {
-    call(|| (*surface).release(builder, text(key, key_length)?))
+    call(|| using(surface)?.release(builder, text(key, key_length)?))
 }

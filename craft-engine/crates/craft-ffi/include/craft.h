@@ -20,6 +20,9 @@
 // CraftResult, which the caller frees with craft_result_free. An engine or surface may move between
 // threads, but only one thread may use it at a time.
 //
+// A host function runs inside the call that needs it. It must not use the surface of that call: it
+// gets an error if it tries, and must not free that surface.
+//
 // The JSON of patches and reactions is described in docs/patch-format.md.
 
 #ifndef CRAFT_H

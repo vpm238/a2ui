@@ -76,7 +76,7 @@ pub enum Prop {
 pub struct Patch {
     /// To apply in order.
     pub changes: Vec<Change>,
-    /// Nodes that are gone once the changes are applied.
+    /// Nodes and builders that are gone once the changes are applied.
     pub removed: Vec<NodeId>,
     pub errors: Vec<Arc<ExpansionError>>,
 }
@@ -528,6 +528,7 @@ impl Surface {
                 self.handlers.remove(&id);
             }
             Slot::Builder(id) => {
+                patch.removed.push(id);
                 let builder = self.builders.remove(&id);
                 for item in builder.into_iter().flat_map(|b| b.items) {
                     self.remove(item.slot, patch);

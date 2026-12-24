@@ -2,6 +2,8 @@
 
 Status: proposal, 23 December 2026. Method and limits: [`README.md`](README.md). Raw timings: [`results/`](results/).
 
+Update, 24 December 2026: the engine now exists in Rust, with adapters for the web, React, Flutter, Compose and SwiftUI. [What the prototype showed](../../craft-engine/docs/why-rust.md#did-the-prototype-keep-the-promise) has the results of the gates below. Nothing has run on a device yet.
+
 ## Recommendation
 
 1. Build one engine core in Rust, with a small adapter per UI framework (Flutter, SwiftUI, Compose, web). Do not write an engine per platform.

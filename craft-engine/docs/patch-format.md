@@ -24,7 +24,8 @@ template. An adapter for a platform applies it. This page is all an adapter need
 }
 ```
 
-Apply `changes` in order, then forget the nodes in `removed`. The operations are:
+Apply `changes` in order, then forget the views and builders in `removed`. Views,
+handlers and builders share one series of numbers, so an id never means two things. The operations are:
 
 1. `create`: make a view of `type` with `props`. Every node that `props` refers to exists by then.
 2. `update`: change the view `id`. `set` holds the new and changed props, and `unset` lists the
@@ -81,7 +82,7 @@ Two types don't come from the app's building blocks:
 
 A lazy list doesn't create all its rows. For each row that comes into view, call
 `build(builder, key, item)`. The patch it returns ends with an `item` operation that names the row's
-view, unless the view is the one shown before. When the row leaves the screen, call
+view, unless the view is the one shown before; so remember the view of each key. When the row leaves the screen, call
 `release(builder, key)`.
 
 A later `render` updates the rows that are still built. When the items themselves change, call

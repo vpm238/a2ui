@@ -14,30 +14,31 @@
 
 //! The engine for Swift and Kotlin. UniFFI generates both languages' bindings from this file.
 
+use std::ops::{Deref, DerefMut};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::thread::{self, ThreadId};
 
 use craft_core::bridge;
 
 uniffi::setup_scaffolding!("craft");
 
 #[derive(Debug, uniffi::Error)]
-#[uniffi(flat_error)]
 pub enum CraftError {
-    Failed(String),
+    Failed { reason: String },
 }
 
 impl std::fmt::Display for CraftError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        let CraftError::Failed(message) = self;
-        f.write_str(message)
+        let CraftError::Failed { reason } = self;
+        f.write_str(reason)
     }
 }
 
 impl std::error::Error for CraftError {}
 
 impl From<String> for CraftError {
-    fn from(message: String) -> Self {
-        CraftError::Failed(message)
+    fn from(reason: String) -> Self {
+        CraftError::Failed { reason }
     }
 }
 
@@ -52,7 +53,7 @@ pub trait HostFunction: Send + Sync {
 
 impl From<uniffi::UnexpectedUniFFICallbackError> for CraftError {
     fn from(error: uniffi::UnexpectedUniFFICallbackError) -> Self {
-        CraftError::Failed(error.reason)
+        error.reason.into()
     }
 }
 
@@ -114,6 +115,7 @@ impl CraftEngine {
     pub fn open(&self, library: String, widget: String) -> Arc<CraftSurface> {
         Arc::new(CraftSurface {
             surface: Mutex::new(self.lock().open(&library, &widget)),
+            user: Mutex::default(),
         })
     }
 }
@@ -129,6 +131,8 @@ impl CraftEngine {
 #[derive(uniffi::Object)]
 pub struct CraftSurface {
     surface: Mutex<bridge::SurfaceHandle>,
+    /// The thread that is using `surface`.
+    user: Mutex<Option<ThreadId>>,
 }
 
 #[uniffi::export]
@@ -182,9 +186,48 @@ impl CraftSurface {
     }
 }
 
+/// The surface, while one call uses it.
+struct InUse<'a> {
+    surface: MutexGuard<'a, bridge::SurfaceHandle>,
+    user: &'a Mutex<Option<ThreadId>>,
+}
+
 impl CraftSurface {
-    fn lock(&self) -> MutexGuard<'_, bridge::SurfaceHandle> {
-        self.surface.lock().unwrap_or_else(PoisonError::into_inner)
+    /// Waits for calls on other threads. Panics if this thread is already in a call, which means
+    /// that a host function uses the surface that called it: waiting would take forever.
+    fn lock(&self) -> InUse<'_> {
+        let me = Some(thread::current().id());
+        let is_nested = *self.user.lock().unwrap_or_else(PoisonError::into_inner) == me;
+        assert!(
+            !is_nested,
+            "A host function can't use the surface that called it"
+        );
+        let surface = self.surface.lock().unwrap_or_else(PoisonError::into_inner);
+        *self.user.lock().unwrap_or_else(PoisonError::into_inner) = me;
+        InUse {
+            surface,
+            user: &self.user,
+        }
+    }
+}
+
+impl Drop for InUse<'_> {
+    fn drop(&mut self) {
+        *self.user.lock().unwrap_or_else(PoisonError::into_inner) = None;
+    }
+}
+
+impl Deref for InUse<'_> {
+    type Target = bridge::SurfaceHandle;
+
+    fn deref(&self) -> &Self::Target {
+        &self.surface
+    }
+}
+
+impl DerefMut for InUse<'_> {
+    fn deref_mut(&mut self) -> &mut Self::Target {
+        &mut self.surface
     }
 }
 
@@ -192,4 +235,40 @@ impl CraftSurface {
 #[uniffi::export]
 pub fn compile(source: String) -> Result<Vec<u8>> {
     Ok(bridge::compile(&source)?)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::OnceLock;
+
+    struct Nested(Arc<OnceLock<Arc<CraftSurface>>>);
+
+    impl HostFunction for Nested {
+        fn call(&self, _: String) -> Result<String> {
+            let surface = self.0.get().unwrap().clone();
+            let nested =
+                std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| surface.render()));
+            Err(CraftError::from(format!("nested: {}", nested.is_err())))
+        }
+    }
+
+    #[test]
+    fn a_nested_call_fails_and_does_not_hang() {
+        let engine = CraftEngine::new();
+        let surface = Arc::new(OnceLock::new());
+        let (core, text) = (
+            "core".to_string(),
+            "import core; import f; widget root = f::f();",
+        );
+        engine.set_building_blocks(core, "{}".into()).unwrap();
+        let function = Arc::new(Nested(surface.clone()));
+        engine
+            .set_function("f".into(), "f".into(), "{}".into(), function)
+            .unwrap();
+        engine.add_source("main".into(), text.into()).unwrap();
+        surface.set(engine.open("main".into(), "root".into())).ok();
+        assert!(surface.get().unwrap().render().contains("nested: true"));
+        assert!(surface.get().unwrap().render().contains("nested: true"));
+    }
 }
