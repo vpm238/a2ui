@@ -15,14 +15,14 @@
 """Checks A2UI messages against the v1.0 schemas: validate.py FOLDER/messages.json...
 
 The app's own functions are added to the foundation catalog, as an app would.
+The `jsonschema` package takes over 9 minutes for a file, because the values nest. This uses `jsonschema-rs`.
 """
 
 import json
 from pathlib import Path
 import sys
 
-from jsonschema import Draft202012Validator
-from referencing import Registry, Resource
+from jsonschema_rs import Draft202012Validator, Registry
 
 ROOT = Path(__file__).resolve().parents[3]
 SCHEMAS = ROOT / "specification/v1_0/json"
@@ -48,9 +48,7 @@ def validator(names: set[str]) -> Draft202012Validator:
         catalog["$defs"]["anyFunction"]["oneOf"].append({"$ref": f"#/functions/{name}"})
     catalog["$id"] = "https://a2ui.org/specification/v1_0/catalog.json"
     schemas = [json.loads(p.read_text()) for p in SCHEMAS.glob("*.json")]
-    registry = Registry().with_resources(
-        (s["$id"], Resource.from_contents(s)) for s in [*schemas, catalog]
-    )
+    registry = Registry([(s["$id"], s) for s in [*schemas, catalog]])
     envelope = next(s for s in schemas if s["$id"].endswith("/agent_to_renderer.json"))
     return Draft202012Validator(envelope, registry=registry)
 
@@ -75,9 +73,7 @@ def main() -> None:
                 total += 1
                 error = next(check.iter_errors(message), None)
                 if error and name not in wrong:
-                    while error.context:
-                        error = max(error.context, key=lambda e: len(e.absolute_path))
-                    wrong[name] = f"{list(error.absolute_path)}: {error.message[:160]}"
+                    wrong[name] = f"{list(error.instance_path)}: {error.message[-160:]}"
         print(f"{path}: {total} messages, {len(wrong)} screens with a wrong one")
         for name, why in wrong.items():
             print(f"  {name}: {why}")

@@ -195,6 +195,19 @@ A sandboxed iframe with a strict content policy isn't closed. We tried 14 ways o
 
 We couldn't test DNS lookups made ahead of time, because the test browser doesn't make them. So a generated iframe is never open in a screen that holds private data.
 
+## Are the messages valid A2UI
+
+`writing/validate.py` checks the messages of the writing test against the v1.0 schemas (`uv run --with jsonschema-rs writing/validate.py writing/samples/*/messages.json`, after `node writing/check.mjs FOLDER --keep`).
+
+| Format                                       | Messages | Screens with an invalid message                                  |
+| -------------------------------------------- | -------- | ---------------------------------------------------------------- |
+| Page with code, both models                  | 216      | 0 of 36                                                          |
+| Express with an optional script, both models | 374      | 0 of 36                                                          |
+| Express with nine more functions             | 13       | 2 of 13                                                          |
+| Express alone                                | 9        | 1 of 9. The tenth screen, `loan`, is too large for the validator |
+
+All three invalid screens have the same cause, in the repository's Express compiler. When an action's function has another function as an argument, the compiler wraps the inner one in `functionCall`, as if it were an action too. The schema wants a plain call there. The renderer in this folder accepts both forms, so the screens work here, but another renderer could use the wrapped object as the value. The compiler needs a fix.
+
 ## Where the code runs
 
 QuickJS, compiled to WebAssembly, on every platform. What surrounds it is the strongest separate process that the platform has. [craft_sandbox](../craft_sandbox/README.md) has the reasons and sources. Only the browser version is built.
