@@ -1,0 +1,13 @@
+import core;
+import travel;
+
+// The benchmark's screen: a list of the example app's flight cards.
+widget root = List(gap: 12, children: [
+  Text(text: args.title, variant: "title"),
+  ...for f in args.flights:
+    travel::FlightCard(
+      airline: f.airline, flightNumber: f.number, status: f.status,
+      from: f.from, to: f.to, departs: f.departs, arrives: f.arrives,
+      terminal: f.terminal, gate: f.gate, seat: f.seat, onChange: args.onChange,
+    ),
+]);

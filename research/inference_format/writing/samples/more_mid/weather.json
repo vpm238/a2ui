@@ -1,0 +1,101 @@
+{
+  "script": null,
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["cities", "heading", "verdict"]
+          },
+          {
+            "id": "cities",
+            "component": "Row",
+            "children": ["seattle", "portland"],
+            "spacing": "medium",
+            "align": "stretch"
+          },
+          {
+            "id": "seattle",
+            "component": "Card",
+            "title": "Seattle",
+            "children": [
+              "seattle_children_0",
+              "seattle_children_1",
+              "seattle_children_2",
+              "seattle_children_3"
+            ]
+          },
+          {
+            "id": "seattle_children_0",
+            "component": "Text",
+            "text": "53\u00b0F",
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "seattle_children_1",
+            "component": "Text",
+            "text": "Fog, then sun"
+          },
+          {
+            "id": "seattle_children_2",
+            "component": "Text",
+            "text": "Low 38\u00b0F"
+          },
+          {
+            "id": "seattle_children_3",
+            "component": "Text",
+            "text": "Rain 2%"
+          },
+          {
+            "id": "portland",
+            "component": "Card",
+            "title": "Portland",
+            "children": [
+              "portland_children_0",
+              "portland_children_1",
+              "portland_children_2",
+              "portland_children_3"
+            ]
+          },
+          {
+            "id": "portland_children_0",
+            "component": "Text",
+            "text": "56\u00b0F",
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "portland_children_1",
+            "component": "Text",
+            "text": "Mostly sunny"
+          },
+          {
+            "id": "portland_children_2",
+            "component": "Text",
+            "text": "Low 39\u00b0F"
+          },
+          {
+            "id": "portland_children_3",
+            "component": "Text",
+            "text": "Rain 3%"
+          },
+          {
+            "id": "heading",
+            "component": "Text",
+            "text": "Which city wins?",
+            "textStyle": "sys-typescale-title"
+          },
+          {
+            "id": "verdict",
+            "component": "Text",
+            "text": "Portland, by three degrees and more sun"
+          }
+        ]
+      }
+    }
+  ]
+}

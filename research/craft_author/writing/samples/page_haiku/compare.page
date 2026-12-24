@@ -1,0 +1,28 @@
+# Compare phones
+
+<script>
+const phones = [
+  {name: "Pixel", price: 699, storage: 128, rating: 4.5},
+  {name: "Nova", price: 499, storage: 256, rating: 4.1},
+  {name: "Edge", price: 899, storage: 512, rating: 4.7},
+]
+const [sortBy, setSortBy] = useState("Price")
+
+const bestValue = [...phones].sort((a, b) => b.storage / b.price - a.storage / a.price)[0].name
+
+const sorted = [...phones].sort((a, b) => {
+  if (sortBy === "Price") return a.price - b.price
+  if (sortBy === "Storage") return b.storage - a.storage
+  return b.rating - a.rating
+})
+</script>
+
+<Select label="Sort by" value={sortBy} options={["Price", "Storage", "Rating"]} onChange={setSortBy} />
+{sorted.map(p => (
+  <Card title={p.name}>
+    <Text bold>{currency(p.price)}</Text>
+    <Text>{`${p.storage} GB`}</Text>
+    <Text>{`Rating ${p.rating}`}</Text>
+    {p.name === bestValue && <Badge color="green">Best value</Badge>}
+  </Card>
+))}

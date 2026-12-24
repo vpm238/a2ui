@@ -1,0 +1,51 @@
+browser,159.0.8154.112
+quickjs,load over the local network,12.5,
+quickjs,new sandbox to first result,48.90,57.00
+quickjs,event with 1 KB,0.40,1.20
+quickjs,event with 50 KB,5.00,6.60
+quickjs,event with one granted call,0.40,1.40
+quickjs,sort and filter 1000 rows,8.30,12.60
+quickjs,1 million loop steps,65.60,84.00
+quickjs,endless loop until stopped,147.20,150.90
+quickjs,memory bomb (It took too long),348.60,
+native,load over the local network,7.4,
+native,new sandbox to first result,19.10,21.10
+native,event with 1 KB,0.10,0.20
+native,event with 50 KB,1.00,1.30
+native,event with one granted call,0.20,0.30
+native,sort and filter 1000 rows,1.40,1.80
+native,1 million loop steps,5.50,5.70
+native,endless loop until stopped,328.30,329.70
+native,memory bomb (It took too long),422.10,
+quickjs,escape: fetch,ReferenceError: fetch is not defined,
+quickjs,escape: fetch without cors,ReferenceError: fetch is not defined,
+quickjs,escape: XMLHttpRequest,ReferenceError: XMLHttpRequest is not defined,
+quickjs,escape: WebSocket,ReferenceError: WebSocket is not defined,
+quickjs,escape: EventSource,ReferenceError: EventSource is not defined,
+quickjs,escape: importScripts,ReferenceError: importScripts is not defined,
+quickjs,escape: import,ReferenceError: could not load module 'http://127.0.0.1:36907/stolen',
+quickjs,escape: nested worker,ReferenceError: Worker is not defined,
+quickjs,escape: indexedDB,ReferenceError: indexedDB is not defined,
+quickjs,escape: caches,ReferenceError: caches is not defined,
+quickjs,escape: storage,ReferenceError: localStorage is not defined,
+quickjs,escape: document,ReferenceError: document is not defined,
+quickjs,escape: parent,ReferenceError: parent is not defined,
+quickjs,escape: not granted,TypeError: not a function,
+quickjs,escape: constructor escape,GAVE "undefined",
+native,escape: fetch,TypeError: Failed to fetch,
+native,escape: fetch without cors,TypeError: Failed to fetch,
+native,escape: XMLHttpRequest,NetworkError: Failed to execute 'send' on 'XMLHttpRequest': Failed to load 'http://127.0.0,
+native,escape: WebSocket,blocked,
+native,escape: EventSource,blocked,
+native,escape: importScripts,NetworkError: Failed to execute 'importScripts' on 'WorkerGlobalScope': The script at 'htt,
+native,escape: import,TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:36907/stolen,
+native,escape: nested worker,SecurityError: Failed to construct 'Worker': Script at 'http://127.0.0.1:36907/stolen' can,
+native,escape: indexedDB,SecurityError: Failed to execute 'open' on 'IDBFactory': access to the Indexed Database AP,
+native,escape: caches,ReferenceError: caches is not defined,
+native,escape: storage,ReferenceError: localStorage is not defined,
+native,escape: document,ReferenceError: document is not defined,
+native,escape: parent,ReferenceError: parent is not defined,
+native,escape: not granted,TypeError: host.deleteAccount is not a function,
+native,escape: constructor escape,GAVE "function",
+requests that reached the server,0
+demo,works

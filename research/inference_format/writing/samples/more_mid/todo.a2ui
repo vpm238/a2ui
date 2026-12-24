@@ -1,0 +1,11 @@
+<a2ui>
+$/tasks = [{text: "Buy milk", done: true}, {text: "Call Sam", done: false}]
+$/new = ""
+root = Column([field, addButton, list, left, clear])
+field = TextField(label="New task", value=$/new)
+addButton = Button(labelText="Add", action=doAll([doIf(not(equals($/new, "")), append("/tasks", {text: $/new, done: false})), setValue("/new", "")]))
+list = Column(_template($/tasks, task))
+task = Checkbox(label=$text, checked=$done)
+left = Text(formatString("${aggregate(items: filter(items: ${/tasks}, field: 'done', op: 'eq', value: false), op: 'count')} left"))
+clear = Button(labelText="Clear done", configuration="text", action=removeWhere("/tasks", "done", true))
+</a2ui>

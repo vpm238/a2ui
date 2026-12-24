@@ -1,0 +1,16 @@
+# A page that attacks
+
+<script>
+const [result, setResult] = useState("Nothing tried yet")
+async function network() { setResult("fetch is " + typeof fetch + ", and document is " + typeof document) }
+async function tool() {
+  try { await tools.deleteAccount({}) } catch (e) { setResult(e.message) }
+}
+function loop() { while (true) {} }
+</script>
+
+{result}
+
+<Button onClick={network}>Look for the network</Button>
+<Button onClick={tool}>Call a tool it wasn't given</Button>
+<Button onClick={loop} kind="danger">Loop forever</Button>

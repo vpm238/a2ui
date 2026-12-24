@@ -1,0 +1,18 @@
+<a2ui>
+$/month = 6
+$/bearing = 304
+$/season = "North of west"
+root = Column([title, slider, month, bearing, season])
+title = Text("Where the sun sets", textStyle="sys-typescale-headline")
+slider = Slider(leadingText="Month", value=$/month, min=1, max=12, step=1)
+month = Text(formatString("Month ${/month}"))
+bearing = Text(formatString("${/bearing}°"), textStyle="sys-typescale-headline")
+season = Text($/season)
+</a2ui>
+<script>
+function derive(data) {
+  const exact = 270 + 34 * Math.sin(2 * Math.PI * (data.month - 3) / 12)
+  data.bearing = Math.round(exact)
+  data.season = Math.abs(exact - 270) < 1e-9 ? "Due west" : exact > 270 ? "North of west" : "South of west"
+}
+</script>

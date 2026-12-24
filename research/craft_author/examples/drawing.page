@@ -1,0 +1,26 @@
+# When no component fits
+
+<script>
+const [open, setOpen] = useState(true)
+</script>
+
+A drawing goes in an isolated web frame. It can't read this page or reach the network.
+
+<Switch label="Show the drawing" checked={open} onChange={setOpen} />
+{open && <Html height={220}>{`
+<canvas id="c" width="600" height="220" style="width:100%"></canvas>
+<script>
+  const g = document.getElementById("c").getContext("2d");
+  function draw(t) {
+    g.clearRect(0, 0, 600, 220);
+    for (let i = 0; i < 60; i++) {
+      g.fillStyle = "hsl(" + (i * 6 + t / 20) % 360 + " 70% 55%)";
+      g.beginPath();
+      g.arc(i * 10 + 5, 110 + Math.sin(i / 5 + t / 400) * 70, 6, 0, 7);
+      g.fill();
+    }
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) requestAnimationFrame(draw);
+  }
+  draw(0);
+</script>
+`}</Html>}

@@ -1,0 +1,26 @@
+# Trip plan
+
+<script>
+const [day, setDay] = useState("Day 1")
+const [open, setOpen] = useState({})
+const days = {
+  "Day 1": [
+    {time: "09:00", place: "Louvre", kind: "museum", note: "Book ahead"},
+    {time: "13:00", place: "Le Marais", kind: "food", note: "Try falafel"}
+  ],
+  "Day 2": [
+    {time: "10:00", place: "Versailles", kind: "palace", note: "Bring water"}
+  ]
+}
+</script>
+
+<Tabs value={day} options={["Day 1", "Day 2"]} onChange={setDay} />
+{days[day].map(s => (
+  <Card key={s.place} title={s.place} onClick={() => setOpen({...open, [s.place]: !open[s.place]})}>
+    <Row gap={8} align="center">
+      <Text>{s.time}</Text>
+      <Badge>{s.kind}</Badge>
+    </Row>
+    {open[s.place] && <Text>{s.note}</Text>}
+  </Card>
+))}

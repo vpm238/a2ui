@@ -1,0 +1,30 @@
+<a2ui>
+$/comments = []
+$/comment = ""
+root = Column([title, compose, list], spacing="medium")
+title = Text("Comments", textStyle="sys-typescale-headline")
+compose = Row([commentField, postBtn], align="end", spacing="small")
+commentField = TextField(label="Comment", value=$/comment)
+postBtn = Button(labelText="Post", disabled=equals($/comment, ""), action=Event("post"))
+list = Column(_template($/comments, item), spacing="medium")
+item = Card(title=$author, children=[body, likeBtn])
+body = Text($text)
+likeBtn = Button(labelText=formatString("Like (${likes})"), disabled=$liked, action=Event("like", {id: $id}))
+</a2ui>
+<script>
+async function open(data) {
+  const list = await tools.getComments({})
+  data.comments = list.map(c => ({...c, liked: false}))
+}
+function like(data, context) {
+  const c = data.comments.find(x => x.id === context.id)
+  if (c.liked) return
+  c.liked = true
+  c.likes += 1
+}
+async function post(data) {
+  const c = await tools.postComment({text: data.comment})
+  data.comments.unshift({...c, liked: false})
+  data.comment = ""
+}
+</script>

@@ -1,0 +1,23 @@
+<a2ui>
+$/items = [{name: "Mug", price: 12, qty: 2}, {name: "Poster", price: 20, qty: 1}, {name: "Pen", price: 3, qty: 4}]
+$/code = ""
+$/applied = false
+$/invalid = false
+root = Column([empty, list, summary])
+empty = Text("Your cart is empty", visible=equals(aggregate($/items, "count"), 0))
+list = Column(_template($/items, item))
+item = Card(title=$name, children=[controls, line])
+controls = Row([fewer, qty, more], align="center", spacing="medium")
+fewer = Button(labelText="Fewer", action=doAll([adjustValue("qty", -1, 0), removeWhere("/items", "qty", 0)]))
+qty = Text($qty)
+more = Button(labelText="More", action=adjustValue("qty", 1))
+line = Text(formatCurrency(multiply($price, $qty), "USD"))
+summary = Column([code, apply, bad, subRow, discRow, totalRow, checkout], visible=compare(aggregate($/items, "count"), 0, "gt"))
+code = TextField(label="Code", value=$/code)
+apply = Button(labelText="Apply", action=doAll([setValue("/applied", equals($/code, "SAVE10")), setValue("/invalid", not(equals($/code, "SAVE10")))]))
+bad = Text("Invalid code", visible=$/invalid)
+subRow = Row([Text("Subtotal"), Text(formatCurrency(aggregate($/items, "sum", "price", "qty"), "USD"))], justify="spaceBetween")
+discRow = Row([Text("Discount"), Text(formatCurrency(select($/applied, multiply(aggregate($/items, "sum", "price", "qty"), 0.1), 0), "USD"))], justify="spaceBetween", visible=$/applied)
+totalRow = Row([Text("Total"), Text(formatCurrency(subtract(aggregate($/items, "sum", "price", "qty"), select($/applied, multiply(aggregate($/items, "sum", "price", "qty"), 0.1), 0)), "USD"), textStyle="sys-typescale-title")], justify="spaceBetween")
+checkout = Button(labelText="Checkout", action=Event("checkout", {total: subtract(aggregate($/items, "sum", "price", "qty"), select($/applied, multiply(aggregate($/items, "sum", "price", "qty"), 0.1), 0))}))
+</a2ui>

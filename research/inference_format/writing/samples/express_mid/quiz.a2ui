@@ -1,0 +1,59 @@
+<a2ui>
+$/index = 0
+$/score = 0
+$/answered = false
+$/finished = false
+$/progress = 0
+$/number = 1
+$/question = "Capital of France?"
+$/options = [{label: "Paris"}, {label: "Rome"}, {label: "Oslo"}]
+$/result = ""
+$/summary = ""
+root = Column([title, bar, play, end])
+title = Text("Quiz", textStyle="sys-typescale-headline")
+bar = ProgressIndicator(variant="linear", behavior="determinate", value=$/progress)
+play = Column([count, question, answers, result, next], visible=not($/finished))
+count = Text(formatString("Question ${/number} of 3"), textStyle="sys-typescale-label")
+question = Text($/question, textStyle="sys-typescale-title")
+answers = Column(_template($/options, answer))
+answer = Button(labelText=$label, disabled=$/answered, action=Event("answer", {label: $label}))
+result = Text($/result, visible=$/answered)
+next = Button(labelText="Next", configuration="filled", visible=$/answered, action=Event("next"))
+end = Column([summary, again], visible=$/finished)
+summary = Text($/summary, textStyle="sys-typescale-title")
+again = Button(labelText="Try again", action=Event("again"))
+</a2ui>
+<script>
+const questions = [
+  {q: "Capital of France?", options: ["Paris", "Rome", "Oslo"], right: "Paris"},
+  {q: "2 + 3?", options: ["4", "5", "6"], right: "5"},
+  {q: "Largest planet?", options: ["Mars", "Venus", "Jupiter"], right: "Jupiter"}
+]
+function answer(data, context) {
+  if (data.answered) return
+  const right = context.label === questions[data.index].right
+  if (right) data.score += 1
+  data.result = right ? "Correct" : "Wrong"
+  data.answered = true
+}
+function next(data) {
+  data.answered = false
+  if (data.index === questions.length - 1) data.finished = true
+  else data.index += 1
+}
+function again(data) {
+  data.index = 0
+  data.score = 0
+  data.answered = false
+  data.finished = false
+}
+function derive(data) {
+  const current = questions[data.index]
+  data.number = data.index + 1
+  data.question = current.q
+  data.options = current.options.map(label => ({label}))
+  const done = data.finished ? 3 : data.index + (data.answered ? 1 : 0)
+  data.progress = done / 3 * 100
+  data.summary = "You got " + data.score + " of 3"
+}
+</script>

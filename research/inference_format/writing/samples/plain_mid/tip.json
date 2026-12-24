@@ -1,0 +1,133 @@
+{
+  "script": null,
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["title", "bill", "billText", "tip", "tipText", "people", "each"]
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": "Tip splitter",
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "bill",
+            "component": "Slider",
+            "leadingText": "Bill",
+            "min": 10,
+            "max": 500,
+            "step": 1,
+            "value": {
+              "@path": "/bill"
+            }
+          },
+          {
+            "id": "billText",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {
+                "value": {
+                  "@path": "/bill"
+                },
+                "currency": "USD"
+              }
+            }
+          },
+          {
+            "id": "tip",
+            "component": "Slider",
+            "leadingText": "Tip",
+            "min": 0,
+            "max": 30,
+            "step": 1,
+            "value": {
+              "@path": "/tip"
+            }
+          },
+          {
+            "id": "tipText",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "${/tip}%"
+              }
+            }
+          },
+          {
+            "id": "people",
+            "component": "Row",
+            "children": ["minus", "count", "plus"],
+            "align": "center",
+            "spacing": "medium"
+          },
+          {
+            "id": "minus",
+            "component": "Button",
+            "labelText": "-",
+            "action": {
+              "functionCall": {
+                "@call": "adjustValue",
+                "args": {
+                  "path": "/people",
+                  "delta": -1,
+                  "min": 1
+                }
+              }
+            }
+          },
+          {
+            "id": "count",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "${/people} ${pluralize(value: ${/people}, one: 'person', other: 'people')}"
+              }
+            }
+          },
+          {
+            "id": "plus",
+            "component": "Button",
+            "labelText": "+",
+            "action": {
+              "functionCall": {
+                "@call": "adjustValue",
+                "args": {
+                  "path": "/people",
+                  "delta": 1,
+                  "min": 1
+                }
+              }
+            }
+          },
+          {
+            "id": "each",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "Each pays ${formatCurrency(value: divide(a: multiply(a: ${/bill}, b: add(a: 1, b: divide(a: ${/tip}, b: 100))), b: ${/people}), currency: 'USD')}"
+              }
+            },
+            "textStyle": "sys-typescale-title"
+          }
+        ],
+        "dataModel": {
+          "bill": 80,
+          "tip": 20,
+          "people": 4
+        }
+      }
+    }
+  ]
+}

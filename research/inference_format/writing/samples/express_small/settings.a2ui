@@ -1,0 +1,30 @@
+<a2ui>
+$/notifications = true
+$/email = true
+$/sound = false
+$/volume = 5
+$/saved = {notifications: true, email: true, sound: false, volume: 5}
+$/dirty = false
+$/justSaved = false
+root = Column([title, notif, email, sound, volume, save, savedText], spacing="medium")
+title = Text("Notification settings", textStyle="sys-typescale-headline")
+notif = Switch(label="Notifications", checked=$/notifications)
+email = Switch(label="Email", checked=$/email, visible=$/notifications)
+sound = Switch(label="Sound", checked=$/sound, visible=$/notifications)
+volume = Slider(leadingText="Volume", value=$/volume, min=0, max=10, step=1, visible=and([$/notifications, $/sound]))
+save = Button(labelText="Save", disabled=not($/dirty), action=Event("save"))
+savedText = Text("Saved", visible=$/justSaved)
+</a2ui>
+<script>
+function derive(data) {
+  const s = data.saved
+  const dirty = data.notifications !== s.notifications || data.email !== s.email || data.sound !== s.sound || data.volume !== s.volume
+  data.dirty = dirty
+  if (dirty) data.justSaved = false
+}
+function save(data) {
+  data.saved = {notifications: data.notifications, email: data.email, sound: data.sound, volume: data.volume}
+  data.justSaved = true
+  send("save", {...data.saved})
+}
+</script>

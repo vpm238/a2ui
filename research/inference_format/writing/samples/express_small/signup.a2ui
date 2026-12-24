@@ -1,0 +1,22 @@
+<a2ui>
+$/email = ""
+$/password = ""
+$/agreed = false
+$/sent = false
+root = Column([form, done], spacing="medium")
+form = Column([title, emailField, passwordField, agree, submit], spacing="medium", visible=not($/sent))
+title = Text("Create your account", textStyle="sys-typescale-headline")
+emailField = TextField(label="Email", type="email", value=$/email, errorText=select(and([not(equals($/email, "")), not(email($/email))]), "Enter a valid email", ""))
+passwordField = TextField(label="Password", value=$/password, errorText=select(and([not(equals($/password, "")), not(length($/password, 8))]), "Use at least 8 characters", ""))
+agree = Checkbox(label="I agree to the terms", checked=$/agreed)
+submit = Button(labelText="Create account", disabled=not(and([email($/email), length($/password, 8), $/agreed])), action=Event("submit"))
+done = Column([doneTitle, doneEmail], spacing="small", visible=$/sent)
+doneTitle = Text("Check your inbox", textStyle="sys-typescale-headline")
+doneEmail = Text($/email, textStyle="sys-typescale-body")
+</a2ui>
+<script>
+function submit(data) {
+  data.sent = true
+  send("signup", {email: data.email})
+}
+</script>

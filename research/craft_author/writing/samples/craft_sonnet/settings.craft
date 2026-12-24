@@ -1,0 +1,30 @@
+import core;
+
+widget root {
+  notifications: true, email: true, sound: false, volume: 5,
+  lastNotifications: true, lastEmail: true, lastSound: false, lastVolume: 5,
+  saved: false
+} = let
+  changed = or(
+    a: or(a: notEquals(a: state.notifications, b: state.lastNotifications), b: notEquals(a: state.email, b: state.lastEmail)),
+    b: or(a: notEquals(a: state.sound, b: state.lastSound), b: notEquals(a: state.volume, b: state.lastVolume)),
+  )
+in Column(gap: 12, children: [
+  Switch(label: "Notifications", checked: state.notifications, onChange: [set state.notifications = event.value, set state.saved = false]),
+  ...if state.notifications: Switch(label: "Email", checked: state.email, onChange: [set state.email = event.value, set state.saved = false]),
+  ...if state.notifications: Switch(label: "Sound", checked: state.sound, onChange: [set state.sound = event.value, set state.saved = false]),
+  ...if and(a: state.notifications, b: state.sound): Slider(label: "Volume", value: state.volume, min: 0, max: 10, step: 1, onChange: [set state.volume = event.value, set state.saved = false]),
+  Button(
+    children: "Save",
+    disabled: not(value: changed),
+    onClick: [
+      event "save" {notifications: state.notifications, email: state.email, sound: state.sound, volume: state.volume},
+      set state.lastNotifications = state.notifications,
+      set state.lastEmail = state.email,
+      set state.lastSound = state.sound,
+      set state.lastVolume = state.volume,
+      set state.saved = true,
+    ],
+  ),
+  ...if state.saved: Text(children: "Saved"),
+]);

@@ -1,0 +1,62 @@
+<a2ui>
+$/costs = [{id: 1, what: "Hotel", amount: 300, payer: "Ana"}, {id: 2, what: "Dinner", amount: 90, payer: "Bo"}]
+$/what = ""
+$/amount = ""
+$/payer = ["Ana"]
+$/payments = []
+$/settled = false
+root = Column([title, list, addTitle, what, amount, payer, add, settleTitle, payments, settled])
+title = Text("Trip costs", textStyle="sys-typescale-headline")
+list = Column(_template($/costs, cost))
+cost = Card(title=$what, children=[value, paid, remove])
+value = Text(formatCurrency($amount, "USD"), textStyle="sys-typescale-title")
+paid = Text(formatString("Paid by ${payer}"))
+remove = Button(labelText="Remove", configuration="text", action=Event("remove", {id: $id}))
+addTitle = Text("Add a cost", textStyle="sys-typescale-title")
+what = TextField(label="What", value=$/what)
+amount = TextField(label="Amount", type="number", value=$/amount)
+payer = OptionSelector(label="Paid by", options=["Ana", "Bo", "Cy"], selectedValues=$/payer)
+add = Button(labelText="Add", action=Event("add"))
+settleTitle = Text("Settle up", textStyle="sys-typescale-title")
+payments = Column(_template($/payments, payment))
+payment = Text($text)
+settled = Text("All settled", visible=$/settled)
+</a2ui>
+<script>
+const people = ["Ana", "Bo", "Cy"]
+let nextId = 3
+function add(data) {
+  const what = data.what.trim()
+  const amount = Math.round(Number(data.amount) * 100) / 100
+  if (!what || !(amount > 0) || !data.payer[0]) return
+  data.costs.push({id: nextId++, what, amount, payer: data.payer[0]})
+  data.what = ""
+  data.amount = ""
+}
+function remove(data, context) {
+  data.costs = data.costs.filter(c => c.id !== context.id)
+}
+function derive(data) {
+  const paid = people.map(name => ({name, cents: 0}))
+  for (const c of data.costs) paid.find(p => p.name === c.payer).cents += Math.round(c.amount * 100)
+  const total = paid.reduce((s, p) => s + p.cents, 0)
+  const share = Math.floor(total / 3)
+  const extra = total - share * 3
+  const balances = [...paid]
+    .sort((a, b) => b.cents - a.cents)
+    .map((p, i) => ({name: p.name, net: p.cents - share - (i < extra ? 1 : 0)}))
+  const payments = []
+  while (true) {
+    balances.sort((a, b) => b.net - a.net)
+    const to = balances[0]
+    const from = balances[balances.length - 1]
+    const cents = Math.min(to.net, -from.net)
+    if (cents <= 0) break
+    to.net -= cents
+    from.net += cents
+    payments.push({text: from.name + " pays " + to.name + " $" + (cents / 100).toFixed(2)})
+  }
+  data.payments = payments
+  data.settled = payments.length === 0
+}
+</script>

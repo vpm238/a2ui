@@ -1,0 +1,38 @@
+<a2ui>
+$/comments = []
+$/text = ""
+$/posting = false
+$/blocked = true
+root = Column([title, field, post, list])
+title = Text("Comments", textStyle="sys-typescale-headline")
+field = TextField(label="Comment", value=$/text)
+post = Button(labelText="Post", disabled=$/blocked, action=Event("post"))
+list = Column(_template($/comments, comment))
+comment = Card(title=$author, children=[body, like])
+body = Text($text)
+like = Button(labelText=formatString("Like (${likes})"), disabled=$liked, action=Event("like", {id: $id}))
+</a2ui>
+<script>
+async function open(data) {
+  const found = await tools.getComments({})
+  data.comments = data.comments.concat(found.map(c => ({...c, liked: false})))
+}
+function like(data, context) {
+  const comment = data.comments.find(c => c.id === context.id)
+  if (!comment || comment.liked) return
+  comment.likes += 1
+  comment.liked = true
+}
+async function post(data) {
+  const text = data.text.trim()
+  if (!text || data.posting) return
+  data.posting = true
+  const comment = await tools.postComment({text})
+  data.comments.unshift({...comment, liked: false})
+  data.text = ""
+  data.posting = false
+}
+function derive(data) {
+  data.blocked = data.posting || !data.text.trim()
+}
+</script>

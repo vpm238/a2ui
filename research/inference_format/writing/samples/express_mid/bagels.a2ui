@@ -1,0 +1,10 @@
+<a2ui>
+$/bagels = 7
+root = Column([title, slider, count, flour, water, salt])
+title = Text("Bagel recipe", textStyle="sys-typescale-headline")
+slider = Slider(leadingText="Bagels", value=$/bagels, min=1, max=12, step=1)
+count = Text(formatString("${/bagels} ${pluralize(value: ${/bagels}, one: 'bagel', other: 'bagels')}"), textStyle="sys-typescale-title")
+flour = Row([Text("Bread flour"), Text(formatString("${formatNumber(value: multiply(a: ${/bagels}, b: 75), decimals: 0, grouping: false)} g"))], justify="spaceBetween")
+water = Row([Text("Water"), Text(formatString("${formatNumber(value: multiply(a: ${/bagels}, b: 45), decimals: 0, grouping: false)} g"))], justify="spaceBetween")
+salt = Row([Text("Salt"), Text(formatString("${formatNumber(value: multiply(a: ${/bagels}, b: 2), decimals: 0, grouping: false)} g"))], justify="spaceBetween")
+</a2ui>

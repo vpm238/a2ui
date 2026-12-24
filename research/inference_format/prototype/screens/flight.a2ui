@@ -1,0 +1,8 @@
+<a2ui>
+$/flight = {number: "", from: "", to: "", leaves: "", lands: "", gate: "", late: 0}
+root = Column([note, card, places], spacing="medium", padding="compact")
+note = Banner(title=formatString("${/flight/late} minutes late"), text=formatString("${/flight/number} now leaves at ${/flight/leaves}."), icon="schedule", visible=compare($/flight/late, 0, "gt"))
+card = Card(title=formatString("${/flight/from} to ${/flight/to}"), subtitle=$/flight/number, children=[times])
+times = Row([Column([Text("Leaves", textStyle="sys-typescale-caption"), Text($/flight/leaves, textStyle="sys-typescale-headline")], spacing="none"), Column([Text("Lands", textStyle="sys-typescale-caption"), Text($/flight/lands, textStyle="sys-typescale-headline")], spacing="none"), Column([Text("Gate", textStyle="sys-typescale-caption"), Text($/flight/gate, textStyle="sys-typescale-headline")], spacing="none")], justify="spaceBetween")
+places = Button(labelText="Show other flights", configuration="outlined", action=Event("showOtherFlights", {number: $/flight/number}))
+</a2ui>

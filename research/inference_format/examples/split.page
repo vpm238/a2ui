@@ -1,0 +1,50 @@
+# Trip costs
+
+<script>
+const people = ["Ana", "Bo", "Cy"]
+const [costs, setCosts] = useState([
+  {id: 1, what: "Hotel", amount: 300, by: "Ana"},
+  {id: 2, what: "Dinner", amount: 90, by: "Bo"},
+])
+const [what, setWhat] = useState("")
+const [amount, setAmount] = useState("")
+const [by, setBy] = useState("Ana")
+
+function settle() {
+  const share = costs.reduce((sum, c) => sum + c.amount, 0) / people.length
+  const left = people.map(name => ({name, due: costs.filter(c => c.by === name).reduce((s, c) => s + c.amount, 0) - share}))
+  const payments = []
+  for (;;) {
+    left.sort((a, b) => a.due - b.due)
+    const [from, to] = [left[0], left[left.length - 1]]
+    if (to.due < 0.005) return payments
+    const pays = Math.min(-from.due, to.due)
+    payments.push({from: from.name, to: to.name, pays})
+    from.due += pays
+    to.due -= pays
+  }
+}
+
+function add() {
+  if (!what || !(+amount > 0)) return
+  setCosts([...costs, {id: Date.now(), what, amount: +amount, by}])
+  setWhat("")
+  setAmount("")
+}
+const payments = settle()
+</script>
+
+{costs.map(c => (
+  <Card key={c.id} title={c.what} subtitle={`${currency(c.amount)}, paid by ${c.by}`}>
+    <Button configuration="text" onClick={() => setCosts(costs.filter(x => x !== c))}>Remove</Button>
+  </Card>
+))}
+<TextField label="What" value={what} onChange={setWhat} />
+<TextField label="Amount" type="number" value={amount} onChange={setAmount} />
+<OptionSelector label="Paid by" options={people} value={by} onChange={setBy} />
+<Button onClick={add}>Add</Button>
+
+## Settle up
+
+{payments.length === 0 && <Text>All settled</Text>}
+{payments.map(p => <Text>{p.from} pays {p.to} {currency(p.pays)}</Text>)}

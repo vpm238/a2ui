@@ -1,0 +1,186 @@
+{
+  "script": "\nfunction add(data) {\n  if (!data.what || !(+data.amount > 0)) return\n  data.costs.push({id: Date.now(), what: data.what, amount: +data.amount, by: data.by[0]})\n  data.what = data.amount = \"\"\n}\nfunction remove(data, {id}) {\n  data.costs = data.costs.filter(c => c.id !== id)\n}\nfunction derive(data) {\n  const people = [\"Ana\", \"Bo\", \"Cy\"]\n  const share = data.costs.reduce((sum, c) => sum + c.amount, 0) / people.length\n  const left = people.map(name => ({name, due: data.costs.filter(c => c.by === name).reduce((s, c) => s + c.amount, 0) - share}))\n  data.payments = []\n  for (;;) {\n    left.sort((a, b) => a.due - b.due)\n    const [from, to] = [left[0], left[left.length - 1]]\n    if (to.due < 0.005) return\n    const pays = Math.min(-from.due, to.due)\n    data.payments.push({from: from.name, to: to.name, pays})\n    from.due += pays\n    to.due -= pays\n  }\n}\n",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": [
+              "title",
+              "costs",
+              "what",
+              "amount",
+              "by",
+              "add",
+              "heading",
+              "none",
+              "payments"
+            ]
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": "Trip costs",
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "costs",
+            "component": "Column",
+            "children": {
+              "path": "/costs",
+              "componentId": "cost"
+            }
+          },
+          {
+            "id": "cost",
+            "component": "Card",
+            "title": {
+              "@path": "what"
+            },
+            "subtitle": {
+              "@call": "formatString",
+              "args": {
+                "value": "${formatCurrency(value: ${amount}, currency: 'USD')}, paid by ${by}"
+              }
+            },
+            "children": ["remove"]
+          },
+          {
+            "id": "remove",
+            "component": "Button",
+            "labelText": "Remove",
+            "configuration": "text",
+            "action": {
+              "event": {
+                "name": "remove",
+                "context": {
+                  "id": {
+                    "@path": "id"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "what",
+            "component": "TextField",
+            "label": "What",
+            "value": {
+              "@path": "/what"
+            }
+          },
+          {
+            "id": "amount",
+            "component": "TextField",
+            "label": "Amount",
+            "type": "number",
+            "value": {
+              "@path": "/amount"
+            }
+          },
+          {
+            "id": "by",
+            "component": "OptionSelector",
+            "label": "Paid by",
+            "options": [
+              {
+                "label": "Ana",
+                "value": "Ana"
+              },
+              {
+                "label": "Bo",
+                "value": "Bo"
+              },
+              {
+                "label": "Cy",
+                "value": "Cy"
+              }
+            ],
+            "selectedValues": {
+              "@path": "/by"
+            }
+          },
+          {
+            "id": "add",
+            "component": "Button",
+            "labelText": "Add",
+            "action": {
+              "event": {
+                "name": "add"
+              }
+            }
+          },
+          {
+            "id": "heading",
+            "component": "Text",
+            "text": "Settle up",
+            "textStyle": "sys-typescale-title"
+          },
+          {
+            "id": "none",
+            "component": "Text",
+            "text": "All settled",
+            "visible": {
+              "@call": "equals",
+              "args": {
+                "a": {
+                  "@call": "aggregate",
+                  "args": {
+                    "items": {
+                      "@path": "/payments"
+                    },
+                    "op": "count"
+                  }
+                },
+                "b": 0
+              }
+            }
+          },
+          {
+            "id": "payments",
+            "component": "Column",
+            "children": {
+              "path": "/payments",
+              "componentId": "payment"
+            }
+          },
+          {
+            "id": "payment",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "${from} pays ${to} ${formatCurrency(value: ${pays}, currency: 'USD')}"
+              }
+            }
+          }
+        ],
+        "dataModel": {
+          "costs": [
+            {
+              "id": 1,
+              "what": "Hotel",
+              "amount": 300,
+              "by": "Ana"
+            },
+            {
+              "id": 2,
+              "what": "Dinner",
+              "amount": 90,
+              "by": "Bo"
+            }
+          ],
+          "what": "",
+          "amount": "",
+          "by": ["Ana"],
+          "payments": []
+        }
+      }
+    }
+  ]
+}

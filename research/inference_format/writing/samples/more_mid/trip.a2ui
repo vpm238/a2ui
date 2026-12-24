@@ -1,0 +1,13 @@
+<a2ui>
+$/day = ["1"]
+$/n1 = false
+$/n2 = false
+$/n3 = false
+root = Column([choice, day1, day2])
+choice = SegmentedButton(options=[{labelText: "Day 1", value: "1"}, {labelText: "Day 2", value: "2"}], selectedValues=$/day)
+day1 = Column([louvre, marais], visible=equals($/day/0, "1"))
+louvre = Card(title="Louvre", action=toggleValue("/n1"), children=[Text("09:00"), Badge(variant="label", text="museum"), Text("Book ahead", visible=$/n1)])
+marais = Card(title="Le Marais", action=toggleValue("/n2"), children=[Text("13:00"), Badge(variant="label", text="food"), Text("Try falafel", visible=$/n2)])
+day2 = Column([versailles], visible=equals($/day/0, "2"))
+versailles = Card(title="Versailles", action=toggleValue("/n3"), children=[Text("10:00"), Badge(variant="label", text="palace"), Text("Bring water", visible=$/n3)])
+</a2ui>

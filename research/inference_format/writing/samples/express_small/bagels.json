@@ -1,0 +1,109 @@
+{
+  "script": "\nfunction derive(data) {\n  data.flour = Math.round(225 * data.bagels / 3)\n  data.water = Math.round(135 * data.bagels / 3)\n  data.salt = Math.round(6 * data.bagels / 3)\n}\n",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["slider", "flourRow", "waterRow", "saltRow"],
+            "spacing": "medium"
+          },
+          {
+            "id": "slider",
+            "component": "Slider",
+            "leadingText": "Bagels",
+            "value": {
+              "@path": "/bagels"
+            },
+            "min": 1,
+            "max": 12,
+            "step": 1,
+            "trailingText": {
+              "@call": "formatString",
+              "args": {
+                "value": "${/bagels}"
+              }
+            }
+          },
+          {
+            "id": "flourRow",
+            "component": "Row",
+            "children": ["flourName", "flourAmt"],
+            "justify": "spaceBetween"
+          },
+          {
+            "id": "flourName",
+            "component": "Text",
+            "text": "Bread flour"
+          },
+          {
+            "id": "flourAmt",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "${/flour} g"
+              }
+            },
+            "textStyle": "sys-typescale-title"
+          },
+          {
+            "id": "waterRow",
+            "component": "Row",
+            "children": ["waterName", "waterAmt"],
+            "justify": "spaceBetween"
+          },
+          {
+            "id": "waterName",
+            "component": "Text",
+            "text": "Water"
+          },
+          {
+            "id": "waterAmt",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "${/water} g"
+              }
+            },
+            "textStyle": "sys-typescale-title"
+          },
+          {
+            "id": "saltRow",
+            "component": "Row",
+            "children": ["saltName", "saltAmt"],
+            "justify": "spaceBetween"
+          },
+          {
+            "id": "saltName",
+            "component": "Text",
+            "text": "Salt"
+          },
+          {
+            "id": "saltAmt",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "${/salt} g"
+              }
+            },
+            "textStyle": "sys-typescale-title"
+          }
+        ],
+        "dataModel": {
+          "bagels": 7,
+          "flour": 0,
+          "water": 0,
+          "salt": 0
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "script": "\nfunction derive(data) {\n  data.left = data.tasks.filter(t => !t.done).length\n}\nfunction add(data) {\n  const text = data.newTask.trim()\n  if (text === \"\") return\n  data.tasks.push({id: Date.now(), text, done: false})\n  data.newTask = \"\"\n}\nfunction clearDone(data) {\n  data.tasks = data.tasks.filter(t => !t.done)\n}\n",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["title", "entryRow", "list", "clearBtn", "leftText"],
+            "spacing": "medium"
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": "To do",
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "entryRow",
+            "component": "Row",
+            "children": ["entry", "addBtn"],
+            "align": "end",
+            "spacing": "small"
+          },
+          {
+            "id": "entry",
+            "component": "TextField",
+            "label": "New task",
+            "value": {
+              "@path": "/newTask"
+            }
+          },
+          {
+            "id": "addBtn",
+            "component": "Button",
+            "labelText": "Add",
+            "action": {
+              "event": {
+                "name": "add"
+              }
+            }
+          },
+          {
+            "id": "list",
+            "component": "Column",
+            "children": {
+              "path": "/tasks",
+              "componentId": "task"
+            }
+          },
+          {
+            "id": "task",
+            "component": "Checkbox",
+            "label": {
+              "@path": "text"
+            },
+            "checked": {
+              "@path": "done"
+            }
+          },
+          {
+            "id": "clearBtn",
+            "component": "Button",
+            "labelText": "Clear done",
+            "action": {
+              "event": {
+                "name": "clearDone"
+              }
+            }
+          },
+          {
+            "id": "leftText",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "${/left} left"
+              }
+            },
+            "textStyle": "sys-typescale-label"
+          }
+        ],
+        "dataModel": {
+          "tasks": [
+            {
+              "id": 1,
+              "text": "Buy milk",
+              "done": true
+            },
+            {
+              "id": 2,
+              "text": "Call Sam",
+              "done": false
+            }
+          ],
+          "newTask": "",
+          "left": 1
+        }
+      }
+    }
+  ]
+}

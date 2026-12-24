@@ -1,0 +1,16 @@
+import core;
+
+widget root = Column(gap: 12, children: [
+  ...if equals(a: data.done, b: false): Column(gap: 12, children: [
+    Progress(value: data.progress, label: data.position),
+    Text(children: data.position, size: "caption"),
+    Text(children: data.question, size: "heading"),
+    ...for option in data.options: Button(children: option, kind: "secondary", disabled: data.answered, onClick: event "run" {do: "answer", answer: option}),
+    ...if data.answered: Text(children: data.verdict, bold: true),
+    ...if data.answered: Button(children: "Next", onClick: event "run" {do: "next"}),
+  ]),
+  ...if data.done: Column(gap: 12, children: [
+    Text(children: data.result, size: "title"),
+    Button(children: "Try again", onClick: event "run" {do: "restart"}),
+  ]),
+]);

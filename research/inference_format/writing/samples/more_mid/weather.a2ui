@@ -1,0 +1,8 @@
+<a2ui>
+root = Column([cities, heading, verdict])
+cities = Row([seattle, portland], spacing="medium", align="stretch")
+seattle = Card(title="Seattle", children=[Text("53°F", textStyle="sys-typescale-headline"), Text("Fog, then sun"), Text("Low 38°F"), Text("Rain 2%")])
+portland = Card(title="Portland", children=[Text("56°F", textStyle="sys-typescale-headline"), Text("Mostly sunny"), Text("Low 39°F"), Text("Rain 3%")])
+heading = Text("Which city wins?", textStyle="sys-typescale-title")
+verdict = Text("Portland, by three degrees and more sun")
+</a2ui>

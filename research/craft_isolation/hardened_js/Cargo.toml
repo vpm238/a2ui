@@ -1,0 +1,10 @@
+[package]
+name = "hardened_js"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+rquickjs = "0.9"
+
+[workspace]

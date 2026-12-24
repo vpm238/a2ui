@@ -1,0 +1,26 @@
+import core;
+import js;
+
+widget root { code: "" } = Column(gap: 12, children: [
+  ...if data.empty: Text(children: "Your cart is empty"),
+  ...for item in data.items: Card(title: item.name, children: [
+    Row(gap: 8, align: "center", justify: "between", children: [
+      Row(gap: 8, align: "center", children: [
+        Button(children: "Fewer", kind: "secondary", onClick: event "run" {do: "change", id: item.id, by: -1}),
+        Text(children: item.quantity),
+        Button(children: "More", kind: "secondary", onClick: event "run" {do: "change", id: item.id, by: 1}),
+      ]),
+      Text(children: js::currency(a: item.total, b: "USD")),
+    ]),
+  ]),
+  ...if equals(a: data.empty, b: false): Column(gap: 8, children: [
+    Row(gap: 8, align: "end", children: [
+      TextField(label: "Code", value: state.code, onChange: set state.code = event.value, error: data.codeError),
+      Button(children: "Apply", kind: "secondary", onClick: event "run" {do: "apply", code: state.code}),
+    ]),
+    Row(justify: "between", children: [Text(children: "Subtotal"), Text(children: js::currency(a: data.subtotal, b: "USD"))]),
+    ...if data.hasDiscount: Row(justify: "between", children: [Text(children: "Discount"), Text(children: js::currency(a: data.discount, b: "USD"))]),
+    Row(justify: "between", children: [Text(children: "Total", bold: true), Text(children: js::currency(a: data.total, b: "USD"), bold: true)]),
+    Button(children: "Checkout", onClick: event "checkout" {total: data.total}),
+  ]),
+]);

@@ -1,0 +1,306 @@
+{
+  "script": "\nfunction derive(data) {\n  const run = data.runs[data.selected - 1]\n  const d = data.runs[0].secs - run.secs\n  data.time = run.time\n  data.gain = Math.floor(d / 60) + \":\" + String(d % 60).padStart(2, \"0\")\n}\n",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["buttons", "selectedText", "firstText", "gainText"],
+            "spacing": "medium"
+          },
+          {
+            "id": "buttons",
+            "component": "ButtonGroup",
+            "variant": "connected",
+            "children": ["r1", "r2", "r3", "r4", "r5", "r6", "r7", "r8"]
+          },
+          {
+            "id": "r1",
+            "component": "Button",
+            "labelText": "Run 1",
+            "variant": "toggle",
+            "selected": {
+              "@call": "equals",
+              "args": {
+                "a": {
+                  "@path": "/selected"
+                },
+                "b": 1
+              }
+            },
+            "action": {
+              "functionCall": {
+                "@call": "setValue",
+                "args": {
+                  "path": "/selected",
+                  "value": 1
+                }
+              }
+            }
+          },
+          {
+            "id": "r2",
+            "component": "Button",
+            "labelText": "Run 2",
+            "variant": "toggle",
+            "selected": {
+              "@call": "equals",
+              "args": {
+                "a": {
+                  "@path": "/selected"
+                },
+                "b": 2
+              }
+            },
+            "action": {
+              "functionCall": {
+                "@call": "setValue",
+                "args": {
+                  "path": "/selected",
+                  "value": 2
+                }
+              }
+            }
+          },
+          {
+            "id": "r3",
+            "component": "Button",
+            "labelText": "Run 3",
+            "variant": "toggle",
+            "selected": {
+              "@call": "equals",
+              "args": {
+                "a": {
+                  "@path": "/selected"
+                },
+                "b": 3
+              }
+            },
+            "action": {
+              "functionCall": {
+                "@call": "setValue",
+                "args": {
+                  "path": "/selected",
+                  "value": 3
+                }
+              }
+            }
+          },
+          {
+            "id": "r4",
+            "component": "Button",
+            "labelText": "Run 4",
+            "variant": "toggle",
+            "selected": {
+              "@call": "equals",
+              "args": {
+                "a": {
+                  "@path": "/selected"
+                },
+                "b": 4
+              }
+            },
+            "action": {
+              "functionCall": {
+                "@call": "setValue",
+                "args": {
+                  "path": "/selected",
+                  "value": 4
+                }
+              }
+            }
+          },
+          {
+            "id": "r5",
+            "component": "Button",
+            "labelText": "Run 5",
+            "variant": "toggle",
+            "selected": {
+              "@call": "equals",
+              "args": {
+                "a": {
+                  "@path": "/selected"
+                },
+                "b": 5
+              }
+            },
+            "action": {
+              "functionCall": {
+                "@call": "setValue",
+                "args": {
+                  "path": "/selected",
+                  "value": 5
+                }
+              }
+            }
+          },
+          {
+            "id": "r6",
+            "component": "Button",
+            "labelText": "Run 6",
+            "variant": "toggle",
+            "selected": {
+              "@call": "equals",
+              "args": {
+                "a": {
+                  "@path": "/selected"
+                },
+                "b": 6
+              }
+            },
+            "action": {
+              "functionCall": {
+                "@call": "setValue",
+                "args": {
+                  "path": "/selected",
+                  "value": 6
+                }
+              }
+            }
+          },
+          {
+            "id": "r7",
+            "component": "Button",
+            "labelText": "Run 7",
+            "variant": "toggle",
+            "selected": {
+              "@call": "equals",
+              "args": {
+                "a": {
+                  "@path": "/selected"
+                },
+                "b": 7
+              }
+            },
+            "action": {
+              "functionCall": {
+                "@call": "setValue",
+                "args": {
+                  "path": "/selected",
+                  "value": 7
+                }
+              }
+            }
+          },
+          {
+            "id": "r8",
+            "component": "Button",
+            "labelText": "Run 8",
+            "variant": "toggle",
+            "selected": {
+              "@call": "equals",
+              "args": {
+                "a": {
+                  "@path": "/selected"
+                },
+                "b": 8
+              }
+            },
+            "action": {
+              "functionCall": {
+                "@call": "setValue",
+                "args": {
+                  "path": "/selected",
+                  "value": 8
+                }
+              }
+            }
+          },
+          {
+            "id": "selectedText",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "Run ${/selected} \u00b7 ${/time}"
+              }
+            },
+            "textStyle": "sys-typescale-title"
+          },
+          {
+            "id": "firstText",
+            "component": "Text",
+            "text": "First run",
+            "visible": {
+              "@call": "equals",
+              "args": {
+                "a": {
+                  "@path": "/selected"
+                },
+                "b": 1
+              }
+            }
+          },
+          {
+            "id": "gainText",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "${/gain} faster"
+              }
+            },
+            "visible": {
+              "@call": "not",
+              "args": {
+                "value": {
+                  "@call": "equals",
+                  "args": {
+                    "a": {
+                      "@path": "/selected"
+                    },
+                    "b": 1
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "dataModel": {
+          "selected": 8,
+          "time": "25:40",
+          "gain": "2:30",
+          "runs": [
+            {
+              "time": "28:10",
+              "secs": 1690
+            },
+            {
+              "time": "27:55",
+              "secs": 1675
+            },
+            {
+              "time": "27:40",
+              "secs": 1660
+            },
+            {
+              "time": "27:05",
+              "secs": 1625
+            },
+            {
+              "time": "26:50",
+              "secs": 1610
+            },
+            {
+              "time": "26:30",
+              "secs": 1590
+            },
+            {
+              "time": "26:05",
+              "secs": 1565
+            },
+            {
+              "time": "25:40",
+              "secs": 1540
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

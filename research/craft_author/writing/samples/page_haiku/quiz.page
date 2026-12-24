@@ -1,0 +1,43 @@
+# Quiz
+
+<script>
+const questions = [
+  {q: "Capital of France?", options: ["Paris", "Rome", "Oslo"], answer: "Paris"},
+  {q: "2 + 3?", options: ["4", "5", "6"], answer: "5"},
+  {q: "Largest planet?", options: ["Mars", "Venus", "Jupiter"], answer: "Jupiter"},
+]
+const [index, setIndex] = useState(0)
+const [picked, setPicked] = useState(null)
+const [score, setScore] = useState(0)
+const [finished, setFinished] = useState(false)
+const current = questions[index]
+
+function answer(option) {
+  if (picked !== null) return
+  setPicked(option)
+  if (option === current.answer) setScore(score + 1)
+}
+
+function next() {
+  setPicked(null)
+  if (index === questions.length - 1) setFinished(true)
+  else setIndex(index + 1)
+}
+
+function restart() {
+  setIndex(0)
+  setPicked(null)
+  setScore(0)
+  setFinished(false)
+}
+</script>
+
+{!finished && <Progress value={index / questions.length} label={`Question ${index + 1} of 3`} />}
+{!finished && <Text size="heading">{current.q}</Text>}
+{!finished && current.options.map(o => (
+  <Button kind="secondary" onClick={() => answer(o)}>{o}</Button>
+))}
+{!finished && picked !== null && <Text bold>{picked === current.answer ? "Correct" : "Wrong"}</Text>}
+{!finished && picked !== null && <Button kind="primary" onClick={next}>Next</Button>}
+{finished && <Text size="title">{`You got ${score} of 3`}</Text>}
+{finished && <Button kind="primary" onClick={restart}>Try again</Button>}

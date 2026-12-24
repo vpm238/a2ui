@@ -1,0 +1,190 @@
+{
+  "script": null,
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["sortLabel", "choice", "list"]
+          },
+          {
+            "id": "sortLabel",
+            "component": "Text",
+            "text": "Sort by",
+            "textStyle": "sys-typescale-label"
+          },
+          {
+            "id": "choice",
+            "component": "SegmentedButton",
+            "options": [
+              {
+                "labelText": "Price",
+                "value": "price"
+              },
+              {
+                "labelText": "Storage",
+                "value": "storage"
+              },
+              {
+                "labelText": "Rating",
+                "value": "rating"
+              }
+            ],
+            "selectedValues": {
+              "@path": "/by"
+            },
+            "action": {
+              "functionCall": {
+                "@call": "doIf",
+                "args": {
+                  "condition": {
+                    "functionCall": {
+                      "@call": "equals",
+                      "args": {
+                        "a": {
+                          "@path": "/by/0"
+                        },
+                        "b": "price"
+                      }
+                    }
+                  },
+                  "then": {
+                    "functionCall": {
+                      "@call": "setValue",
+                      "args": {
+                        "path": "/phones",
+                        "value": {
+                          "functionCall": {
+                            "@call": "sort",
+                            "args": {
+                              "items": {
+                                "@path": "/phones"
+                              },
+                              "field": "price"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "else": {
+                    "functionCall": {
+                      "@call": "setValue",
+                      "args": {
+                        "path": "/phones",
+                        "value": {
+                          "functionCall": {
+                            "@call": "sort",
+                            "args": {
+                              "items": {
+                                "@path": "/phones"
+                              },
+                              "field": {
+                                "@path": "/by/0"
+                              },
+                              "descending": true
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "list",
+            "component": "Column",
+            "children": {
+              "path": "/phones",
+              "componentId": "phone"
+            }
+          },
+          {
+            "id": "phone",
+            "component": "Card",
+            "title": {
+              "@path": "name"
+            },
+            "children": ["badge", "price", "storage", "rating"]
+          },
+          {
+            "id": "badge",
+            "component": "Badge",
+            "variant": "label",
+            "text": "Best value",
+            "visible": {
+              "@path": "best"
+            }
+          },
+          {
+            "id": "price",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {
+                "value": {
+                  "@path": "price"
+                },
+                "currency": "USD"
+              }
+            },
+            "textStyle": "sys-typescale-title"
+          },
+          {
+            "id": "storage",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "${storage} GB"
+              }
+            }
+          },
+          {
+            "id": "rating",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "Rating ${rating}"
+              }
+            }
+          }
+        ],
+        "dataModel": {
+          "phones": [
+            {
+              "name": "Nova",
+              "price": 499,
+              "storage": 256,
+              "rating": 4.1,
+              "best": false
+            },
+            {
+              "name": "Pixel",
+              "price": 699,
+              "storage": 128,
+              "rating": 4.5,
+              "best": false
+            },
+            {
+              "name": "Edge",
+              "price": 899,
+              "storage": 512,
+              "rating": 4.7,
+              "best": true
+            }
+          ],
+          "by": ["price"]
+        }
+      }
+    }
+  ]
+}

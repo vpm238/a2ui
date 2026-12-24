@@ -1,0 +1,12 @@
+import core;
+import js;
+
+widget root { draft: "" } = Column(gap: 12, children: [
+  Row(gap: 8, children: [
+    TextField(label: "New task", value: state.draft, onChange: set state.draft = event.value),
+    Button(children: "Add", onClick: switch trim(value: state.draft) { "": absent, default: event "run" {do: "add", text: state.draft} }),
+  ]),
+  ...for t in data.tasks: Checkbox(label: t.text, checked: t.done, onChange: event "run" {do: "toggle", id: t.id}),
+  Button(children: "Clear done", kind: "secondary", onClick: event "run" {do: "clear"}),
+  Text(children: concat(a: js::number(a: data.left, b: 0), b: " left")),
+]);

@@ -1,0 +1,77 @@
+{
+  "script": "\nconst times = [\"28:10\", \"27:55\", \"27:40\", \"27:05\", \"26:50\", \"26:30\", \"26:05\", \"25:40\"]\nconst seconds = t => Number(t.split(\":\")[0]) * 60 + Number(t.split(\":\")[1])\nfunction pick(data, context) {\n  data.selected = context.n\n}\nfunction derive(data) {\n  const n = data.selected\n  data.runs = times.map((t, i) => ({n: i + 1, label: \"Run \" + (i + 1), on: i + 1 === n}))\n  data.headline = \"Run \" + n + \" \u00b7 \" + times[n - 1]\n  const gain = seconds(times[0]) - seconds(times[n - 1])\n  data.faster = n === 1 ? \"First run\" : Math.floor(gain / 60) + \":\" + String(gain % 60).padStart(2, \"0\") + \" faster\"\n}\n",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["title", "buttons", "headline", "faster"]
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": "5 km runs",
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "buttons",
+            "component": "Row",
+            "children": {
+              "path": "/runs",
+              "componentId": "run"
+            },
+            "overflow": "wrap",
+            "spacing": "small"
+          },
+          {
+            "id": "run",
+            "component": "Button",
+            "variant": "toggle",
+            "labelText": {
+              "@path": "label"
+            },
+            "selected": {
+              "@path": "on"
+            },
+            "action": {
+              "event": {
+                "name": "pick",
+                "context": {
+                  "n": {
+                    "@path": "n"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "headline",
+            "component": "Text",
+            "text": {
+              "@path": "/headline"
+            },
+            "textStyle": "sys-typescale-title"
+          },
+          {
+            "id": "faster",
+            "component": "Text",
+            "text": {
+              "@path": "/faster"
+            }
+          }
+        ],
+        "dataModel": {
+          "selected": 8,
+          "runs": [],
+          "headline": "Run 8 \u00b7 25:40",
+          "faster": "2:30 faster"
+        }
+      }
+    }
+  ]
+}

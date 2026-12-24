@@ -1,0 +1,1 @@
+An action is only one Event or one function, so "Save" cannot both send "save" and record what was saved (to disable Save and show "Saved").

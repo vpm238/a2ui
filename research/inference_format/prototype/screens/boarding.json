@@ -1,0 +1,65 @@
+{
+  "script": null,
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["pass", "late", "change"],
+            "spacing": "medium",
+            "padding": "compact"
+          },
+          {
+            "id": "pass",
+            "component": "BoardingPass",
+            "pass": {
+              "@path": "/pass"
+            }
+          },
+          {
+            "id": "late",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "Flight ${/pass/number} leaves at ${/pass/leaves}."
+              }
+            }
+          },
+          {
+            "id": "change",
+            "component": "Button",
+            "labelText": "Show other flights",
+            "configuration": "outlined",
+            "action": {
+              "event": {
+                "name": "showOtherFlights",
+                "context": {
+                  "number": {
+                    "@path": "/pass/number"
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "dataModel": {
+          "pass": {
+            "name": "",
+            "from": "",
+            "to": "",
+            "seat": "",
+            "gate": "",
+            "boards": "",
+            "bars": []
+          }
+        }
+      }
+    }
+  ]
+}

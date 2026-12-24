@@ -1,0 +1,67 @@
+// Copyright 2024 Google LLC
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     https://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+// The app's own components for trips. The catalog has no bar chart that goes both ways.
+import core;
+import lists;
+
+widget Bar = Box(
+  width: multiply(a: divide(a: abs(value: args.amount), b: args.most), b: 96),
+  height: 18,
+  cornerRadius: 4,
+  color: args.color,
+);
+
+widget Half = Box(flex: 1, child: Row(mainAxisAlignment: args.side, children: [args.child]));
+
+export widget TripBalances = Column(gap: 10, crossAxisAlignment: "stretch", children: [
+  ...for p in args.people: Row(gap: 8, crossAxisAlignment: "center", children: [
+    Box(width: 36, child: Text(text: p.name, variant: "label")),
+    Half(side: "end", child: switch lessThan(a: p.amount, b: 0) {
+      true: Bar(amount: p.amount, most: lists::largest(items: args.people, field: "amount"), color: "#FFC2410C"),
+      default: Box(width: 0),
+    }),
+    Half(side: "start", child: switch greaterThan(a: p.amount, b: 0) {
+      true: Bar(amount: p.amount, most: lists::largest(items: args.people, field: "amount"), color: "#FF0F766E"),
+      default: Box(width: 0),
+    }),
+    Box(width: 74, child: Text(text: lists::money(value: p.amount), variant: "caption")),
+  ]),
+]);
+
+widget Fact = Column(gap: 0, children: [
+  Text(text: args.name, variant: "caption", color: "#FFC7D2FE"),
+  Text(text: args.value, variant: "title", color: "#FFFFFFFF"),
+]);
+
+// The bar code is why this is a Craft component: the catalog can't draw one.
+export widget BoardingPass = Box(cornerRadius: 18, padding: 18, color: "#FF1E1B4B", child: Column(gap: 16, crossAxisAlignment: "stretch", children: [
+  Row(mainAxisAlignment: "spaceBetween", crossAxisAlignment: "center", children: [
+    Text(text: args.pass.from, variant: "headline", color: "#FFFFFFFF"),
+    Icon(name: "arrowForward", color: "#FFFFD23F", size: 28),
+    Text(text: args.pass.to, variant: "headline", color: "#FFFFFFFF"),
+  ]),
+  Row(mainAxisAlignment: "spaceBetween", children: [
+    Fact(name: "Name", value: args.pass.name),
+    Fact(name: "Seat", value: args.pass.seat),
+    Fact(name: "Gate", value: args.pass.gate),
+    Fact(name: "Boards", value: args.pass.boards),
+  ]),
+  Box(cornerRadius: 10, padding: 12, color: "#FFFFFFFF", child: Row(mainAxisAlignment: "center", children: [
+    ...for bar in args.pass.bars: Row(children: [
+      Box(width: bar.black, height: 56, color: "#FF0C0B1C"),
+      Box(width: bar.white, height: 56),
+    ]),
+  ])),
+]));

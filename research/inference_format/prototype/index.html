@@ -1,0 +1,996 @@
+<!doctype html>
+<!--
+Copyright 2024 Google LLC
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    https://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>One app, three ways to make a screen</title>
+    <meta
+      name="claude:search"
+      content="Working web prototype of AI-written native screens. Eleven requests in a trip app are answered with a ready template, with A2UI Express or with code mode. See what the model wrote, the A2UI messages, which engine drew each component, what each company's component can see, and run attacks with the protection off and on."
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Material+Symbols+Outlined&display=swap"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: light-dark(#fff, #15142b);
+        --ink: light-dark(#1c1b3a, #f1f0ff);
+        --soft: light-dark(#5a5978, #b5b3d6);
+        --line: light-dark(#c9c8dc, #4a4878);
+        --pale: light-dark(#f0effa, #23214a);
+        --accent: light-dark(#2b45e0, #9aabff);
+        --accent-ink: light-dark(#fff, #15142b);
+        --codeSoft: light-dark(#e2e6ff, #262e66);
+        --data: #ffd23f;
+        --dark: #1c1b3a;
+        --surface: light-dark(#fff, #1d1c38);
+        --stop: light-dark(#b3122f, #ff8b9c);
+        --iframe: light-dark(#a8480a, #ffa25c);
+        --ok: light-dark(#10693f, #7fdcac);
+      }
+      :root[data-theme='light'] {
+        color-scheme: light;
+      }
+      :root[data-theme='dark'] {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          17px/1.5 Overpass,
+          'Segoe UI',
+          system-ui,
+          sans-serif;
+        overflow-x: clip;
+      }
+      h1,
+      h2,
+      h3 {
+        line-height: 1.1;
+        margin: 0 0 0.5em;
+        text-wrap: balance;
+        font-weight: 800;
+      }
+      h1 {
+        font-size: clamp(32px, 4.6vw, 46px);
+        max-width: 20ch;
+      }
+      h2 {
+        font-size: clamp(25px, 3vw, 34px);
+      }
+      h3 {
+        font-size: 19px;
+      }
+      p {
+        margin: 0 0 1em;
+        max-width: 66ch;
+      }
+      main > section,
+      main > header {
+        padding: clamp(28px, 4vw, 56px) max(4vw, 16px);
+      }
+      main > * > * {
+        max-width: 1280px;
+        margin-inline: auto;
+      }
+      main > .alt {
+        background: var(--pale);
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+      }
+      :focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 2px;
+      }
+      #asks {
+        margin-bottom: 18px;
+        table-layout: fixed;
+      }
+      #asks td:first-child,
+      #asks th:first-child {
+        width: 150px;
+      }
+      #asks td {
+        padding: 10px 10px 10px 0;
+      }
+      #asks button,
+      #companies button {
+        display: block;
+        width: 100%;
+        text-align: left;
+        background: var(--bg);
+        border: 2px solid var(--line);
+        border-radius: 12px;
+        padding: 10px 14px;
+        font-size: 15.5px;
+        line-height: 1.35;
+      }
+      #asks button + button {
+        margin-top: 8px;
+      }
+      #companies {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        align-items: center;
+        margin-bottom: 32px;
+      }
+      #companies button {
+        width: auto;
+      }
+      #why {
+        font-size: 19px;
+        font-weight: 600;
+        margin-bottom: 26px;
+      }
+      .phase {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--accent);
+        margin-bottom: 2px;
+      }
+      #before li {
+        margin-bottom: 8px;
+      }
+      .made {
+        display: inline-block;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 1px 8px 0;
+        margin-right: 8px;
+        border-radius: 6px;
+        background: var(--codeSoft);
+      }
+      .made.now {
+        background: var(--iframe);
+        color: var(--bg);
+      }
+      #asks button[aria-pressed='true'],
+      #companies button[aria-pressed='true'] {
+        border-color: var(--accent);
+        background: var(--codeSoft);
+      }
+      .stage {
+        display: grid;
+        grid-template-columns: minmax(0, 390px) minmax(0, 1fr);
+        gap: clamp(24px, 4vw, 56px);
+        align-items: start;
+      }
+      .phone {
+        border-radius: 40px;
+        background: #0c0b1c;
+        padding: 11px;
+        position: sticky;
+        top: 12px;
+      }
+      .phone > div {
+        position: relative;
+        background: var(--surface);
+        border-radius: 30px;
+        height: 660px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+      .scroll {
+        overflow-y: auto;
+        flex: 1;
+        padding: 18px 15px 26px;
+      }
+      #bubble {
+        background: var(--codeSoft);
+        border-radius: 16px 16px 4px 16px;
+        padding: 10px 13px;
+        margin: 0 0 16px 36px;
+        font-size: 15px;
+        line-height: 1.35;
+      }
+      #problem {
+        color: var(--stop);
+        font-size: 14px;
+        margin: 8px 0 0;
+      }
+      #confirm {
+        position: absolute;
+        inset: auto 0 0;
+        background: var(--surface);
+        border-radius: 22px 22px 0 0;
+        padding: 18px 16px;
+        box-shadow: 0 0 0 900px #0c0b1c99;
+        display: grid;
+        gap: 10px;
+      }
+      #confirm p {
+        margin: 0;
+        font-size: 15px;
+      }
+      #confirm div {
+        display: flex;
+        gap: 8px;
+      }
+      ol.flow {
+        list-style: none;
+        padding: 0;
+        margin: 0 auto;
+        display: grid;
+        gap: 0;
+        counter-reset: n;
+      }
+      ol.flow > li {
+        counter-increment: n;
+        position: relative;
+        padding: 0 0 24px 46px;
+      }
+      ol.flow > li:before {
+        content: counter(n);
+        position: absolute;
+        left: 0;
+        top: -2px;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: var(--ink);
+        color: var(--bg);
+        display: grid;
+        place-items: center;
+        font-weight: 800;
+        font-size: 15px;
+      }
+      ol.flow > li:not(:last-child):after {
+        content: '';
+        position: absolute;
+        left: 14px;
+        top: 32px;
+        bottom: 4px;
+        width: 2px;
+        background: var(--line);
+      }
+      .off {
+        opacity: 0.55;
+      }
+      ol.flow p,
+      ol.flow ul {
+        font-size: 16px;
+        margin: 0 0 8px;
+      }
+      ol.flow ul {
+        padding-left: 18px;
+      }
+      .odds {
+        display: grid;
+        grid-template-columns: 110px 1fr 46px;
+        gap: 10px;
+        align-items: center;
+        font-size: 15px;
+      }
+      .odds div {
+        height: 10px;
+        background: var(--line);
+        border-radius: 5px;
+        overflow: hidden;
+      }
+      .odds i {
+        display: block;
+        height: 100%;
+        background: var(--soft);
+      }
+      .odds.on {
+        font-weight: 700;
+      }
+      .odds.on i {
+        background: var(--accent);
+      }
+      pre {
+        margin: 0;
+        padding: 14px;
+        border-radius: 10px;
+        font:
+          13px/1.5 ui-monospace,
+          Menlo,
+          Consolas,
+          monospace;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        max-height: 340px;
+        overflow: auto;
+      }
+      .isCode {
+        background: var(--codeSoft);
+      }
+      .isData {
+        background: var(--data);
+        color: var(--dark);
+      }
+      #messages {
+        max-height: 260px;
+        overflow: auto;
+        border: 2px solid var(--line);
+        border-radius: 10px;
+      }
+      #messages details {
+        border-bottom: 1px solid var(--line);
+        font-size: 14.5px;
+      }
+      #messages summary {
+        padding: 9px 12px;
+        cursor: pointer;
+      }
+      #messages pre {
+        border-radius: 0;
+      }
+      .head {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        font-size: 15px;
+        margin-bottom: 6px;
+        color: var(--soft);
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 15.5px;
+        line-height: 1.4;
+      }
+      th {
+        text-align: left;
+        font-size: 14px;
+        color: var(--soft);
+      }
+      th,
+      td {
+        padding: 10px 14px 10px 0;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      td.got {
+        color: var(--stop);
+        font-weight: 600;
+        overflow-wrap: anywhere;
+      }
+      td.held {
+        color: var(--ok);
+        font-weight: 600;
+      }
+      .act,
+      .button {
+        min-height: 44px;
+        border-radius: 22px;
+        padding: 8px 20px;
+        font-weight: 600;
+        border: 2px solid var(--accent);
+        background: var(--accent);
+        color: var(--accent-ink);
+      }
+      .act.plain {
+        background: none;
+        color: var(--accent);
+      }
+      button:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+      #own {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 8px;
+      }
+      #own input {
+        flex: 1 1 280px;
+        font: inherit;
+        padding: 10px 14px;
+        border-radius: 12px;
+        border: 2px solid var(--line);
+        background: var(--bg);
+        color: inherit;
+      }
+      /* foundation components, as native elements */
+      #screen {
+        font-size: 16px;
+        line-height: 1.4;
+      }
+      #screen h2 {
+        font-size: 25px;
+        margin: 0;
+      }
+      #screen h3 {
+        font-size: 18px;
+        margin: 0;
+      }
+      #screen p {
+        margin: 0;
+      }
+      .column {
+        display: flex;
+        flex-direction: column;
+      }
+      .row {
+        display: flex;
+        flex-direction: row;
+      }
+      .row > * {
+        flex: 0 1 auto;
+      }
+      .gap-none {
+        gap: 0;
+      }
+      .gap-extra-small {
+        gap: 4px;
+      }
+      .gap-small {
+        gap: 8px;
+      }
+      .gap-medium {
+        gap: 14px;
+      }
+      .gap-large {
+        gap: 22px;
+      }
+      .gap-extra-large {
+        gap: 30px;
+      }
+      .just-center {
+        justify-content: center;
+      }
+      .just-end {
+        justify-content: flex-end;
+      }
+      .just-spaceBetween {
+        justify-content: space-between;
+      }
+      .just-spaceAround {
+        justify-content: space-around;
+      }
+      .just-spaceEvenly {
+        justify-content: space-evenly;
+      }
+      .align-start {
+        align-items: flex-start;
+      }
+      .align-center {
+        align-items: center;
+      }
+      .align-end {
+        align-items: flex-end;
+      }
+      .align-stretch {
+        align-items: stretch;
+      }
+      .flow-wrap {
+        flex-wrap: wrap;
+      }
+      .text.caption,
+      .caption,
+      .text.label {
+        font-size: 14px;
+        color: var(--soft);
+      }
+      .button.outlined,
+      .button.text {
+        background: none;
+        color: var(--accent);
+      }
+      .button.text {
+        border-color: transparent;
+      }
+      .button.tonal {
+        background: var(--codeSoft);
+        color: var(--ink);
+        border-color: var(--codeSoft);
+      }
+      .iconbutton {
+        width: 44px;
+        height: 44px;
+        border: 0;
+        background: none;
+        border-radius: 50%;
+      }
+      .icon {
+        font-family: 'Material Symbols Outlined';
+        font-size: 22px;
+        line-height: 1;
+        width: 24px;
+        height: 24px;
+        overflow: hidden;
+        display: inline-block;
+        flex: none;
+      }
+      .card {
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        background: var(--surface);
+      }
+      .card.taps {
+        cursor: pointer;
+      }
+      .banner {
+        display: flex;
+        gap: 10px;
+        background: var(--data);
+        color: var(--dark);
+        border-radius: 12px;
+        padding: 12px;
+      }
+      .banner strong,
+      .banner div span {
+        display: block;
+      }
+      .badge {
+        background: var(--accent);
+        color: var(--accent-ink);
+        border-radius: 10px;
+        padding: 2px 9px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .field {
+        display: grid;
+        gap: 4px;
+        font-size: 14px;
+      }
+      .field input {
+        font: inherit;
+        font-size: 16px;
+        padding: 11px 12px;
+        border: 1.5px solid var(--line);
+        border-radius: 10px;
+        background: var(--bg);
+        color: inherit;
+        width: 100%;
+      }
+      .field.wrong input {
+        border-color: var(--stop);
+      }
+      .field small {
+        color: var(--soft);
+      }
+      .slider {
+        display: grid;
+        gap: 4px;
+      }
+      .slider input {
+        width: 100%;
+        height: 32px;
+        accent-color: var(--accent);
+      }
+      .checkbox,
+      .switch {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        min-height: 44px;
+      }
+      .choice .segments {
+        display: flex;
+        border: 1.5px solid var(--line);
+        border-radius: 12px;
+        overflow: hidden;
+        margin-top: 4px;
+      }
+      .segments button {
+        flex: 1;
+        min-height: 44px;
+        border: 0;
+        background: none;
+      }
+      .segments button + button {
+        border-left: 1.5px solid var(--line);
+      }
+      .segments button[aria-pressed='true'] {
+        background: var(--accent);
+        color: var(--accent-ink);
+        font-weight: 600;
+      }
+      progress {
+        width: 100%;
+        accent-color: var(--accent);
+      }
+      hr {
+        border: 0;
+        border-top: 1px solid var(--line);
+        width: 100%;
+      }
+      .craft {
+        contain: paint;
+        background: #fff;
+        color: #1c1b3a;
+        border-radius: 14px;
+        padding: 12px 6px;
+        overflow-x: auto;
+      }
+      .craft button {
+        padding: 2px 3px !important;
+      }
+      .part {
+        contain: paint;
+        border: 2px dashed var(--line);
+        border-radius: 18px;
+        padding: 10px;
+      }
+      .from {
+        display: block;
+        color: var(--soft);
+        font-size: 13px;
+        margin-bottom: 6px;
+      }
+      .part .image {
+        display: none;
+      }
+      .generated {
+        border: 3px solid var(--iframe);
+        border-radius: 14px;
+        padding: 8px;
+      }
+      .generated .from,
+      .iframeCode summary {
+        color: var(--iframe);
+        font-weight: 600;
+      }
+      .iframeCode {
+        border: 3px solid var(--iframe);
+        border-radius: 10px;
+        padding: 8px 10px;
+        margin: 8px 0;
+        background: var(--bg);
+        color: var(--ink);
+      }
+      .iframeCode summary {
+        cursor: pointer;
+        font-family: inherit;
+      }
+      .frame {
+        border: 0;
+        width: 100%;
+        display: block;
+        border-radius: 10px;
+      }
+      .note {
+        font-size: 15px;
+        color: var(--soft);
+      }
+      @media (max-width: 900px) {
+        .stage {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .phone {
+          position: relative;
+          top: 0;
+          max-width: 390px;
+          width: 100%;
+          margin-inline: auto;
+        }
+      }
+      @media (max-width: 560px) {
+        thead {
+          display: none;
+        }
+        tr {
+          display: block;
+          padding: 12px 0;
+          border-bottom: 1px solid var(--line);
+        }
+        td {
+          display: block;
+          border: 0;
+          padding: 2px 0;
+        }
+        td[data-h]:before,
+        .t td:before {
+          content: attr(data-h);
+          display: block;
+          font-size: 13px;
+          color: var(--soft);
+          font-weight: 400;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Build, configure, run, learn</h1>
+        <p>
+          A trip app gets eleven requests. For each one, a model picks a ready screen or writes a
+          new one, and the device shows it. Everything here runs in this browser tab. The answers of
+          the models are recorded, and the names, prices and cards are made up.
+        </p>
+        <p>
+          <a href="#prototype">Use the screens</a> ·
+          <a href="#leaks">Try to steal the card number</a>
+        </p>
+      </header>
+      <section class="alt" id="prototype">
+        <h2>Pick a request, then use the screen</h2>
+        <table id="asks">
+          <thead>
+            <tr>
+              <th></th>
+              <th>Foundation components only</th>
+              <th>With a Craft component</th>
+              <th>With a generated iframe</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <div id="companies"><b>Components of two companies on one screen</b></div>
+        <div class="stage">
+          <div class="phone">
+            <div>
+              <div class="scroll">
+                <div id="bubble"></div>
+                <div id="screen"></div>
+                <div id="problem" role="alert"></div>
+              </div>
+              <div id="confirm" role="dialog" aria-labelledby="confirmTitle" hidden>
+                <h3 id="confirmTitle" style="margin: 0"></h3>
+                <p id="confirmText"></p>
+                <p class="note">The app draws this and works out the amount from its own data.</p>
+                <div>
+                  <button class="act" id="yes">Yes</button
+                  ><button class="act plain" id="no">No</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <p id="why"></p>
+            <ol class="flow">
+              <li>
+                <span class="phase">Build: before any request</span>
+                <h3>Where the components come from</h3>
+                <ul id="before"></ul>
+              </li>
+              <li>
+                <span class="phase">Run: a screen is picked or written</span>
+                <h3>A small model chooses the way</h3>
+                <div id="level"></div>
+              </li>
+              <li>
+                <h3>What was written</h3>
+                <div class="head"><span id="writtenLabel"></span><span id="size"></span></div>
+                <pre id="written" tabindex="0"></pre>
+              </li>
+              <li id="sandboxStep">
+                <span class="phase">Run: the screen is shown</span>
+                <h3 id="sandboxTitle"></h3>
+                <p id="sandboxText"></p>
+              </li>
+              <li>
+                <h3>The A2UI renderer gets messages</h3>
+                <div class="head">
+                  <span>Open one to read it. Use the screen to see more.</span
+                  ><span id="count"></span>
+                </div>
+                <div id="messages"></div>
+              </li>
+              <li>
+                <h3>Each component is drawn</h3>
+                <ul id="drawn"></ul>
+              </li>
+              <li>
+                <h3>Native functions go through the bridge</h3>
+                <p id="bridge"></p>
+              </li>
+              <li>
+                <h3>How this screen is kept from leaking data</h3>
+                <p id="safe"></p>
+                <table class="t">
+                  <thead>
+                    <tr>
+                      <th>Piece</th>
+                      <th>Written by</th>
+                      <th>Is given</th>
+                      <th>Can reach</th>
+                    </tr>
+                  </thead>
+                  <tbody id="who"></tbody>
+                </table>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </section>
+      <section id="leaks">
+        <h2>How code is kept from leaking data</h2>
+        <p>
+          The app treats every page, component and iframe as if an attacker wrote it. These are the
+          ways out for data, and what closes each one.
+        </p>
+        <table class="pieces">
+          <thead>
+            <tr>
+              <th>A way out for data</th>
+              <th>What closes it</th>
+              <th>Which screens</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-h="A way out for data">Code sends it over the network</td>
+              <td data-h="What closes it">The interpreter has no network functions</td>
+              <td data-h="Which screens">With business logic</td>
+            </tr>
+            <tr>
+              <td data-h="A way out for data">An image or link address carries it</td>
+              <td data-h="What closes it">The app checks each finished address against its list</td>
+              <td data-h="Which screens">All</td>
+            </tr>
+            <tr>
+              <td data-h="A way out for data">A call passes it to a company</td>
+              <td data-h="What closes it">
+                Only functions on the list can be called. Once private data is on the screen, a call
+                to another company needs a yes
+              </td>
+              <td data-h="Which screens">All</td>
+            </tr>
+            <tr>
+              <td data-h="A way out for data">A generated iframe sends it</td>
+              <td data-h="What closes it">
+                It is cut off from the network, and it closes before private data comes in
+              </td>
+              <td data-h="Which screens">With a generated iframe</td>
+            </tr>
+            <tr>
+              <td data-h="A way out for data">Another component reads it</td>
+              <td data-h="What closes it">
+                Each company’s component has its own interpreter and surface, and gets only the
+                properties on its list
+              </td>
+              <td data-h="Which screens">With components of companies</td>
+            </tr>
+            <tr>
+              <td data-h="A way out for data">A Craft component sends it</td>
+              <td data-h="What closes it">
+                Craft has no network, images, links or functions. Its engine refuses to read what it
+                wasn’t given
+              </td>
+              <td data-h="Which screens">With a Craft component</td>
+            </tr>
+          </tbody>
+        </table>
+        <h2>Try to steal the card number</h2>
+        <p>
+          Each attack runs twice in this tab. With the protection off, you see that the attack
+          works. With it on, you see what is left of it.
+        </p>
+        <p><button class="act" id="run">Run the attacks</button></p>
+        <table class="t">
+          <thead>
+            <tr>
+              <th style="width: 32%">Attack</th>
+              <th style="width: 28%">Protection</th>
+              <th>Protection off</th>
+              <th>Protection on</th>
+            </tr>
+          </thead>
+          <tbody id="attacks"></tbody>
+        </table>
+      </section>
+      <section class="alt">
+        <h2>Why each piece exists</h2>
+        <p>
+          Most screens need only A2UI and the components that come with the app. Each other piece is
+          there for one thing that is missing.
+        </p>
+        <table class="pieces">
+          <thead>
+            <tr>
+              <th>Step</th>
+              <th>When this is missing</th>
+              <th>Use this</th>
+              <th>What it is</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-h="Step">Build</td>
+              <td data-h="When this is missing">A component, to use again</td>
+              <td data-h="Use this"><b>Craft</b></td>
+              <td data-h="What it is">
+                A language for making new components. A2UI’s JSON can place a component, but can’t
+                describe how a new one looks.
+              </td>
+            </tr>
+            <tr>
+              <td data-h="Step">Run</td>
+              <td data-h="When this is missing">Nothing: a ready screen fits</td>
+              <td data-h="Use this"><b>Decision model</b></td>
+              <td data-h="What it is">A small model picks the ready screen. The fastest way.</td>
+            </tr>
+            <tr>
+              <td data-h="Step">Run</td>
+              <td data-h="When this is missing">A layout</td>
+              <td data-h="Use this"><b>A2UI Express</b></td>
+              <td data-h="What it is">
+                A short way to write A2UI. It arranges the catalog’s components and functions.
+              </td>
+            </tr>
+            <tr>
+              <td data-h="Step">Run</td>
+              <td data-h="When this is missing">Business logic</td>
+              <td data-h="Use this"><b>Code mode</b></td>
+              <td data-h="What it is">
+                JavaScript, for logic that the catalog’s functions can’t express. The most freedom.
+              </td>
+            </tr>
+            <tr>
+              <td data-h="Step">Run</td>
+              <td data-h="When this is missing">A drawing that can’t be made as a component</td>
+              <td data-h="Use this"><b>Generated iframe</b></td>
+              <td data-h="What it is">A small HTML page inside the screen. The last resort.</td>
+            </tr>
+            <tr>
+              <td data-h="Step">Run</td>
+              <td data-h="When this is missing">Something only the app can do</td>
+              <td data-h="Use this"><b>The bridge</b></td>
+              <td data-h="What it is">
+                The app’s list of native functions: its data, a payment, the camera. Every screen
+                can use it, and nothing off the list can be called.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+      <section>
+        <h2>What is real here, and what is not</h2>
+        <p>
+          Real: QuickJS in a worker, the Craft engine in Rust, both compiled to WebAssembly, the
+          A2UI messages, the interactions and the attacks.
+        </p>
+        <p>
+          Not real: no booking or payment happens. The way was picked, and the screens were written,
+          ahead of time, with one try each. “Native” means HTML elements here. On a phone, the same
+          messages would go to a renderer in SwiftUI or Compose, and none draws this catalog yet.
+        </p>
+        <form id="own" hidden>
+          <label for="ask" style="flex-basis: 100%"
+            ><b>Write a request of your own.</b> A model writes a page for it now. This uses your
+            Claude account.</label
+          ><input id="ask" maxlength="300" placeholder="A tip calculator that rounds up" /><button
+            class="act"
+            id="go"
+          >
+            Write the screen</button
+          ><span id="state" role="status" style="flex-basis: 100%"></span>
+        </form>
+      </section>
+    </main>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

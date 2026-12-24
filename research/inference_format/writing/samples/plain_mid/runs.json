@@ -1,0 +1,222 @@
+{
+  "script": null,
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["buttons", "shown"]
+          },
+          {
+            "id": "buttons",
+            "component": "Row",
+            "children": ["b1", "b2", "b3", "b4", "b5", "b6", "b7", "b8"],
+            "overflow": "wrap",
+            "spacing": "small"
+          },
+          {
+            "id": "b1",
+            "component": "Button",
+            "labelText": "Run 1",
+            "action": {
+              "functionCall": {
+                "@call": "setValue",
+                "args": {
+                  "path": "/sel",
+                  "value": 1
+                }
+              }
+            }
+          },
+          {
+            "id": "b2",
+            "component": "Button",
+            "labelText": "Run 2",
+            "action": {
+              "functionCall": {
+                "@call": "setValue",
+                "args": {
+                  "path": "/sel",
+                  "value": 2
+                }
+              }
+            }
+          },
+          {
+            "id": "b3",
+            "component": "Button",
+            "labelText": "Run 3",
+            "action": {
+              "functionCall": {
+                "@call": "setValue",
+                "args": {
+                  "path": "/sel",
+                  "value": 3
+                }
+              }
+            }
+          },
+          {
+            "id": "b4",
+            "component": "Button",
+            "labelText": "Run 4",
+            "action": {
+              "functionCall": {
+                "@call": "setValue",
+                "args": {
+                  "path": "/sel",
+                  "value": 4
+                }
+              }
+            }
+          },
+          {
+            "id": "b5",
+            "component": "Button",
+            "labelText": "Run 5",
+            "action": {
+              "functionCall": {
+                "@call": "setValue",
+                "args": {
+                  "path": "/sel",
+                  "value": 5
+                }
+              }
+            }
+          },
+          {
+            "id": "b6",
+            "component": "Button",
+            "labelText": "Run 6",
+            "action": {
+              "functionCall": {
+                "@call": "setValue",
+                "args": {
+                  "path": "/sel",
+                  "value": 6
+                }
+              }
+            }
+          },
+          {
+            "id": "b7",
+            "component": "Button",
+            "labelText": "Run 7",
+            "action": {
+              "functionCall": {
+                "@call": "setValue",
+                "args": {
+                  "path": "/sel",
+                  "value": 7
+                }
+              }
+            }
+          },
+          {
+            "id": "b8",
+            "component": "Button",
+            "labelText": "Run 8",
+            "action": {
+              "functionCall": {
+                "@call": "setValue",
+                "args": {
+                  "path": "/sel",
+                  "value": 8
+                }
+              }
+            }
+          },
+          {
+            "id": "shown",
+            "component": "Column",
+            "children": {
+              "path": "/runs",
+              "componentId": "run"
+            }
+          },
+          {
+            "id": "run",
+            "component": "Column",
+            "children": ["runName", "runDiff"],
+            "visible": {
+              "@call": "equals",
+              "args": {
+                "a": {
+                  "@path": "/sel"
+                },
+                "b": {
+                  "@path": "n"
+                }
+              }
+            }
+          },
+          {
+            "id": "runName",
+            "component": "Text",
+            "text": {
+              "@path": "name"
+            },
+            "textStyle": "sys-typescale-title"
+          },
+          {
+            "id": "runDiff",
+            "component": "Text",
+            "text": {
+              "@path": "diff"
+            }
+          }
+        ],
+        "dataModel": {
+          "sel": 8,
+          "runs": [
+            {
+              "n": 1,
+              "name": "Run 1 \u00b7 28:10",
+              "diff": "First run"
+            },
+            {
+              "n": 2,
+              "name": "Run 2 \u00b7 27:55",
+              "diff": "0:15 faster"
+            },
+            {
+              "n": 3,
+              "name": "Run 3 \u00b7 27:40",
+              "diff": "0:30 faster"
+            },
+            {
+              "n": 4,
+              "name": "Run 4 \u00b7 27:05",
+              "diff": "1:05 faster"
+            },
+            {
+              "n": 5,
+              "name": "Run 5 \u00b7 26:50",
+              "diff": "1:20 faster"
+            },
+            {
+              "n": 6,
+              "name": "Run 6 \u00b7 26:30",
+              "diff": "1:40 faster"
+            },
+            {
+              "n": 7,
+              "name": "Run 7 \u00b7 26:05",
+              "diff": "2:05 faster"
+            },
+            {
+              "n": 8,
+              "name": "Run 8 \u00b7 25:40",
+              "diff": "2:30 faster"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

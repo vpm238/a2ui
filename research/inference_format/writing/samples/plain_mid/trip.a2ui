@@ -1,0 +1,23 @@
+<a2ui>
+$/day = "1"
+$/louvre = false
+$/marais = false
+$/versailles = false
+root = Column([title, day, day1, day2])
+title = Text("Trip plan", textStyle="sys-typescale-headline")
+day = RadioButton(label="Day", options=[{label: "Day 1", value: "1"}, {label: "Day 2", value: "2"}], value=$/day)
+day1 = Column([louvre, louvreNote, marais, maraisNote], visible=equals($/day, "1"))
+day2 = Column([versailles, versaillesNote], visible=equals($/day, "2"))
+louvre = Card(title="Louvre", action=toggleValue("/louvre"), children=[louvreTime, louvreKind])
+louvreTime = Text("09:00")
+louvreKind = Badge(variant="label", text="museum")
+louvreNote = Text("Book ahead", visible=$/louvre)
+marais = Card(title="Le Marais", action=toggleValue("/marais"), children=[maraisTime, maraisKind])
+maraisTime = Text("13:00")
+maraisKind = Badge(variant="label", text="food")
+maraisNote = Text("Try falafel", visible=$/marais)
+versailles = Card(title="Versailles", action=toggleValue("/versailles"), children=[versaillesTime, versaillesKind])
+versaillesTime = Text("10:00")
+versaillesKind = Badge(variant="label", text="palace")
+versaillesNote = Text("Bring water", visible=$/versailles)
+</a2ui>

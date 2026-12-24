@@ -1,0 +1,1171 @@
+# Copyright 2024 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# Conformance cases for the craft_text_format feature
+# (blueprints/features/craft_text_format.blueprint.md).
+#
+# Every case has a `name`, a `description`, the `features` it exercises (IDs
+# from conformance/features.yaml) and an `action`; conformance_schema.json
+# lists the fields of each action.
+#
+# action: parse_library   parses `source` as a library file.
+# action: parse_data      parses `source` as a data file.
+#   expect is one of:
+#     library: the canonical JSON form of the parsed library (parse_library);
+#     data: the canonical JSON form of the parsed data (parse_data);
+#     error: the source is rejected; `line` and `column`, when given, are
+#       the 1-based line and column the engine reports (a column is always
+#       at least 1).
+
+- name: minimal_library
+  action: parse_library
+  features: [F-CRAFT-TEXT-01]
+  description: A library with one import and one declaration.
+  source: |
+    import core;
+    widget root = Text(text: "Hello");
+  expect:
+    library:
+      imports:
+        - core
+      widgets:
+        - name: root
+          root:
+            $: call
+            name: Text
+            args:
+              text: Hello
+- name: every_rfw_node_kind
+  action: parse_library
+  features: [F-CRAFT-TEXT-01]
+  description:
+    "Every RFW node kind: literals, lists, maps, calls, args/data/state references, a loop,
+    a switch with a default, a state setter, an event handler, a widget builder and initial state. As
+    in RFW, a map entry whose value is null is dropped."
+  source: |
+    import core;
+    import core.extras;
+    widget Item { open: false } = Column(
+      children: [
+        Text(text: args.title, size: 12, scale: 1.5, flag: true, none: null),
+        ...for item in data.items:
+          Text(text: item.name),
+        switch state.open {
+          true: Text(text: "open"),
+          default: Text(text: "closed"),
+        },
+        Button(
+          onPressed: set state.open = true,
+          onLongPress: event "long" { id: args.id },
+        ),
+        List(itemBuilder: (row) => Text(text: row.label)),
+        Box(margin: [1.0, 2], extra: { a: "b" }),
+      ],
+    );
+  expect:
+    library:
+      imports:
+        - core
+        - core.extras
+      widgets:
+        - name: Item
+          state:
+            open: false
+          root:
+            $: call
+            name: Column
+            args:
+              children:
+                - $: call
+                  name: Text
+                  args:
+                    text:
+                      $: argsRef
+                      parts:
+                        - title
+                    size:
+                      $: int
+                      value: 12
+                    scale:
+                      $: double
+                      value: 1.5
+                    flag: true
+                - $: loop
+                  input:
+                    $: dataRef
+                    parts:
+                      - items
+                  output:
+                    $: call
+                    name: Text
+                    args:
+                      text:
+                        $: loopRef
+                        loop: 0
+                        parts:
+                          - name
+                - $: switch
+                  input:
+                    $: stateRef
+                    parts:
+                      - open
+                  cases:
+                    - key: true
+                      value:
+                        $: call
+                        name: Text
+                        args:
+                          text: open
+                    - default: true
+                      value:
+                        $: call
+                        name: Text
+                        args:
+                          text: closed
+                - $: call
+                  name: Button
+                  args:
+                    onPressed:
+                      $: setState
+                      target:
+                        $: stateRef
+                        parts:
+                          - open
+                      value: true
+                    onLongPress:
+                      $: event
+                      name: long
+                      args:
+                        id:
+                          $: argsRef
+                          parts:
+                            - id
+                - $: call
+                  name: List
+                  args:
+                    itemBuilder:
+                      $: builder
+                      arg: row
+                      widget:
+                        $: call
+                        name: Text
+                        args:
+                          text:
+                            $: builderArgRef
+                            arg: row
+                            parts:
+                              - label
+                - $: call
+                  name: Box
+                  args:
+                    margin:
+                      - $: double
+                        value: 1.0
+                      - $: int
+                        value: 2
+                    extra:
+                      a: b
+- name: data_file
+  action: parse_data
+  features: [F-CRAFT-TEXT-01]
+  description: A data file parses to a map; its canonical form is the canonical value of that map.
+  source: |
+    { name: "Ada", count: 3, ratio: 0.5, tags: ["a", "b"], ok: true }
+  expect:
+    data:
+      name: Ada
+      count:
+        $: int
+        value: 3
+      ratio:
+        $: double
+        value: 0.5
+      tags:
+        - a
+        - b
+      ok: true
+- name: unterminated_string_is_rejected
+  action: parse_library
+  features: [F-CRAFT-TEXT-01]
+  description: A string that runs to the end of the line is rejected.
+  source: |
+    import core;
+    widget root = Text(text: "Hello);
+  expect:
+    error: {}
+- name: missing_semicolon_is_rejected
+  action: parse_library
+  features: [F-CRAFT-TEXT-01]
+  description: A missing semicolon after an import is rejected at the next token.
+  source: |
+    import core
+    widget root = Text(text: "Hello");
+  expect:
+    error:
+      line: 2
+- name: references_are_never_duplicate_switch_keys
+  action: parse_library
+  features: [F-CRAFT-TEXT-01, F-CRAFT-TEXT-02, F-CRAFT-TEXT-03, F-CRAFT-TEXT-04]
+  description:
+    As with RFW's references, a theme, media or symbol reference written twice as a switch key is
+    two keys, not a duplicate, so the switch keeps every case in source order.
+  source: |
+    widget root = Box(a: switch args.x { theme.a: 1, theme.a: 2, media.w: 3, media.w: 4, A.b: 5, A.b: 6 });
+  expect:
+    library:
+      imports: []
+      widgets:
+        - name: root
+          root:
+            $: call
+            name: Box
+            args:
+              a:
+                $: switch
+                input:
+                  $: argsRef
+                  parts:
+                    - x
+                cases:
+                  - key:
+                      $: themeRef
+                      parts:
+                        - a
+                    value:
+                      $: int
+                      value: 1
+                  - key:
+                      $: themeRef
+                      parts:
+                        - a
+                    value:
+                      $: int
+                      value: 2
+                  - key:
+                      $: mediaRef
+                      parts:
+                        - w
+                    value:
+                      $: int
+                      value: 3
+                  - key:
+                      $: mediaRef
+                      parts:
+                        - w
+                    value:
+                      $: int
+                      value: 4
+                  - key:
+                      $: symbolRef
+                      symbol: A
+                      parts:
+                        - b
+                    value:
+                      $: int
+                      value: 5
+                  - key:
+                      $: symbolRef
+                      symbol: A
+                      parts:
+                        - b
+                    value:
+                      $: int
+                      value: 6
+- name: theme_reference
+  action: parse_library
+  features: [F-CRAFT-TEXT-02]
+  description: theme.<parts> parses to a theme reference; parts can be identifiers or integers.
+  source: |
+    widget root = Box(color: theme.color.primary, radius: theme.shape.corner.0);
+  expect:
+    library:
+      imports: []
+      widgets:
+        - name: root
+          root:
+            $: call
+            name: Box
+            args:
+              color:
+                $: themeRef
+                parts:
+                  - color
+                  - primary
+              radius:
+                $: themeRef
+                parts:
+                  - shape
+                  - corner
+                  - 0
+- name: theme_is_reserved_for_loop_variables
+  action: parse_library
+  features: [F-CRAFT-TEXT-02]
+  description:
+    A loop variable named theme is rejected (the loop body does not use it, so only the name
+    can cause the error).
+  source: |
+    widget root = Column(children: [...for theme in data.items: Text(text: "x")]);
+  expect:
+    error:
+      line: 1
+- name: theme_is_reserved_for_builder_arguments
+  action: parse_library
+  features: [F-CRAFT-TEXT-02]
+  description: A widget builder argument named theme is rejected.
+  source: |
+    widget root = List(itemBuilder: (theme) => Text(text: "x"));
+  expect:
+    error:
+      line: 1
+- name: a_name_that_only_starts_with_theme_is_not_reserved
+  action: parse_library
+  features: [F-CRAFT-TEXT-02]
+  description: "Control for the reserved-word cases: the same loop with the variable named themes parses."
+  source: |
+    widget root = Column(children: [...for themes in data.items: Text(text: "x")]);
+  expect:
+    library:
+      imports: []
+      widgets:
+        - name: root
+          root:
+            $: call
+            name: Column
+            args:
+              children:
+                - $: loop
+                  input:
+                    $: dataRef
+                    parts:
+                      - items
+                  output:
+                    $: call
+                    name: Text
+                    args:
+                      text: x
+- name: a_widget_named_theme_cannot_be_called_in_a_value_position
+  action: parse_library
+  features: [F-CRAFT-TEXT-02]
+  description: In a value position, theme always starts a theme reference, so theme(...) is rejected.
+  source: |
+    widget root = Column(children: [theme(color: "red")]);
+  expect:
+    error:
+      line: 1
+- name: theme_without_a_part_is_rejected
+  action: parse_library
+  features: [F-CRAFT-TEXT-02]
+  description: theme alone, with no .part, is rejected.
+  source: |
+    widget root = Box(color: theme);
+  expect:
+    error:
+      line: 1
+- name: theme_reference_is_rejected_in_a_data_file
+  action: parse_data
+  features: [F-CRAFT-TEXT-02]
+  description: A data file has no references, so a theme reference in one is rejected.
+  source: |
+    { color: theme.color.primary }
+  expect:
+    error:
+      line: 1
+- name: reference_parts_can_be_strings
+  action: parse_library
+  features: [F-CRAFT-TEXT-02]
+  description: A reference part can also be a string.
+  source: |
+    widget root = Box(color: theme.color."on-primary");
+  expect:
+    library:
+      imports: []
+      widgets:
+        - name: root
+          root:
+            $: call
+            name: Box
+            args:
+              color:
+                $: themeRef
+                parts:
+                  - color
+                  - on-primary
+- name: media_reference_in_switch
+  action: parse_library
+  features: [F-CRAFT-TEXT-03]
+  description: media.<parts> parses to a media reference, here as the input of a switch.
+  source: |
+    widget root = Box(padding: switch media.width { "compact": 4.0, default: 8.0 });
+  expect:
+    library:
+      imports: []
+      widgets:
+        - name: root
+          root:
+            $: call
+            name: Box
+            args:
+              padding:
+                $: switch
+                input:
+                  $: mediaRef
+                  parts:
+                    - width
+                cases:
+                  - key: compact
+                    value:
+                      $: double
+                      value: 4.0
+                  - default: true
+                    value:
+                      $: double
+                      value: 8.0
+- name: media_is_reserved_for_builder_arguments
+  action: parse_library
+  features: [F-CRAFT-TEXT-03]
+  description: A widget builder argument named media is rejected.
+  source: |
+    widget root = List(itemBuilder: (media) => Text(text: "x"));
+  expect:
+    error:
+      line: 1
+- name: media_is_reserved_for_loop_variables
+  action: parse_library
+  features: [F-CRAFT-TEXT-03]
+  description: A loop variable named media is rejected.
+  source: |
+    widget root = Column(children: [...for media in data.items: Text(text: "x")]);
+  expect:
+    error:
+      line: 1
+- name: a_name_that_only_starts_with_media_is_not_reserved
+  action: parse_library
+  features: [F-CRAFT-TEXT-03]
+  description: "Control for the reserved-word cases: a builder argument named medium parses."
+  source: |
+    widget root = List(itemBuilder: (medium) => Text(text: "x"));
+  expect:
+    library:
+      imports: []
+      widgets:
+        - name: root
+          root:
+            $: call
+            name: List
+            args:
+              itemBuilder:
+                $: builder
+                arg: medium
+                widget:
+                  $: call
+                  name: Text
+                  args:
+                    text: x
+- name: a_widget_named_media_cannot_be_called_in_a_value_position
+  action: parse_library
+  features: [F-CRAFT-TEXT-03]
+  description: In a value position, media always starts a media reference, so media(...) is rejected.
+  source: |
+    widget root = Column(children: [media(width: 1)]);
+  expect:
+    error:
+      line: 1
+- name: media_without_a_part_is_rejected
+  action: parse_library
+  features: [F-CRAFT-TEXT-03]
+  description: media alone, with no .part, is rejected.
+  source: |
+    widget root = Box(padding: media);
+  expect:
+    error:
+      line: 1
+- name: symbol_reference
+  action: parse_library
+  features: [F-CRAFT-TEXT-04]
+  description: An identifier followed by a dot parses to a symbol reference.
+  source: |
+    widget root = Map(position: Location.args.latLong);
+  expect:
+    library:
+      imports: []
+      widgets:
+        - name: root
+          root:
+            $: call
+            name: Map
+            args:
+              position:
+                $: symbolRef
+                symbol: Location
+                parts:
+                  - args
+                  - latLong
+- name: symbol_reference_is_rejected_in_a_data_file
+  action: parse_data
+  features: [F-CRAFT-TEXT-04]
+  description: A data file has no references, so a symbol reference in one is rejected.
+  source: |
+    { position: Location.args.latLong }
+  expect:
+    error:
+      line: 1
+- name: call_is_still_a_call
+  action: parse_library
+  features: [F-CRAFT-TEXT-04]
+  description: An identifier followed by an opening parenthesis is still a widget call.
+  source: |
+    widget root = Location(latLong: "1,2");
+  expect:
+    library:
+      imports: []
+      widgets:
+        - name: root
+          root:
+            $: call
+            name: Location
+            args:
+              latLong: 1,2
+- name: loop_variable_with_dot_is_a_loop_reference
+  action: parse_library
+  features: [F-CRAFT-TEXT-04]
+  description:
+    A loop variable followed by a dot is a loop reference, even when it is capitalized like
+    a symbol.
+  source: |
+    widget root = Column(children: [...for Location in data.items: Text(text: Location.name)]);
+  expect:
+    library:
+      imports: []
+      widgets:
+        - name: root
+          root:
+            $: call
+            name: Column
+            args:
+              children:
+                - $: loop
+                  input:
+                    $: dataRef
+                    parts:
+                      - items
+                  output:
+                    $: call
+                    name: Text
+                    args:
+                      text:
+                        $: loopRef
+                        loop: 0
+                        parts:
+                          - name
+- name: keywords_cannot_name_symbols
+  action: parse_library
+  features: [F-CRAFT-TEXT-04]
+  description: default followed by a dot is rejected rather than read as a symbol.
+  source: |
+    widget root = Box(a: [default.x]);
+  expect:
+    error:
+      line: 1
+- name: import_cannot_name_a_symbol
+  action: parse_library
+  features: [F-CRAFT-TEXT-04]
+  description: import followed by a dot is rejected rather than read as a symbol.
+  source: |
+    widget root = Box(a: import.x);
+  expect:
+    error:
+      line: 1
+- name: builder_argument_with_dot_is_a_builder_argument_reference
+  action: parse_library
+  features: [F-CRAFT-TEXT-04]
+  description: A builder argument followed by a dot is a builder argument reference, not a symbol reference.
+  source: |
+    widget root = List(itemBuilder: (Location) => Text(text: Location.name));
+  expect:
+    library:
+      imports: []
+      widgets:
+        - name: root
+          root:
+            $: call
+            name: List
+            args:
+              itemBuilder:
+                $: builder
+                arg: Location
+                widget:
+                  $: call
+                  name: Text
+                  args:
+                    text:
+                      $: builderArgRef
+                      arg: Location
+                      parts:
+                        - name
+- name: for_cannot_name_a_symbol
+  action: parse_library
+  features: [F-CRAFT-TEXT-04]
+  description: for followed by a dot is rejected rather than read as a symbol.
+  source: |
+    widget root = Box(a: for.x);
+  expect:
+    error:
+      line: 1
+- name: in_cannot_name_a_symbol
+  action: parse_library
+  features: [F-CRAFT-TEXT-04]
+  description: in followed by a dot is rejected rather than read as a symbol.
+  source: |
+    widget root = Box(a: in.x);
+  expect:
+    error:
+      line: 1
+- name: null_cannot_name_a_symbol
+  action: parse_library
+  features: [F-CRAFT-TEXT-04]
+  description: null followed by a dot is rejected rather than read as a symbol.
+  source: |
+    widget root = Box(a: [null.x]);
+  expect:
+    error:
+      line: 1
+- name: null_cannot_name_a_symbol_in_an_argument
+  action: parse_library
+  features: [F-CRAFT-TEXT-04]
+  description:
+    null followed by a dot is rejected as an argument value too, where null alone would be a
+    dropped entry.
+  source: |
+    widget root = Box(a: null.x);
+  expect:
+    error:
+      line: 1
+- name: null_cannot_name_a_symbol_across_lines
+  action: parse_library
+  features: [F-CRAFT-TEXT-04]
+  description: null followed by a dot on the next line is rejected too.
+  source: |
+    widget root = Box(
+      a: null
+      .x
+    );
+  expect:
+    error: {}
+- name: widget_cannot_name_a_symbol
+  action: parse_library
+  features: [F-CRAFT-TEXT-04]
+  description: widget followed by a dot is rejected rather than read as a symbol.
+  source: |
+    widget root = Box(a: widget.x);
+  expect:
+    error:
+      line: 1
+- name: declaration_with_initial_state
+  action: parse_library
+  features: [F-CRAFT-TEXT-05]
+  description: Initial state appears under "state".
+  source: |
+    widget Counter { count: 0, label: "n" } = Text(text: state.label);
+  expect:
+    library:
+      imports: []
+      widgets:
+        - name: Counter
+          state:
+            count:
+              $: int
+              value: 0
+            label: "n"
+          root:
+            $: call
+            name: Text
+            args:
+              text:
+                $: stateRef
+                parts:
+                  - label
+- name: integers_and_doubles_stay_distinct
+  action: parse_library
+  features: [F-CRAFT-TEXT-05]
+  description:
+    Integers (including hexadecimal and negative ones) and doubles have distinct canonical
+    forms, so 1 and 1.0 differ.
+  source: |
+    widget root = Box(a: 1, b: 1.0, c: -2, d: 0x10);
+  expect:
+    library:
+      imports: []
+      widgets:
+        - name: root
+          root:
+            $: call
+            name: Box
+            args:
+              a:
+                $: int
+                value: 1
+              b:
+                $: double
+                value: 1.0
+              c:
+                $: int
+                value: -2
+              d:
+                $: int
+                value: 16
+- name: integers_beyond_64_bits_are_rejected
+  action: parse_library
+  features: [F-CRAFT-TEXT-01]
+  description:
+    "An integer literal outside the 64-bit signed range, decimal or hexadecimal, is rejected at its
+    line instead of being rounded or wrapped: 2^63, -2^63 - 1, 0x8000000000000000 and 10^20.
+    integers_at_the_64_bit_limits is the control."
+  sources:
+    - "widget root = Box(\n  a: 9223372036854775808);"
+    - "widget root = Box(\n  a: -9223372036854775809);"
+    - "widget root = Box(\n  a: 0x8000000000000000);"
+    - "widget root = Box(\n  a: 100000000000000000000);"
+  expect:
+    error:
+      line: 2
+- name: integers_at_the_64_bit_limits
+  action: parse_library
+  features: [F-CRAFT-TEXT-01]
+  description:
+    "Control case for integers_beyond_64_bits_are_rejected: the largest and smallest 64-bit
+    integers, decimal and hexadecimal, parse."
+  source: |
+    widget root = Box(a: 9223372036854775807, b: -9223372036854775808, c: 0x7FFFFFFFFFFFFFFF);
+  expect:
+    library:
+      imports: []
+      widgets:
+        - name: root
+          root:
+            $: call
+            name: Box
+            args:
+              a: {$: int, value: 9223372036854775807}
+              b: {$: int, value: -9223372036854775808}
+              c: {$: int, value: 9223372036854775807}
+- name: nested_loops_count_from_the_innermost
+  action: parse_library
+  features: [F-CRAFT-TEXT-05]
+  description: In nested loops, the inner loop variable is loop 0 and the outer one is loop 1.
+  source: |
+    widget root = Column(children: [
+      ...for row in data.rows:
+        Row(children: [...for cell in row.cells: Text(text: row.title, value: cell.value)]),
+    ]);
+  expect:
+    library:
+      imports: []
+      widgets:
+        - name: root
+          root:
+            $: call
+            name: Column
+            args:
+              children:
+                - $: loop
+                  input:
+                    $: dataRef
+                    parts:
+                      - rows
+                  output:
+                    $: call
+                    name: Row
+                    args:
+                      children:
+                        - $: loop
+                          input:
+                            $: loopRef
+                            loop: 0
+                            parts:
+                              - cells
+                          output:
+                            $: call
+                            name: Text
+                            args:
+                              text:
+                                $: loopRef
+                                loop: 1
+                                parts:
+                                  - title
+                              value:
+                                $: loopRef
+                                loop: 0
+                                parts:
+                                  - value
+- name: cr_lf_and_cr_line_breaks
+  action: parse_library
+  features: [F-CRAFT-TEXT-06]
+  description:
+    "CR LF and CR are line breaks like LF: between tokens, at the end of an end-of-line comment
+    and inside a block comment. Each source parses to the library of its LF form."
+  sources:
+    - "import core;\r\n// greeting\r\nwidget root = Text(\r\n  /* a\r\n  b */ text: \"Hello\",\r\n);\r\n"
+    - "import core;\r// greeting\rwidget root = Text(\r  /* a\r  b */ text: \"Hello\",\r);\r"
+    - "import core;\r\n// greeting\rwidget root = Text(\n  /* a\r\n  b */ text: \"Hello\",\r\n);"
+    - "import core;\n// greeting\nwidget root = Text(\n  /* a\n  b */ text: \"Hello\",\n);\n"
+  expect:
+    library:
+      imports:
+        - core
+      widgets:
+        - name: root
+          root:
+            $: call
+            name: Text
+            args:
+              text: Hello
+- name: cr_lf_in_a_data_file
+  action: parse_data
+  features: [F-CRAFT-TEXT-06]
+  description: A data file with CR LF line breaks parses like its LF form.
+  source: "{\r\n  name: \"Ada\", // the name\r\n  count: 3,\r\n}\r\n"
+  expect:
+    data:
+      name: Ada
+      count:
+        $: int
+        value: 3
+- name: a_line_break_is_one_line_in_error_positions
+  action: parse_library
+  features: [F-CRAFT-TEXT-06]
+  description:
+    "CR LF counts as one line break, as do CR and LF: after two line breaks of any kind the
+    missing semicolon is reported on line 3. The LF form is the control."
+  sources:
+    - "import core\r\n\r\nwidget root = Text();\r\n"
+    - "import core\r\rwidget root = Text();\r"
+    - "import core\n\r\nwidget root = Text();\n"
+    - "import core\r\n\rwidget root = Text();"
+    - "import core\n\nwidget root = Text();\n"
+  expect:
+    error:
+      line: 3
+- name: a_line_break_inside_a_string_is_rejected
+  action: parse_library
+  features: [F-CRAFT-TEXT-06]
+  description:
+    A CR LF, a CR or an LF inside a double- or single-quoted string literal is rejected, as RFW
+    rejects an LF there; the error is at the start of the line after the break, column 1.
+  sources:
+    - "widget root = Text(text: \"a\r\nb\");"
+    - "widget root = Text(text: \"a\rb\");"
+    - "widget root = Text(text: \"a\nb\");"
+    - "widget root = Text(text: 'a\r\nb');"
+    - "widget root = Text(text: 'a\rb');"
+  expect:
+    error:
+      line: 2
+      column: 1
+- name: a_rejection_at_the_end_after_a_line_break_is_at_column_1
+  action: parse_library
+  features: [F-CRAFT-TEXT-06]
+  description:
+    "A declaration missing its semicolon at the end of a source that ends with a line break of
+    any kind is rejected at column 1 of the line after it."
+  sources:
+    - "import core;\n\nwidget A = Text(text: \"a\")\n"
+    - "import core;\r\n\r\nwidget A = Text(text: \"a\")\r\n"
+    - "import core;\r\rwidget A = Text(text: \"a\")\r"
+  expect:
+    error:
+      line: 4
+      column: 1
+- name: a_rejection_at_the_end_without_a_line_break_is_at_the_last_character
+  action: parse_library
+  features: [F-CRAFT-TEXT-06]
+  description: "Without a final line break, the end of the source is at its last character, as in RFW."
+  source: "import core;\nwidget A = Text(text: \"a\")"
+  expect:
+    error:
+      line: 2
+      column: 26
+- name: an_unterminated_string_at_the_end_is_at_the_last_character
+  action: parse_library
+  features: [F-CRAFT-TEXT-06]
+  description: "A string literal still open at the end of the source is rejected at the source's last character."
+  source: "import core;\nwidget A = Text(text: \"ab"
+  expect:
+    error:
+      line: 2
+      column: 25
+- name: an_empty_data_file_is_rejected_at_line_1_column_1
+  action: parse_data
+  features: [F-CRAFT-TEXT-06]
+  description: "A data file needs a map: an empty one is rejected at line 1, column 1, and one holding only a line break at column 1 of line 2."
+  source: ""
+  expect:
+    error:
+      line: 1
+      column: 1
+- name: a_data_file_of_a_line_break_is_rejected_at_column_1_of_line_2
+  action: parse_data
+  features: [F-CRAFT-TEXT-06]
+  description: "Control for the empty data file: the end follows the line break."
+  sources: ["\n", "\r\n", "\r"]
+  expect:
+    error:
+      line: 2
+      column: 1
+- name: escaped_line_breaks_in_a_string
+  action: parse_library
+  features: [F-CRAFT-TEXT-06]
+  description: 'Control for the rejected line breaks in strings: the escapes \r and \n write CR and LF into a string.'
+  source: |
+    widget root = Text(text: "a\r\nb");
+  expect:
+    library:
+      imports: []
+      widgets:
+        - name: root
+          root:
+            $: call
+            name: Text
+            args:
+              text: "a\r\nb"
+
+# --- 7. Event argument references --------------------------------------------
+
+- name: event_reference_in_a_setter_value
+  action: parse_library
+  features: [F-CRAFT-TEXT-07]
+  description: "event followed by .part in a setter's value is an event argument reference."
+  source: |
+    import core;
+    widget Search { q: "" } = TextInput(value: state.q, onChanged: set state.q = event.value);
+  expect:
+    library:
+      imports: [core]
+      widgets:
+        - name: Search
+          state: {q: ""}
+          root:
+            $: call
+            name: TextInput
+            args:
+              value: {$: stateRef, parts: [q]}
+              onChanged:
+                $: setState
+                target: {$: stateRef, parts: [q]}
+                value: {$: eventRef, parts: [value]}
+- name: event_references_in_call_and_event_arguments
+  action: parse_library
+  features: [F-CRAFT-TEXT-07]
+  description: "Event argument references in the arguments of call and of an event handler, with identifier, integer and string parts, at any depth of the payload; event followed by a string is still an event handler (control)."
+  source: |
+    widget root = Slider(
+      onChanged: call args.onValue { value: event.value, first: [event.items.0] },
+      onEnd: event "end" { at: add(a: event."x y", b: 1) },
+      onStart: event "start" { at: 0 },
+    );
+  expect:
+    library:
+      imports: []
+      widgets:
+        - name: root
+          root:
+            $: call
+            name: Slider
+            args:
+              onChanged:
+                $: call
+                name: call
+                args:
+                  handler: {$: argsRef, parts: [onValue]}
+                  arguments:
+                    value: {$: eventRef, parts: [value]}
+                    first:
+                      - $: eventRef
+                        parts: [items, 0]
+              onEnd:
+                $: event
+                name: end
+                args:
+                  at:
+                    $: call
+                    name: add
+                    args:
+                      a: {$: eventRef, parts: ["x y"]}
+                      b: {$: int, value: 1}
+              onStart:
+                $: event
+                name: start
+                args:
+                  at: {$: int, value: 0}
+- name: event_reference_in_a_switch_of_a_setter_value
+  action: parse_library
+  features: [F-CRAFT-TEXT-07]
+  description: "An event argument reference may be a switch input, key or value inside a payload."
+  source: |
+    widget W { n: 0 } = Stepper(onStep: set state.n = switch event.direction { "up": add(a: state.n, b: 1), default: event.n });
+  expect:
+    library:
+      imports: []
+      widgets:
+        - name: W
+          state: {"n": {$: int, value: 0}}
+          root:
+            $: call
+            name: Stepper
+            args:
+              onStep:
+                $: setState
+                target: {$: stateRef, parts: [n]}
+                value:
+                  $: switch
+                  input: {$: eventRef, parts: [direction]}
+                  cases:
+                    - key: up
+                      value:
+                        $: call
+                        name: add
+                        args:
+                          a: {$: stateRef, parts: [n]}
+                          b: {$: int, value: 1}
+                    - default: true
+                      value: {$: eventRef, parts: [n]}
+- name: event_reference_in_a_let_bound_handler
+  action: parse_library
+  features: [F-CRAFT-TEXT-07]
+  description: "A let binding whose value is a whole setter may read event in the setter's value; the binding is substituted at its use."
+  source: |
+    widget W { q: "" } = let onChanged = set state.q = event.value in TextInput(onChanged: onChanged);
+  expect:
+    library:
+      imports: []
+      widgets:
+        - name: W
+          state: {q: ""}
+          root:
+            $: call
+            name: TextInput
+            args:
+              onChanged:
+                $: setState
+                target: {$: stateRef, parts: [q]}
+                value: {$: eventRef, parts: [value]}
+- name: event_reference_after_a_nested_handler_in_a_payload
+  action: parse_library
+  features: [F-CRAFT-TEXT-07]
+  description: "A handler nested in a payload does not end the payload: an event argument reference after it, in the same arguments map, still parses."
+  source: |
+    widget root = Button(onPressed: event "e" { h: call args.x {}, v: event.v });
+  expect:
+    library:
+      imports: []
+      widgets:
+        - name: root
+          root:
+            $: call
+            name: Button
+            args:
+              onPressed:
+                $: event
+                name: e
+                args:
+                  h:
+                    $: call
+                    name: call
+                    args:
+                      handler: {$: argsRef, parts: [x]}
+                      arguments: {}
+                  v: {$: eventRef, parts: [v]}
+- name: event_reference_anywhere_inside_a_payload
+  action: parse_library
+  features: [F-CRAFT-TEXT-07]
+  description: "Everything inside a payload is in it, also the handler of a call nested there: call event.h {} in a setter's value parses (craft_runtime fails it when fired, since a setter's value must be a value)."
+  source: |
+    widget W { a: 0 } = Button(onPressed: set state.a = call event.h {});
+  expect:
+    library:
+      imports: []
+      widgets:
+        - name: W
+          state: {a: {$: int, value: 0}}
+          root:
+            $: call
+            name: Button
+            args:
+              onPressed:
+                $: setState
+                target: {$: stateRef, parts: [a]}
+                value:
+                  $: call
+                  name: call
+                  args:
+                    handler: {$: eventRef, parts: [h]}
+                    arguments: {}
+- name: event_reference_outside_a_payload_is_rejected
+  action: parse_library
+  features: [F-CRAFT-TEXT-07]
+  description: "An event argument reference in a widget argument, outside any handler's payload, is rejected at the event token."
+  source: |
+    widget root = Column(children: [
+      Text(text: event.value),
+    ]);
+  expect:
+    error:
+      line: 2
+- name: event_reference_as_the_handler_of_call_is_rejected
+  action: parse_library
+  features: [F-CRAFT-TEXT-07]
+  description: "The handler of call is no payload (it is evaluated at expansion), so an event argument reference there is rejected."
+  source: |
+    widget root = Button(
+      onPressed: call switch event.kind { default: args.h } {},
+    );
+  expect:
+    error:
+      line: 2
+- name: event_reference_in_a_let_value_is_rejected
+  action: parse_library
+  features: [F-CRAFT-TEXT-07]
+  description: "A let binding's value is parsed where it is written, outside any payload, so a bare event argument reference there is rejected even when the binding is used in a payload."
+  source: |
+    widget W { q: "" } =
+      let v = event.value in TextInput(onChanged: set state.q = v);
+  expect:
+    error:
+      line: 2
+- name: event_without_a_part_or_name_is_rejected
+  action: parse_library
+  features: [F-CRAFT-TEXT-07]
+  description: "event alone, followed by neither .part nor an event name, is rejected, also in a payload."
+  source: |
+    widget W { q: "" } = TextInput(onChanged: set state.q = event);
+  expect:
+    error:
+      line: 1
+- name: event_reference_in_initial_state_is_rejected
+  action: parse_library
+  features: [F-CRAFT-TEXT-07]
+  description: "Initial state is a data value, so an event argument reference there is rejected."
+  source: |
+    widget W { q: event.value } = Text(text: state.q);
+  expect:
+    error:
+      line: 1
+- name: event_reference_is_rejected_in_a_data_file
+  action: parse_data
+  features: [F-CRAFT-TEXT-07]
+  description: "A data file has no references, so an event argument reference in one is rejected."
+  source: |
+    { value: event.value }
+  expect:
+    error:
+      line: 1

@@ -1,0 +1,25 @@
+<a2ui>
+$/amount = 10000
+$/years = 5
+$/rate = 6
+$/payment = 0
+$/interest = 0
+root = Column([title, amountSlider, yearsSlider, rateSlider, paymentLabel, payment, interestLabel, interest], spacing="medium")
+title = Text("Loan calculator", textStyle="sys-typescale-headline")
+amountSlider = Slider(leadingText="Amount", value=$/amount, min=1000, max=50000, step=100, trailingText=formatCurrency($/amount, "USD"))
+yearsSlider = Slider(leadingText="Years", value=$/years, min=1, max=10, step=1, trailingText=formatString("${/years} years"))
+rateSlider = Slider(leadingText="Rate", value=$/rate, min=0, max=15, step=0.1, trailingText=formatString("${/rate}%"))
+paymentLabel = Text("Monthly payment", textStyle="sys-typescale-label")
+payment = Text(formatCurrency($/payment, "USD"), textStyle="sys-typescale-title")
+interestLabel = Text("Total interest", textStyle="sys-typescale-label")
+interest = Text(formatCurrency($/interest, "USD"), textStyle="sys-typescale-title")
+</a2ui>
+<script>
+function derive(data) {
+  const P = data.amount
+  const n = data.years * 12
+  const r = data.rate / 1200
+  data.payment = r === 0 ? P / n : P * r / (1 - Math.pow(1 + r, -n))
+  data.interest = data.payment * n - P
+}
+</script>

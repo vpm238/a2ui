@@ -1,0 +1,113 @@
+{
+  "script": null,
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["title", "slider", "count", "flour", "water", "salt"]
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": "Bagel recipe",
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "slider",
+            "component": "Slider",
+            "leadingText": "Bagels",
+            "value": {
+              "@path": "/bagels"
+            },
+            "min": 1,
+            "max": 12,
+            "step": 1
+          },
+          {
+            "id": "count",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "${/bagels} ${pluralize(value: ${/bagels}, one: 'bagel', other: 'bagels')}"
+              }
+            },
+            "textStyle": "sys-typescale-title"
+          },
+          {
+            "id": "flour",
+            "component": "Row",
+            "children": ["flour_children_0", "flour_children_1"],
+            "justify": "spaceBetween"
+          },
+          {
+            "id": "flour_children_0",
+            "component": "Text",
+            "text": "Bread flour"
+          },
+          {
+            "id": "flour_children_1",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "${formatNumber(value: multiply(a: ${/bagels}, b: 75), decimals: 0, grouping: false)} g"
+              }
+            }
+          },
+          {
+            "id": "water",
+            "component": "Row",
+            "children": ["water_children_0", "water_children_1"],
+            "justify": "spaceBetween"
+          },
+          {
+            "id": "water_children_0",
+            "component": "Text",
+            "text": "Water"
+          },
+          {
+            "id": "water_children_1",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "${formatNumber(value: multiply(a: ${/bagels}, b: 45), decimals: 0, grouping: false)} g"
+              }
+            }
+          },
+          {
+            "id": "salt",
+            "component": "Row",
+            "children": ["salt_children_0", "salt_children_1"],
+            "justify": "spaceBetween"
+          },
+          {
+            "id": "salt_children_0",
+            "component": "Text",
+            "text": "Salt"
+          },
+          {
+            "id": "salt_children_1",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "${formatNumber(value: multiply(a: ${/bagels}, b: 2), decimals: 0, grouping: false)} g"
+              }
+            }
+          }
+        ],
+        "dataModel": {
+          "bagels": 7
+        }
+      }
+    }
+  ]
+}

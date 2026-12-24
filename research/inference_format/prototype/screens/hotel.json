@@ -1,0 +1,159 @@
+{
+  "script": null,
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": [
+              "title",
+              "rate",
+              "nights",
+              "people",
+              "totalLabel",
+              "total",
+              "eachLabel",
+              "each",
+              "book"
+            ],
+            "spacing": "medium",
+            "padding": "compact"
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": "Hotel cost",
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "rate",
+            "component": "Text",
+            "text": "$180 a night",
+            "textStyle": "sys-typescale-caption"
+          },
+          {
+            "id": "nights",
+            "component": "Slider",
+            "leadingText": {
+              "@call": "formatString",
+              "args": {
+                "value": "Nights: ${/nights}"
+              }
+            },
+            "value": {
+              "@path": "/nights"
+            },
+            "min": 1,
+            "max": 10,
+            "step": 1,
+            "variant": "discrete"
+          },
+          {
+            "id": "people",
+            "component": "Slider",
+            "leadingText": {
+              "@call": "formatString",
+              "args": {
+                "value": "People: ${/people}"
+              }
+            },
+            "value": {
+              "@path": "/people"
+            },
+            "min": 1,
+            "max": 6,
+            "step": 1,
+            "variant": "discrete"
+          },
+          {
+            "id": "totalLabel",
+            "component": "Text",
+            "text": "Total",
+            "textStyle": "sys-typescale-label"
+          },
+          {
+            "id": "total",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {
+                "value": {
+                  "@call": "multiply",
+                  "args": {
+                    "a": {
+                      "@path": "/nights"
+                    },
+                    "b": 180
+                  }
+                },
+                "currency": "USD"
+              }
+            },
+            "textStyle": "sys-typescale-title"
+          },
+          {
+            "id": "eachLabel",
+            "component": "Text",
+            "text": "Each person pays",
+            "textStyle": "sys-typescale-label"
+          },
+          {
+            "id": "each",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {
+                "value": {
+                  "@call": "divide",
+                  "args": {
+                    "a": {
+                      "@call": "multiply",
+                      "args": {
+                        "a": {
+                          "@path": "/nights"
+                        },
+                        "b": 180
+                      }
+                    },
+                    "b": {
+                      "@path": "/people"
+                    }
+                  }
+                },
+                "currency": "USD"
+              }
+            },
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "book",
+            "component": "Button",
+            "labelText": "Book it",
+            "action": {
+              "event": {
+                "name": "book",
+                "context": {
+                  "nights": {
+                    "@path": "/nights"
+                  },
+                  "people": {
+                    "@path": "/people"
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "dataModel": {
+          "nights": 4,
+          "people": 3
+        }
+      }
+    }
+  ]
+}

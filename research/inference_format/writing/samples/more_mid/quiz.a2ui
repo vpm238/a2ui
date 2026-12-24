@@ -1,0 +1,26 @@
+<a2ui>
+$/q = 0
+$/score = 0
+$/answered = false
+$/right = false
+root = Column([progress, number, q1, q2, q3, result, next, end])
+progress = ProgressIndicator(variant="linear", behavior="determinate", value=clamp(divide(multiply(add($/q, 1), 100), 3), 0, 100))
+number = Text(formatString("Question ${add(a: ${/q}, b: 1)} of 3"), visible=compare($/q, 3, "lt"))
+q1 = Column([Text("Capital of France?", textStyle="sys-typescale-title"), a10, a11, a12], visible=equals($/q, 0))
+a10 = Button(labelText="Paris", disabled=$/answered, action=doAll([setValue("/answered", true), setValue("/right", true), adjustValue("/score", 1)]))
+a11 = Button(labelText="Rome", disabled=$/answered, action=doAll([setValue("/answered", true), setValue("/right", false)]))
+a12 = Button(labelText="Oslo", disabled=$/answered, action=doAll([setValue("/answered", true), setValue("/right", false)]))
+q2 = Column([Text("2 + 3?", textStyle="sys-typescale-title"), a20, a21, a22], visible=equals($/q, 1))
+a20 = Button(labelText="4", disabled=$/answered, action=doAll([setValue("/answered", true), setValue("/right", false)]))
+a21 = Button(labelText="5", disabled=$/answered, action=doAll([setValue("/answered", true), setValue("/right", true), adjustValue("/score", 1)]))
+a22 = Button(labelText="6", disabled=$/answered, action=doAll([setValue("/answered", true), setValue("/right", false)]))
+q3 = Column([Text("Largest planet?", textStyle="sys-typescale-title"), a30, a31, a32], visible=equals($/q, 2))
+a30 = Button(labelText="Mars", disabled=$/answered, action=doAll([setValue("/answered", true), setValue("/right", false)]))
+a31 = Button(labelText="Venus", disabled=$/answered, action=doAll([setValue("/answered", true), setValue("/right", false)]))
+a32 = Button(labelText="Jupiter", disabled=$/answered, action=doAll([setValue("/answered", true), setValue("/right", true), adjustValue("/score", 1)]))
+result = Text(select($/right, "Correct", "Wrong"), visible=$/answered)
+next = Button(labelText="Next", visible=$/answered, action=doAll([adjustValue("/q", 1), setValue("/answered", false)]))
+end = Column([final, again], visible=equals($/q, 3))
+final = Text(formatString("You got ${/score} of 3"), textStyle="sys-typescale-headline")
+again = Button(labelText="Try again", action=doAll([setValue("/q", 0), setValue("/score", 0), setValue("/answered", false)]))
+</a2ui>

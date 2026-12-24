@@ -1,0 +1,12 @@
+{props.flight.late > 0 && <Banner title={`${props.flight.late} minutes late`} icon="schedule">{props.flight.number} now leaves at {props.flight.leaves}.</Banner>}
+<Card title={`${props.flight.from} to ${props.flight.to}`} subtitle={props.flight.number}>
+  <Row justify="spaceBetween">
+    {[["Leaves", props.flight.leaves], ["Lands", props.flight.lands], ["Gate", props.flight.gate]].map(([name, value]) => (
+      <Column spacing="none">
+        <Text textStyle="sys-typescale-caption">{name}</Text>
+        <Text textStyle="sys-typescale-headline">{value}</Text>
+      </Column>
+    ))}
+  </Row>
+</Card>
+<Button configuration="outlined" onClick={() => send("showOtherFlights", {number: props.flight.number})}>Show other flights</Button>

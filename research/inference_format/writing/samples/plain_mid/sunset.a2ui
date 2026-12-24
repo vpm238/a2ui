@@ -1,0 +1,12 @@
+<a2ui>
+$/month = 6
+$/months = [{m: 1, bearing: "241°", season: "South of west"}, {m: 2, bearing: "253°", season: "South of west"}, {m: 3, bearing: "270°", season: "Due west"}, {m: 4, bearing: "287°", season: "North of west"}, {m: 5, bearing: "299°", season: "North of west"}, {m: 6, bearing: "304°", season: "North of west"}, {m: 7, bearing: "299°", season: "North of west"}, {m: 8, bearing: "287°", season: "North of west"}, {m: 9, bearing: "270°", season: "Due west"}, {m: 10, bearing: "253°", season: "South of west"}, {m: 11, bearing: "241°", season: "South of west"}, {m: 12, bearing: "236°", season: "South of west"}]
+root = Column([title, month, monthText, shown])
+title = Text("Where the sun sets", textStyle="sys-typescale-headline")
+month = Slider(leadingText="Month", min=1, max=12, step=1, value=$/month)
+monthText = Text(formatString("Month ${/month}"))
+shown = Column(_template($/months, item))
+item = Column([bearing, season], visible=equals($/month, $m))
+bearing = Text($bearing, textStyle="sys-typescale-headline")
+season = Text($season)
+</a2ui>

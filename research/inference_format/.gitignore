@@ -1,0 +1,4 @@
+node_modules/
+build/
+# Written by writing/check.mjs --keep, for writing/validate.py
+messages.json

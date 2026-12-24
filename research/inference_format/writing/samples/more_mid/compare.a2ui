@@ -1,0 +1,13 @@
+<a2ui>
+$/phones = [{name: "Nova", price: 499, storage: 256, rating: 4.1, best: false}, {name: "Pixel", price: 699, storage: 128, rating: 4.5, best: false}, {name: "Edge", price: 899, storage: 512, rating: 4.7, best: true}]
+$/by = ["price"]
+root = Column([sortLabel, choice, list])
+sortLabel = Text("Sort by", textStyle="sys-typescale-label")
+choice = SegmentedButton(options=[{labelText: "Price", value: "price"}, {labelText: "Storage", value: "storage"}, {labelText: "Rating", value: "rating"}], selectedValues=$/by, action=doIf(equals($/by/0, "price"), setValue("/phones", sort($/phones, "price")), setValue("/phones", sort($/phones, $/by/0, true))))
+list = Column(_template($/phones, phone))
+phone = Card(title=$name, children=[badge, price, storage, rating])
+badge = Badge(variant="label", text="Best value", visible=$best)
+price = Text(formatCurrency($price, "USD"), textStyle="sys-typescale-title")
+storage = Text(formatString("${storage} GB"))
+rating = Text(formatString("Rating ${rating}"))
+</a2ui>

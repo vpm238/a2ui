@@ -1,0 +1,2460 @@
+# Copyright 2024 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# Conformance cases for the limits feature
+# (blueprints/features/craft_limits.blueprint.md).
+#
+# Every case has a `name`, a `description`, the `features` it exercises (IDs
+# from conformance/features.yaml) and an `action`; conformance_schema.json
+# lists the fields of each action.
+#
+# Every case except the parse_limits ones sets `limits`: a map from limit
+# names to values, in the JSON form of requirement 1. A limit it leaves out
+# has its default; cases set small limits so that they do not depend on the
+# defaults.
+#
+# The actions:
+#
+# 1. action: parse_limits   `limits_json` is the JSON form a host gives;
+#    `expect: {json}` is the complete JSON form of the limits it makes. Each
+#    map in `invalid` MUST be rejected.
+#
+# 2. action: check_limits   each input in `within` MUST be
+#    accepted, and each one in `beyond` MUST be rejected as `expect` says.
+#    The kind of input, `input`, is one of
+#      parse_library, parse_data
+#                               a text source (a library file or a data
+#                               file); a rejection names `expect.limit` and
+#                               reports the `line` given with the input;
+#      decode_library, decode_data
+#                               a blob in `hex`: bytes as pairs of hex digits,
+#                               with `#` comments giving each field's decimal
+#                               offset; a rejection is a decoding error of
+#                               kind limitExceeded that names `expect.limit`
+#                               at the `offset` given with the input;
+#      register                 a library source, parsed at the engine's
+#                               defaults and registered in a registry with the
+#                               case's limits; a rejection names
+#                               `expect.limit` and leaves the registry
+#                               unchanged;
+#      evaluate                 a value, evaluated as `craft_functions`
+#                               evaluates the `value` argument of
+#                               `widget test = Result(value: <value>);` in a
+#                               library `test` that imports nothing, with the
+#                               data `data` (a text format data file; absent
+#                               when not given); a rejection is an evaluation
+#                               error of kind `expect.error`.
+#
+# 3. action: expand_template   a case of the format of craft_runtime.yaml
+#    (see its header for libraries, root, args, data, steps and expectations),
+#    whose registry, and so whose runtime, has the case's limits. The library
+#    sources are parsed at the engine's defaults. Text format data files in
+#    args, data, event_args and arg are parsed at the engine's defaults too,
+#    so they can exceed the case's limits.
+#
+# Integers are written in canonical JSON form ({$: int, value: 1}) where they
+# are values of an expansion. Scalars that YAML 1.1 reads as booleans are
+# quoted wherever they mean strings.
+
+# --- 1. Limits ---------------------------------------------------------------
+
+- name: default_limits
+  action: parse_limits
+  features: [F-CRAFT-LIMIT-01]
+  description: "An engine's default limits, in their JSON form."
+  limits_json: {}
+  expect:
+    json:
+      maxSourceBytes: 1048576
+      maxStringBytes: 65536
+      maxDeclarations: 1000
+      maxDepth: 100
+      maxNodes: 100000
+      maxSteps: 100000
+- name: hosts_set_each_limit
+  action: parse_limits
+  features: [F-CRAFT-LIMIT-01]
+  description:
+    "A host raises or lowers any limit; the others keep their defaults. Unknown names, values that
+    are not positive integers, and the JSON null are rejected."
+  limits_json: {maxDepth: 7, maxSteps: 2000000}
+  invalid:
+    - {maxDepth: 0}
+    - {maxNodes: -1}
+    - {maxSteps: 1.5}
+    - {maxSteps: "10"}
+    - {maxSteps: null}
+    - {maxWidgets: 10}
+  expect:
+    json:
+      maxSourceBytes: 1048576
+      maxStringBytes: 65536
+      maxDeclarations: 1000
+      maxDepth: 7
+      maxNodes: 100000
+      maxSteps: 2000000
+
+# --- 2. Library measures (checked by registration) --------------------------
+
+- name: depth_of_each_node_kind
+  action: check_limits
+  features: [F-CRAFT-LIMIT-02]
+  description:
+    "With maxDepth 3, every kind of node nests its children one level deeper: list elements, map
+    values, call arguments, a switch's input, keys and values, event arguments, a setter's value, a
+    builder's widget and an initial state's values. A call's and an event's arguments are no level
+    of their own. Each source within is exactly 3 deep; each beyond is 4 deep."
+  limits: {maxDepth: 3}
+  input: register
+  within:
+    - "widget A = T(a: [1]);"
+    - "widget A = T(a: {k: 1});"
+    - "widget A = T(a: U(b: 1));"
+    - "widget A = T(a: switch 1 {2: 3});"
+    - 'widget A = T(a: event "e" {k: 1});'
+    - "widget A = T(a: set state.x = 1);"
+    - "widget A = T(a: (x) => U());"
+    - "widget A {s: [1]} = T();"
+    - "widget A = switch args.x {1: T(a: 1)};"
+  beyond:
+    - "widget A = T(a: [[1]]);"
+    - "widget A = T(a: {k: {k: 1}});"
+    - "widget A = T(a: U(b: [1]));"
+    - "widget A = T(a: switch [1] {2: 3});"
+    - "widget A = T(a: switch 1 {U(b: 2): 3});"
+    - "widget A = T(a: switch 1 {2: [3]});"
+    - 'widget A = T(a: event "e" {k: [1]});'
+    - "widget A = T(a: set state.x = [1]);"
+    - "widget A = T(a: (x) => U(b: 1));"
+    - "widget A {s: [[1]]} = T();"
+    - "widget A = switch args.x {1: T(a: [1])};"
+  expect: {limit: maxDepth}
+- name: depth_of_loops
+  action: check_limits
+  features: [F-CRAFT-LIMIT-02]
+  description:
+    "With maxDepth 4, a loop element is one level deeper than its list, and its input and output one
+    more."
+  limits: {maxDepth: 4}
+  input: register
+  within:
+    - "widget A = T(a: [...for i in data.l: i]);"
+  beyond:
+    - "widget A = T(a: [...for i in data.l: [i]]);"
+    - "widget A = T(a: [...for i in [data.l]: i]);"
+  expect: {limit: maxDepth}
+- name: depth_of_nested_loops
+  action: check_limits
+  features: [F-CRAFT-LIMIT-02]
+  description:
+    "With maxDepth 7, a loop that is the output of another is one level deeper than it: in
+    `[...for i in data.l: ...if i: i]` the inner loop is 4 deep and its `true` key's list element 7;
+    one more nested `...if` is too deep."
+  limits: {maxDepth: 7}
+  input: register
+  within:
+    - "widget A = T(a: [...for i in data.l: ...if i: i]);"
+  beyond:
+    - "widget A = T(a: [...for i in data.l: ...if i: ...if i: i]);"
+  expect: {limit: maxDepth}
+- name: nodes_of_a_declaration
+  action: check_limits
+  features: [F-CRAFT-LIMIT-02]
+  description:
+    "With maxNodes 4, a declaration's nodes (its initial state, as a map, and its root) are counted
+    for each declaration on its own. The default of a switch and a null map value are no nodes."
+  limits: {maxNodes: 4}
+  input: register
+  within:
+    - "widget A = T(a: [1, 2]);"
+    - "widget A {s: 1} = T(a: 1);"
+    - "widget A = T(a: switch 1 {default: 3});"
+    - "widget A = T(a: 1, b: null, c: 2);"
+    - "widget A = T(a: [1, 2]); widget B = T(a: [1, 2]);"
+  beyond:
+    - "widget A = T(a: [1, 2, 3]);"
+    - "widget A {s: 1} = T(a: 1, b: 2);"
+    - "widget A = T(a: switch 1 {2: 3});"
+    - 'widget A = T(a: event "e" {k: 1, l: 2, m: 3});'
+    - "widget A = T(); widget B = T(a: [1, 2, 3]);"
+  expect: {limit: maxNodes}
+- name: string_values
+  action: check_limits
+  features: [F-CRAFT-LIMIT-02]
+  description:
+    "With maxStringBytes 3, string values are measured in UTF-8 bytes; names of 3 bytes are within
+    (see names)."
+  limits: {maxStringBytes: 3}
+  input: register
+  within:
+    - "widget A = T(a: \"abc\", b: \"\\u00E9a\");"
+    - 'widget Abc = Uvw(abc: event "abc" {abc: data.abc."abc"});'
+  beyond:
+    - 'widget A = T(a: "abcd");'
+    - "widget A = T(a: \"\\u00E9\\u00E9\");"
+    - "widget A = T(a: \"\\uD83D\\uDE00\");"
+    - 'widget A {s: "abcd"} = T();'
+    - 'widget A = T(a: switch 1 {"abcd": 2});'
+  expect: {limit: maxStringBytes}
+- name: names
+  action: check_limits
+  features: [F-CRAFT-LIMIT-02]
+  description:
+    "With maxStringBytes 5, every name is measured like a string value: declaration, call and symbol
+    names (qualifier included), argument names, map keys (initial state included), event names and
+    their argument names, builder argument names, string and identifier parts of references
+    (setters included) and the parts of import names. Names of 5 bytes are within; one of 6 is
+    beyond."
+  limits: {maxStringBytes: 5}
+  input: register
+  within:
+    - |
+      import abcde.fghij;
+      widget Abcde {abcde: {"\u00E9abc": 1}} = ab::c(abcde: event "abcde" {abcde: data.abcde."abcde"}, b: set state.abcde = 1, c: (abcde) => T(b: abcde.abcde), d: args.abcde, e: Symbl.abcde);
+  beyond:
+    - "widget Abcdef = T();"
+    - "widget A = Abcdef();"
+    - "widget A = ab::cd();"
+    - "widget A = T(abcdef: 1);"
+    - "widget A = T(a: {abcdef: 1});"
+    - "widget A = T(a: {\"\u00E9abcd\": 1});"
+    - "widget A {abcdef: 1} = T();"
+    - 'widget A = T(a: event "abcdef" {});'
+    - 'widget A = T(a: event "e" {abcdef: 1});'
+    - "widget A = T(a: data.abcdef);"
+    - 'widget A = T(a: args.a."abcdef");'
+    - "widget A = T(a: set state.abcdef = 1);"
+    - "widget A = T(a: (abcdef) => T());"
+    - "widget A = T(a: Abcdef.a);"
+    - "widget A = T(a: Abc.abcdef);"
+    - "import abcdef; widget A = T();"
+  expect: {limit: maxStringBytes}
+- name: reference_parts
+  action: check_limits
+  features: [F-CRAFT-LIMIT-02]
+  description:
+    "With maxDepth 4, a reference has at most 4 parts, whatever it reads (args, data, state, a loop
+    variable, a builder argument, an event, theme, media or a symbol) and in the target of a setter."
+  limits: {maxDepth: 4}
+  input: register
+  within:
+    - |
+      widget A = T(a: data.a.b.c.d, b: set state.a.0.c.d = args.a.b.c.d, c: [...for x in data.l: x.a.b.c.d], d: (i) => U(b: i.a.b.c.d), e: [theme.a.b.c.d, media.a.b.c.d, S.a.b.c.d], f: event "e" {a: event.a.b.c.d});
+  beyond:
+    - "widget A = T(a: data.a.b.c.d.e);"
+    - "widget A = T(a: args.a.0.c.d.e);"
+    - "widget A = T(a: state.a.b.c.d.e);"
+    - "widget A = T(a: set state.a.b.c.d.e = 1);"
+    - "widget A = T(a: [...for x in data.l: x.a.b.c.d.e]);"
+    - "widget A = T(a: (i) => U(b: i.a.b.c.d.e));"
+    - 'widget A = T(a: event "e" {a: event.a.b.c.d.e});'
+    - "widget A = T(a: theme.a.b.c.d.e);"
+    - "widget A = T(a: media.a.b.c.d.e);"
+    - "widget A = T(a: S.a.b.c.d.e);"
+  expect: {limit: maxDepth}
+- name: declarations_of_a_library
+  action: check_limits
+  features: [F-CRAFT-LIMIT-02]
+  description: "With maxDeclarations 2, a library has at most two declarations."
+  limits: {maxDeclarations: 2}
+  input: register
+  within:
+    - "widget A = T(); widget B = T();"
+  beyond:
+    - "widget A = T(); widget B = T(); widget C = T();"
+  expect: {limit: maxDeclarations}
+
+# --- 3. Text sources -----------------------------------------------------------
+
+- name: source_size
+  action: check_limits
+  features: [F-CRAFT-LIMIT-03]
+  description:
+    "With maxSourceBytes 20, a source of 20 bytes parses; a longer one is rejected at the line of
+    its first character beyond the limit. Characters count in UTF-8 bytes; a CR LF line break is
+    two bytes, and its LF is on the line of its CR."
+  limits: {maxSourceBytes: 20}
+  input: parse_library
+  within:
+    - "import a;\nimport b;"
+    - "widget A=T(b:\"\u00E9\");"
+    - "import a;\r\nimport b;"
+  beyond:
+    - {source: "import a;\nimport bcd;", line: 2}
+    - {source: "widget A=T(b:\"\u00E9\u00E9\");", line: 1}
+    - {source: "import core;\n\n\nwidget A = T();", line: 4}
+    - {source: "import core;\r\n\r\n\r\nwidget A = T();", line: 4}
+    - {source: "import abcdefghijk;\r\n", line: 1}
+  expect: {limit: maxSourceBytes}
+- name: source_declarations
+  action: check_limits
+  features: [F-CRAFT-LIMIT-03]
+  description: "With maxDeclarations 2, the third declaration is rejected where it starts."
+  limits: {maxDeclarations: 2}
+  input: parse_library
+  within:
+    - "widget A = T();\nwidget B = T();\n"
+  beyond:
+    - {source: "widget A = T();\nwidget B = T();\nwidget C = T();\n", line: 3}
+  expect: {limit: maxDeclarations}
+- name: source_depth
+  action: check_limits
+  features: [F-CRAFT-LIMIT-03]
+  description:
+    "With maxDepth 3, a data file or a declaration nested deeper is rejected at the line of the
+    first node too deep."
+  limits: {maxDepth: 3}
+  input: parse_data
+  within:
+    - "{\n  a: [\n    1\n  ]\n}"
+  beyond:
+    - {source: "{\n  a: [\n    [1]\n  ]\n}", line: 3}
+  expect: {limit: maxDepth}
+- name: source_depth_of_conditional_elements
+  action: check_limits
+  features: [F-CRAFT-LIMIT-03]
+  description:
+    "`...if C: E` is the loop `...for _ in switch C { true: [true], default: [] }: E`, whose nodes
+    nest as any other: with maxDepth 6, `[true]`'s element is 6 deep and `C` is 5 deep, so a list
+    in `C` is too deep at its element. With maxDepth 5, `[true]` itself is too deep, at `...`."
+  limits: {maxDepth: 6}
+  input: parse_library
+  within:
+    - "widget A = T(a: [\n  ...if [data.x]: 1\n]);"
+  beyond:
+    - {source: "widget A = T(a: [\n  ...if [\n    [data.x]\n  ]: 1\n]);", line: 3}
+  expect: {limit: maxDepth}
+- name: source_depth_of_a_conditional_element_itself
+  action: check_limits
+  features: [F-CRAFT-LIMIT-03]
+  description: "Control case: with maxDepth 5, the nodes that `...if` adds are themselves too deep."
+  limits: {maxDepth: 5}
+  input: parse_library
+  within:
+    - "widget A = T(a: [\n  ...for i in data.l: [i]\n]);"
+  beyond:
+    - {source: "widget A = T(a: [\n  ...if true: 1\n]);", line: 2}
+  expect: {limit: maxDepth}
+- name: source_depth_of_nested_elements
+  action: check_limits
+  features: [F-CRAFT-LIMIT-03]
+  description:
+    "A `...for` or `...if` that is the element of another starts its loop one level deeper than
+    that loop: with maxDepth 7 one nested `...if` fits, and a second one is too deep at its `...`."
+  limits: {maxDepth: 7}
+  input: parse_library
+  within:
+    - "widget A = T(a: [\n  ...for i in data.l: ...if i: i\n]);"
+  beyond:
+    - {source: "widget A = T(a: [\n  ...for i in data.l:\n    ...if i: ...if i: i\n]);", line: 3}
+  expect: {limit: maxDepth}
+- name: source_depth_of_call_arguments
+  action: check_limits
+  features: [F-CRAFT-LIMIT-03]
+  description:
+    "The arguments of `call H {M}` are a map node (the canonical form's `arguments`), one level
+    deeper than the call, unlike an event's arguments."
+  limits: {maxDepth: 3}
+  input: parse_library
+  within:
+    - 'widget A = T(a: call args.h {}, b: event "e" {k: 1});'
+  beyond:
+    - {source: "widget A = T(a: call args.h {\n  k: 1});", line: 2}
+  expect: {limit: maxDepth}
+- name: source_let_bindings
+  action: check_limits
+  features: [F-CRAFT-LIMIT-03]
+  description:
+    "A `let` binding's value takes the place of each use: with maxDepth 4, `[[1]]` used as an
+    argument is 4 deep, but too deep inside a list, which is rejected at the use. A binding's value
+    is checked where it is written too, even when it is not used."
+  limits: {maxDepth: 4}
+  input: parse_library
+  within:
+    - "widget A = let x = [[1]] in T(a: x);"
+  beyond:
+    - {source: "widget A = let x = [[1]] in T(\n  a: [x]\n);", line: 2}
+    - {source: "widget A = let x = [[[\n  [1]\n]]] in T();", line: 2}
+  expect: {limit: maxDepth}
+- name: source_let_nodes
+  action: check_limits
+  features: [F-CRAFT-LIMIT-03]
+  description:
+    "With maxNodes 16, a binding's nodes count once for each use, so bindings that use each other
+    cannot multiply a small source into a large library; an unused binding counts nothing, but is
+    itself within the limit where it is written, apart from the declaration's initial state. The first beyond has 17 nodes (T, then `c`: 15);
+    the second has 1 + 8 + 8; the third binding has 17 nodes of its own."
+  limits: {maxNodes: 16}
+  input: parse_library
+  within:
+    - "widget A = let a = [1, 1], b = [a, a], c = [b, b] in T(x: c);"
+    - "widget A = let a = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] in T(x: 1, y: 2);"
+    - "widget A { s: 1 } = let a = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] in T(x: 1);"
+  beyond:
+    - {
+        source: "widget A = let a = [1, 1], b = [a, a], c = [b, b] in T(\n  x: c,\n  y: 1);",
+        line: 3,
+      }
+    - {source: "widget A = let a = [1, 2, 3, 4, 5, 6, 7] in T(x: a,\n  y: a);", line: 2}
+    - {
+        source: "widget A = let a = [1, 2, 3, 4, 5, 6, 7, 8,\n  9, 10, 11, 12, 13, 14, 15, 16] in T();",
+        line: 2,
+      }
+  expect: {limit: maxNodes}
+- name: source_nodes_of_a_data_file
+  action: check_limits
+  features: [F-CRAFT-LIMIT-03]
+  description: "With maxNodes 3, a data file's map and its values count; a null value does not."
+  limits: {maxNodes: 3}
+  input: parse_data
+  within:
+    - "{a: 1, b: 2, c: null}"
+  beyond:
+    - {source: "{a: 1,\n b: [2]}", line: 2}
+  expect: {limit: maxNodes}
+- name: source_strings
+  action: check_limits
+  features: [F-CRAFT-LIMIT-03]
+  description:
+    "With maxStringBytes 3, a string literal that is a value is checked at the literal (names are
+    checked too, see source_names)."
+  limits: {maxStringBytes: 3}
+  input: parse_library
+  within:
+    - "widget A = T(abc: \"abc\", b: event \"abc\" {\"abc\": \"\\u00E9a\"});"
+  beyond:
+    - {source: "widget A = T(a: \"abc\",\n  b: \"abcd\");", line: 2}
+    - {source: "widget A = T(a: \"\\uD83D\\uDE00\");", line: 1}
+  expect: {limit: maxStringBytes}
+- name: source_names
+  action: check_limits
+  features: [F-CRAFT-LIMIT-03]
+  description:
+    "With maxStringBytes 5, a name longer than 5 bytes is rejected at its token; a qualified name
+    longer than 5 bytes in all, at its first part. Names of 5 bytes parse."
+  limits: {maxStringBytes: 5}
+  input: parse_library
+  within:
+    - |
+      import abcde.fghij;
+      widget Abcde {abcde: {"\u00E9abc": 1}} = ab::c(abcde: event "abcde" {abcde: data.abcde."abcde"}, b: set state.abcde = 1, c: (abcde) => T(b: abcde.abcde), d: args.abcde, e: Symbl.abcde);
+  beyond:
+    - {source: "widget A = T(\n  abcdef: 1);", line: 2}
+    - {source: "widget A = T(a: {\n  \"\u00E9abcd\": 1});", line: 2}
+    - {source: "widget A = T(a: event\n  \"abcdef\" {});", line: 2}
+    - {source: "widget A = T(a: data.a\n  .abcdef);", line: 2}
+    - {source: "widget A = T(a: args.a.\n  \"abcdef\");", line: 2}
+    - {source: "widget A =\n  Abcdef();", line: 2}
+    - {source: "widget A = T(a:\n  ab::\n  cd());", line: 2}
+    - {source: "widget A = T(a: (\n  abcdef) => T());", line: 2}
+    - {source: "import a;\nimport abcdef;", line: 2}
+    - {source: "widget A = T();\nwidget Abcdef = T();", line: 2}
+  expect: {limit: maxStringBytes}
+- name: source_names_of_a_data_file
+  action: check_limits
+  features: [F-CRAFT-LIMIT-03]
+  description:
+    "With maxStringBytes 5, a map key of a data file longer than 5 bytes is rejected at its token;
+    keys of 5 bytes parse."
+  limits: {maxStringBytes: 5}
+  input: parse_data
+  within:
+    - "{abcde: {\"\u00E9abc\": 1}}"
+  beyond:
+    - {source: "{\n  abcdef: 1}", line: 2}
+    - {source: "{a: {\n  \"\u00E9abcd\": 1}}", line: 2}
+  expect: {limit: maxStringBytes}
+- name: source_reference_parts
+  action: check_limits
+  features: [F-CRAFT-LIMIT-03]
+  description: "With maxDepth 4, the fifth part of a reference is rejected at its token."
+  limits: {maxDepth: 4}
+  input: parse_library
+  within:
+    - "widget A = T(a: data.a.b.c.d, b: set state.a.b.c.d = 1);"
+  beyond:
+    - {source: "widget A = T(a: data.a.b.c.d\n  .e);", line: 2}
+    - {source: "widget A = T(a: set state.a.b.c.d.\n  e = 1);", line: 2}
+    - {source: "widget A = T(a: [...for x in data.l: x.a.b.c.d\n  .e]);", line: 2}
+  expect: {limit: maxDepth}
+
+# --- 4. Binary blobs -------------------------------------------------------------
+
+- name: blob_size
+  action: check_limits
+  features: [F-CRAFT-LIMIT-04]
+  description: "With maxSourceBytes 17, a blob of 17 bytes decodes; a longer one fails at offset 17."
+  limits: {maxSourceBytes: 17}
+  input: decode_data
+  within:
+    - hex: |
+        fe 43 52 44              # 0: data signature
+        01 00                    # 4: version 1
+        01 00                    # 6: minimum reader version 1
+        05                       # 8: list
+        00 00 00 00 00 00 00 00  # 9: 0 elements
+  beyond:
+    - offset: 17
+      hex: |
+        fe 43 52 44              # 0: data signature
+        01 00                    # 4: version 1
+        01 00                    # 6: minimum reader version 1
+        05                       # 8: list
+        00 00 00 00 00 00 00 00  # 9: 0 elements
+        00                       # 17: one byte too many
+  expect: {limit: maxSourceBytes}
+- name: blob_depth
+  action: check_limits
+  features: [F-CRAFT-LIMIT-04]
+  description: "With maxDepth 2, a value nested 3 deep fails at the tag of the value too deep."
+  limits: {maxDepth: 2}
+  input: decode_data
+  within:
+    - hex: |
+        fe 43 52 44              # 0: data signature
+        01 00                    # 4: version 1
+        01 00                    # 6: minimum reader version 1
+        05                       # 8: list
+        01 00 00 00 00 00 00 00  # 9: 1 element
+        05                       # 17:   list
+        00 00 00 00 00 00 00 00  # 18:   0 elements
+  beyond:
+    - offset: 26
+      hex: |
+        fe 43 52 44              # 0: data signature
+        01 00                    # 4: version 1
+        01 00                    # 6: minimum reader version 1
+        05                       # 8: list
+        01 00 00 00 00 00 00 00  # 9: 1 element
+        05                       # 17:   list
+        01 00 00 00 00 00 00 00  # 18:   1 element
+        05                       # 26:     list
+        00 00 00 00 00 00 00 00  # 27:     0 elements
+  expect: {limit: maxDepth}
+- name: blob_nodes
+  action: check_limits
+  features: [F-CRAFT-LIMIT-04]
+  description: "With maxNodes 2, the third value read fails at its tag."
+  limits: {maxNodes: 2}
+  input: decode_data
+  within:
+    - hex: |
+        fe 43 52 44              # 0: data signature
+        01 00                    # 4: version 1
+        01 00                    # 6: minimum reader version 1
+        05                       # 8: list
+        01 00 00 00 00 00 00 00  # 9: 1 element
+        02                       # 17:   integer
+        01 00 00 00 00 00 00 00  # 18:   1
+  beyond:
+    - offset: 26
+      hex: |
+        fe 43 52 44              # 0: data signature
+        01 00                    # 4: version 1
+        01 00                    # 6: minimum reader version 1
+        05                       # 8: list
+        02 00 00 00 00 00 00 00  # 9: 2 elements
+        02                       # 17:   integer
+        01 00 00 00 00 00 00 00  # 18:   1
+        02                       # 26:   integer
+        02 00 00 00 00 00 00 00  # 27:   2
+  expect: {limit: maxNodes}
+- name: blob_strings
+  action: check_limits
+  features: [F-CRAFT-LIMIT-04]
+  description:
+    "With maxStringBytes 3, a string value longer than 3 bytes fails at its tag (names are checked
+    too, see blob_names)."
+  limits: {maxStringBytes: 3}
+  input: decode_data
+  within:
+    - hex: |
+        fe 43 52 44                       # 0: data signature
+        01 00                             # 4: version 1
+        01 00                             # 6: minimum reader version 1
+        07                                # 8: map
+        01 00 00 00 00 00 00 00           # 9: 1 entry
+        03 00 00 00 00 00 00 00 61 62 63  # 17:   key "abc"
+        04                                # 28:   string
+        03 00 00 00 00 00 00 00 61 62 63  # 29:   "abc"
+    - hex: |
+        fe 43 52 44                       # 0: data signature
+        01 00                             # 4: version 1
+        01 00                             # 6: minimum reader version 1
+        04                                # 8: string
+        03 00 00 00 00 00 00 00 c3 a9 61  # 9: "éa", 3 bytes
+  beyond:
+    - offset: 8
+      hex: |
+        fe 43 52 44                          # 0: data signature
+        01 00                                # 4: version 1
+        01 00                                # 6: minimum reader version 1
+        04                                   # 8: string
+        04 00 00 00 00 00 00 00 61 62 63 64  # 9: "abcd"
+  expect: {limit: maxStringBytes}
+- name: blob_names
+  action: check_limits
+  features: [F-CRAFT-LIMIT-04]
+  description:
+    "With maxStringBytes 3, a name longer than 3 bytes (a call name, an argument name) fails at its
+    length, before its bytes are decoded (the second is no UTF-8)."
+  limits: {maxStringBytes: 3}
+  input: decode_library
+  within:
+    - hex: |
+        fe 43 52 46                       # 0: library signature
+        01 00                             # 4: version 1
+        01 00                             # 6: minimum reader version 1
+        00 00 00 00 00 00 00 00           # 8: 0 imports
+        01 00 00 00 00 00 00 00           # 16: 1 declaration
+        01 00 00 00 00 00 00 00 41        # 24:   name "A"
+        00 00 00 00 00 00 00 00           # 33:   flags
+        00 00 00 00 00 00 00 00           # 41:   no initial state
+        09                                # 49:   widget call
+        03 00 00 00 00 00 00 00 41 62 63  # 50:   name "Abc"
+        01 00 00 00 00 00 00 00           # 61:   1 argument
+        03 00 00 00 00 00 00 00 61 62 63  # 69:     "abc"
+        01                                # 80:     true
+  beyond:
+    - offset: 50
+      hex: |
+        fe 43 52 46                          # 0: library signature
+        01 00                                # 4: version 1
+        01 00                                # 6: minimum reader version 1
+        00 00 00 00 00 00 00 00              # 8: 0 imports
+        01 00 00 00 00 00 00 00              # 16: 1 declaration
+        01 00 00 00 00 00 00 00 41           # 24:   name "A"
+        00 00 00 00 00 00 00 00              # 33:   flags
+        00 00 00 00 00 00 00 00              # 41:   no initial state
+        09                                   # 49:   widget call
+        04 00 00 00 00 00 00 00 41 62 63 64  # 50:   name "Abcd"
+        00 00 00 00 00 00 00 00              # 62:   0 arguments
+    - offset: 67
+      hex: |
+        fe 43 52 46                          # 0: library signature
+        01 00                                # 4: version 1
+        01 00                                # 6: minimum reader version 1
+        00 00 00 00 00 00 00 00              # 8: 0 imports
+        01 00 00 00 00 00 00 00              # 16: 1 declaration
+        01 00 00 00 00 00 00 00 41           # 24:   name "A"
+        00 00 00 00 00 00 00 00              # 33:   flags
+        00 00 00 00 00 00 00 00              # 41:   no initial state
+        09                                   # 49:   widget call
+        01 00 00 00 00 00 00 00 54           # 50:   name "T"
+        01 00 00 00 00 00 00 00              # 59:   1 argument
+        04 00 00 00 00 00 00 00 ff ff ff ff  # 67:     a name of 4 bytes
+        01                                   # 79:     true
+  expect: {limit: maxStringBytes}
+- name: blob_names_of_a_data_blob
+  action: check_limits
+  features: [F-CRAFT-LIMIT-04]
+  description:
+    "With maxStringBytes 3, a map key of a data blob longer than 3 bytes fails at its length, before
+    its bytes are decoded; a key of 3 bytes decodes."
+  limits: {maxStringBytes: 3}
+  input: decode_data
+  within:
+    - hex: |
+        fe 43 52 44                       # 0: data signature
+        01 00                             # 4: version 1
+        01 00                             # 6: minimum reader version 1
+        07                                # 8: map
+        01 00 00 00 00 00 00 00           # 9: 1 entry
+        03 00 00 00 00 00 00 00 61 62 63  # 17:   key "abc"
+        01                                # 28:   true
+  beyond:
+    - offset: 17
+      hex: |
+        fe 43 52 44                          # 0: data signature
+        01 00                                # 4: version 1
+        01 00                                # 6: minimum reader version 1
+        07                                   # 8: map
+        01 00 00 00 00 00 00 00              # 9: 1 entry
+        04 00 00 00 00 00 00 00 61 62 63 64  # 17:   key "abcd"
+        01                                   # 29:   true
+  expect: {limit: maxStringBytes}
+- name: blob_reference_parts
+  action: check_limits
+  features: [F-CRAFT-LIMIT-04]
+  description:
+    "With maxDepth 3, a reference with more than 3 parts fails at its part count, before its parts
+    are read."
+  limits: {maxDepth: 3}
+  input: decode_library
+  within:
+    - hex: |
+        fe 43 52 46                    # 0: library signature
+        01 00                          # 4: version 1
+        01 00                          # 6: minimum reader version 1
+        00 00 00 00 00 00 00 00        # 8: 0 imports
+        01 00 00 00 00 00 00 00        # 16: 1 declaration
+        01 00 00 00 00 00 00 00 41     # 24:   name "A"
+        00 00 00 00 00 00 00 00        # 33:   flags
+        00 00 00 00 00 00 00 00        # 41:   no initial state
+        09                             # 49:   widget call
+        01 00 00 00 00 00 00 00 54     # 50:   name "T"
+        01 00 00 00 00 00 00 00        # 59:   1 argument
+        01 00 00 00 00 00 00 00 61     # 67:     key "a"
+        0a                             # 76:     args reference
+        03 00 00 00 00 00 00 00        # 77:     3 parts
+        04 01 00 00 00 00 00 00 00 78  # 85:       "x"
+        02 00 00 00 00 00 00 00 00     # 95:       0
+        04 01 00 00 00 00 00 00 00 78  # 104:      "x"
+  beyond:
+    - offset: 77
+      hex: |
+        fe 43 52 46                    # 0: library signature
+        01 00                          # 4: version 1
+        01 00                          # 6: minimum reader version 1
+        00 00 00 00 00 00 00 00        # 8: 0 imports
+        01 00 00 00 00 00 00 00        # 16: 1 declaration
+        01 00 00 00 00 00 00 00 41     # 24:   name "A"
+        00 00 00 00 00 00 00 00        # 33:   flags
+        00 00 00 00 00 00 00 00        # 41:   no initial state
+        09                             # 49:   widget call
+        01 00 00 00 00 00 00 00 54     # 50:   name "T"
+        01 00 00 00 00 00 00 00        # 59:   1 argument
+        01 00 00 00 00 00 00 00 61     # 67:     key "a"
+        0a                             # 76:     args reference
+        04 00 00 00 00 00 00 00        # 77:     4 parts
+        04 01 00 00 00 00 00 00 00 78  # 85:       "x"
+        02 00 00 00 00 00 00 00 00     # 95:       0
+        04 01 00 00 00 00 00 00 00 78  # 104:      "x"
+        04 01 00 00 00 00 00 00 00 78  # 114:      "x"
+  expect: {limit: maxDepth}
+- name: blob_declarations
+  action: check_limits
+  features: [F-CRAFT-LIMIT-04]
+  description: "With maxDeclarations 1, a count of 2 declarations fails at the count."
+  limits: {maxDeclarations: 1}
+  input: decode_library
+  within:
+    - hex: |
+        fe 43 52 46                    # 0: library signature
+        01 00                          # 4: version 1
+        01 00                          # 6: minimum reader version 1
+        00 00 00 00 00 00 00 00        # 8: 0 imports
+        01 00 00 00 00 00 00 00        # 16: 1 declaration
+        02 00 00 00 00 00 00 00 41 30  # 24:   name "A0"
+        00 00 00 00 00 00 00 00        # 34:   flags
+        00 00 00 00 00 00 00 00        # 42:   no initial state
+        09                             # 50:   root: widget call
+        01 00 00 00 00 00 00 00 54     # 51:   name "T"
+        00 00 00 00 00 00 00 00        # 60:   0 arguments
+  beyond:
+    - offset: 16
+      hex: |
+        fe 43 52 46                    # 0: library signature
+        01 00                          # 4: version 1
+        01 00                          # 6: minimum reader version 1
+        00 00 00 00 00 00 00 00        # 8: 0 imports
+        02 00 00 00 00 00 00 00        # 16: 2 declarations
+        02 00 00 00 00 00 00 00 41 30  # 24:   name "A0"
+        00 00 00 00 00 00 00 00        # 34:   flags
+        00 00 00 00 00 00 00 00        # 42:   no initial state
+        09                             # 50:   root: widget call
+        01 00 00 00 00 00 00 00 54     # 51:   name "T"
+        00 00 00 00 00 00 00 00        # 60:   0 arguments
+        02 00 00 00 00 00 00 00 41 31  # 68:   name "A1"
+        00 00 00 00 00 00 00 00        # 78:   flags
+        00 00 00 00 00 00 00 00        # 86:   no initial state
+        09                             # 94:   root: widget call
+        01 00 00 00 00 00 00 00 54     # 95:   name "T"
+        00 00 00 00 00 00 00 00        # 104:   0 arguments
+  expect: {limit: maxDeclarations}
+- name: blob_initial_state
+  action: check_limits
+  features: [F-CRAFT-LIMIT-04]
+  description:
+    "A declaration's initial state is a map node 1 deep, at the offset of its count: with maxDepth
+    2, a list in it is 2 deep and a list in that list too deep."
+  limits: {maxDepth: 2}
+  input: decode_library
+  within:
+    - hex: |
+        fe 43 52 46                    # 0: library signature
+        01 00                          # 4: version 1
+        01 00                          # 6: minimum reader version 1
+        00 00 00 00 00 00 00 00        # 8: 0 imports
+        01 00 00 00 00 00 00 00        # 16: 1 declaration
+        02 00 00 00 00 00 00 00 41 30  # 24:   name "A0"
+        00 00 00 00 00 00 00 00        # 34:   flags
+        01 00 00 00 00 00 00 00        # 42:   initial state: 1 entry
+        01 00 00 00 00 00 00 00 73     # 50:     key "s"
+        05                             # 59:     list
+        00 00 00 00 00 00 00 00        # 60:     0 elements
+        09                             # 68:   root: widget call
+        01 00 00 00 00 00 00 00 54     # 69:   name "T"
+        00 00 00 00 00 00 00 00        # 78:   0 arguments
+  beyond:
+    - offset: 68
+      hex: |
+        fe 43 52 46                    # 0: library signature
+        01 00                          # 4: version 1
+        01 00                          # 6: minimum reader version 1
+        00 00 00 00 00 00 00 00        # 8: 0 imports
+        01 00 00 00 00 00 00 00        # 16: 1 declaration
+        02 00 00 00 00 00 00 00 41 30  # 24:   name "A0"
+        00 00 00 00 00 00 00 00        # 34:   flags
+        01 00 00 00 00 00 00 00        # 42:   initial state: 1 entry
+        01 00 00 00 00 00 00 00 73     # 50:     key "s"
+        05                             # 59:     list
+        01 00 00 00 00 00 00 00        # 60:     1 element
+        05                             # 68:       list
+        00 00 00 00 00 00 00 00        # 69:       0 elements
+        09                             # 77:   root: widget call
+        01 00 00 00 00 00 00 00 54     # 78:   name "T"
+        00 00 00 00 00 00 00 00        # 87:   0 arguments
+  expect: {limit: maxDepth}
+- name: blob_nodes_per_declaration
+  action: check_limits
+  features: [F-CRAFT-LIMIT-04]
+  description:
+    "With maxNodes 3, nodes count per declaration, including the initial state map; a switch's
+    default marker is no node."
+  limits: {maxNodes: 3}
+  input: decode_library
+  within:
+    - hex: |
+        fe 43 52 46                 # 0: library signature
+        01 00                       # 4: version 1
+        01 00                       # 6: minimum reader version 1
+        00 00 00 00 00 00 00 00     # 8: 0 imports
+        01 00 00 00 00 00 00 00     # 16: 1 declaration
+        01 00 00 00 00 00 00 00 41  # 24:   name "A"
+        00 00 00 00 00 00 00 00     # 33:   flags
+        00 00 00 00 00 00 00 00     # 41:   no initial state
+        0f                          # 49:   root: switch
+        0a                          # 50:     input: args reference
+        01 00 00 00 00 00 00 00     # 51:     1 part
+        04                          # 59:     string
+        01 00 00 00 00 00 00 00 78  # 60:     "x"
+        01 00 00 00 00 00 00 00     # 69:     1 case
+        10                          # 77:       default
+        09                          # 78:       value: widget call
+        01 00 00 00 00 00 00 00 54  # 79:       name "T"
+        00 00 00 00 00 00 00 00     # 88:       0 arguments
+    - hex: |
+        fe 43 52 46                    # 0: library signature
+        01 00                          # 4: version 1
+        01 00                          # 6: minimum reader version 1
+        00 00 00 00 00 00 00 00        # 8: 0 imports
+        01 00 00 00 00 00 00 00        # 16: 1 declaration
+        02 00 00 00 00 00 00 00 41 30  # 24:   name "A0"
+        00 00 00 00 00 00 00 00        # 34:   flags
+        01 00 00 00 00 00 00 00        # 42:   initial state: 1 entry
+        01 00 00 00 00 00 00 00 73     # 50:     key "s"
+        02                             # 59:     integer
+        01 00 00 00 00 00 00 00        # 60:     1
+        09                             # 68:   root: widget call
+        01 00 00 00 00 00 00 00 54     # 69:   name "T"
+        00 00 00 00 00 00 00 00        # 78:   0 arguments
+    - hex: |
+        fe 43 52 46                    # 0: library signature
+        01 00                          # 4: version 1
+        01 00                          # 6: minimum reader version 1
+        00 00 00 00 00 00 00 00        # 8: 0 imports
+        02 00 00 00 00 00 00 00        # 16: 2 declarations
+        02 00 00 00 00 00 00 00 41 30  # 24:   name "A0"
+        00 00 00 00 00 00 00 00        # 34:   flags
+        00 00 00 00 00 00 00 00        # 42:   no initial state
+        09                             # 50:   root: widget call
+        01 00 00 00 00 00 00 00 54     # 51:   name "T"
+        00 00 00 00 00 00 00 00        # 60:   0 arguments
+        02 00 00 00 00 00 00 00 41 31  # 68:   name "A1"
+        00 00 00 00 00 00 00 00        # 78:   flags
+        00 00 00 00 00 00 00 00        # 86:   no initial state
+        09                             # 94:   root: widget call
+        01 00 00 00 00 00 00 00 54     # 95:   name "T"
+        00 00 00 00 00 00 00 00        # 104:   0 arguments
+  expect: {limit: maxNodes}
+- name: blob_nodes_beyond
+  action: check_limits
+  features: [F-CRAFT-LIMIT-04]
+  description: "Control case for blob_nodes_per_declaration: the same blobs with maxNodes 2."
+  limits: {maxNodes: 2}
+  input: decode_library
+  within:
+    - hex: |
+        fe 43 52 46                    # 0: library signature
+        01 00                          # 4: version 1
+        01 00                          # 6: minimum reader version 1
+        00 00 00 00 00 00 00 00        # 8: 0 imports
+        02 00 00 00 00 00 00 00        # 16: 2 declarations
+        02 00 00 00 00 00 00 00 41 30  # 24:   name "A0"
+        00 00 00 00 00 00 00 00        # 34:   flags
+        00 00 00 00 00 00 00 00        # 42:   no initial state
+        09                             # 50:   root: widget call
+        01 00 00 00 00 00 00 00 54     # 51:   name "T"
+        00 00 00 00 00 00 00 00        # 60:   0 arguments
+        02 00 00 00 00 00 00 00 41 31  # 68:   name "A1"
+        00 00 00 00 00 00 00 00        # 78:   flags
+        00 00 00 00 00 00 00 00        # 86:   no initial state
+        09                             # 94:   root: widget call
+        01 00 00 00 00 00 00 00 54     # 95:   name "T"
+        00 00 00 00 00 00 00 00        # 104:   0 arguments
+  beyond:
+    - offset: 78
+      hex: |
+        fe 43 52 46                 # 0: library signature
+        01 00                       # 4: version 1
+        01 00                       # 6: minimum reader version 1
+        00 00 00 00 00 00 00 00     # 8: 0 imports
+        01 00 00 00 00 00 00 00     # 16: 1 declaration
+        01 00 00 00 00 00 00 00 41  # 24:   name "A"
+        00 00 00 00 00 00 00 00     # 33:   flags
+        00 00 00 00 00 00 00 00     # 41:   no initial state
+        0f                          # 49:   root: switch
+        0a                          # 50:     input: args reference
+        01 00 00 00 00 00 00 00     # 51:     1 part
+        04                          # 59:     string
+        01 00 00 00 00 00 00 00 78  # 60:     "x"
+        01 00 00 00 00 00 00 00     # 69:     1 case
+        10                          # 77:       default
+        09                          # 78:       value: widget call
+        01 00 00 00 00 00 00 00 54  # 79:       name "T"
+        00 00 00 00 00 00 00 00     # 88:       0 arguments
+    - offset: 68
+      hex: |
+        fe 43 52 46                    # 0: library signature
+        01 00                          # 4: version 1
+        01 00                          # 6: minimum reader version 1
+        00 00 00 00 00 00 00 00        # 8: 0 imports
+        01 00 00 00 00 00 00 00        # 16: 1 declaration
+        02 00 00 00 00 00 00 00 41 30  # 24:   name "A0"
+        00 00 00 00 00 00 00 00        # 34:   flags
+        01 00 00 00 00 00 00 00        # 42:   initial state: 1 entry
+        01 00 00 00 00 00 00 00 73     # 50:     key "s"
+        02                             # 59:     integer
+        01 00 00 00 00 00 00 00        # 60:     1
+        09                             # 68:   root: widget call
+        01 00 00 00 00 00 00 00 54     # 69:   name "T"
+        00 00 00 00 00 00 00 00        # 78:   0 arguments
+  expect: {limit: maxNodes}
+
+# --- 5. Registration -------------------------------------------------------------
+
+- name: parsed_libraries_register
+  action: check_limits
+  features: [F-CRAFT-LIMIT-05]
+  description:
+    "Sources at the limits of the depth, node, string and declaration cases above register under
+    the same limits."
+  limits: {maxDepth: 5, maxNodes: 16, maxStringBytes: 3, maxDeclarations: 2}
+  input: register
+  within:
+    - "widget A = let x = [[1]] in T(a: x); widget B = T(a: [...for i in data.l: i]);"
+    - "widget A = let a = [1, 1], b = [a, a], c = [b, b] in T(x: c); widget B = T(y: \"\\u00E9a\");"
+  beyond:
+    - "widget A = T(); widget B = T(); widget C = T();"
+  expect: {limit: maxDeclarations}
+
+# --- 6. Values -------------------------------------------------------------------
+
+- name: evaluation_depth
+  action: check_limits
+  features: [F-CRAFT-LIMIT-07]
+  description: "With maxDepth 3, the evaluator fails on a node evaluated 4 deep."
+  limits: {maxDepth: 3}
+  input: evaluate
+  within:
+    - "[[1]]"
+    - "equals(a: [1], b: {k: 2})"
+  beyond:
+    - "[[[1]]]"
+    - "equals(a: [[1]], b: 1)"
+  expect: {error: depthExceeded}
+- name: values_read_are_checked
+  action: check_limits
+  features: [F-CRAFT-LIMIT-06]
+  description:
+    "With maxDepth 2, a value read from the data that is nested 3 deep fails; only the value read is
+    checked."
+  limits: {maxDepth: 2}
+  input: evaluate
+  data: "{l: [[1]]}"
+  within:
+    - "data.l.0"
+  beyond:
+    - "data.l"
+  expect: {error: depthExceeded}
+- name: strings_read_are_checked
+  action: check_limits
+  features: [F-CRAFT-LIMIT-06]
+  description: "With maxStringBytes 3, a string read from the data that is longer fails."
+  limits: {maxStringBytes: 3}
+  input: evaluate
+  data: '{s: "abcd", t: "abc"}'
+  within:
+    - "data.t"
+  beyond:
+    - "data.s"
+  expect: {error: stringTooLong}
+- name: function_results_strings
+  action: check_limits
+  features: [F-CRAFT-LIMIT-06]
+  description: "With maxStringBytes 4, a function result longer than 4 bytes fails."
+  limits: {maxStringBytes: 4}
+  input: evaluate
+  within:
+    - 'concat(a: "ab", b: "cd")'
+  beyond:
+    - 'concat(a: "abc", b: "de")'
+  expect: {error: stringTooLong}
+- name: function_results_depth
+  action: check_limits
+  features: [F-CRAFT-LIMIT-06]
+  description:
+    "With maxDepth 3, a function result nested 4 deep fails, though every node evaluated and every
+    value read is within the limit."
+  limits: {maxDepth: 3}
+  input: evaluate
+  data: "{v: [[1]], w: [1]}"
+  within:
+    - "listWith(list: [], value: data.w)"
+  beyond:
+    - "listWith(list: [], value: data.v)"
+  expect: {error: depthExceeded}
+
+# --- 7. Expansions -------------------------------------------------------------
+
+- name: depth_of_primitive_arguments
+  action: expand_template
+  features: [F-CRAFT-LIMIT-07]
+  description:
+    "With maxDepth 4: the root's position is 1 deep; `root`'s root, the Column call, is evaluated
+    and placed 2 deep; Column's arguments 3 deep; the list's elements 4 deep, where Text is placed;
+    so Text's argument, evaluated 5 deep, fails Text."
+  limits: {maxDepth: 4}
+  libraries:
+    main: |
+      import core;
+      widget root = Column(children: [Text(text: "a")]);
+  expect:
+    tree:
+      $: widget
+      name: core::Column
+      args:
+        children:
+          - {$: error, kind: depthExceeded}
+    errors:
+      - {at: [children, 0], kind: depthExceeded}
+- name: depth_of_primitive_arguments_control
+  action: expand_template
+  features: [F-CRAFT-LIMIT-07]
+  description: "Control case for depth_of_primitive_arguments: with maxDepth 5 the tree expands."
+  limits: {maxDepth: 5}
+  libraries:
+    main: |
+      import core;
+      widget root = Column(children: [Text(text: "a")]);
+  expect:
+    tree:
+      $: widget
+      name: core::Column
+      args:
+        children:
+          - {$: widget, name: core::Text, args: {text: a}}
+- name: depth_of_template_calls
+  action: expand_template
+  features: [F-CRAFT-LIMIT-07]
+  description:
+    "Each template call is one level: with maxDepth 4, `root`, A and B place their roots 2, 3 and 4
+    deep, and Text's argument is evaluated 5 deep."
+  limits: {maxDepth: 4}
+  libraries:
+    main: |
+      import core;
+      widget root = A();
+      widget A = B();
+      widget B = Text(text: "x");
+  expect:
+    tree: {$: error, kind: depthExceeded}
+    errors:
+      - {at: [], kind: depthExceeded}
+  steps:
+    - register:
+        main: |
+          import core;
+          widget root = A();
+          widget A = B();
+          widget B = Text();
+      expect:
+        tree: {$: widget, name: core::Text, args: {}}
+- name: arguments_are_evaluated_where_read
+  action: expand_template
+  features: [F-CRAFT-LIMIT-07]
+  description:
+    "A template argument is evaluated as a child of the reference that first reads it: `args.x` is
+    evaluated 4 deep (Text is placed 3 deep), so `[[1]]` is 5 to 7 deep, though it is written 2
+    to 4 deep in `root`. With maxDepth 6 Text fails."
+  limits: {maxDepth: 6}
+  libraries:
+    main: |
+      import core;
+      widget root = A(x: [[1]]);
+      widget A = Text(text: args.x);
+  expect:
+    tree: {$: error, kind: depthExceeded}
+    errors:
+      - {at: [], kind: depthExceeded}
+- name: arguments_are_evaluated_where_read_control
+  action: expand_template
+  features: [F-CRAFT-LIMIT-07]
+  description: "Control case for arguments_are_evaluated_where_read, with maxDepth 7."
+  limits: {maxDepth: 7}
+  libraries:
+    main: |
+      import core;
+      widget root = A(x: [[1]]);
+      widget A = Text(text: args.x);
+  expect:
+    tree:
+      $: widget
+      name: core::Text
+      args:
+        text: [[{$: int, value: 1}]]
+- name: placed_values_are_not_evaluated
+  action: expand_template
+  features: [F-CRAFT-LIMIT-07]
+  description:
+    "Placing a value evaluates nothing: with maxDepth 4, `data.v` is evaluated 3 deep and its value
+    placed deeper than 4."
+  limits: {maxDepth: 4}
+  libraries:
+    main: |
+      import core;
+      widget root = Text(text: data.v);
+  data: "{v: [[1]]}"
+  expect:
+    tree:
+      $: widget
+      name: core::Text
+      args:
+        text: [[{$: int, value: 1}]]
+- name: depth_of_builder_outputs
+  action: expand_template
+  features: [F-CRAFT-LIMIT-07]
+  description:
+    "A builder node placed 3 deep has its output evaluated 4 deep: with maxDepth 4, Text's argument
+    (5 deep) fails the output; the root is not affected."
+  limits: {maxDepth: 4}
+  libraries:
+    main: |
+      import core;
+      widget root = List(item: (i) => Text(text: i.a));
+  expect:
+    tree: {$: widget, name: core::List, args: {item: {$: builder}}}
+  steps:
+    - build: [item]
+      key: 0
+      arg: "{a: 1}"
+      expect:
+        tree: {$: error, kind: depthExceeded}
+        errors:
+          - {at: [item, 0], kind: depthExceeded}
+- name: depth_of_builder_outputs_control
+  action: expand_template
+  features: [F-CRAFT-LIMIT-07]
+  description: "Control case for depth_of_builder_outputs, with maxDepth 5."
+  limits: {maxDepth: 5}
+  libraries:
+    main: |
+      import core;
+      widget root = List(item: (i) => Text(text: i.a));
+  expect:
+    tree: {$: widget, name: core::List, args: {item: {$: builder}}}
+  steps:
+    - build: [item]
+      key: 0
+      arg: "{a: 1}"
+      expect:
+        tree: {$: widget, name: core::Text, args: {text: {$: int, value: 1}}}
+- name: depth_of_loops_in_an_expansion
+  action: expand_template
+  features: [F-CRAFT-LIMIT-07]
+  description:
+    "A loop element is evaluated one level deeper than its list, its input and outputs one more:
+    with maxDepth 4 the loop is 4 deep and its input fails Column; with maxDepth 5 it expands."
+  limits: {maxDepth: 4}
+  libraries:
+    main: |
+      import core;
+      widget root = Column(children: [...for i in data.l: Text()]);
+  data: "{l: [1]}"
+  expect:
+    tree: {$: error, kind: depthExceeded}
+    errors:
+      - {at: [], kind: depthExceeded}
+- name: depth_of_loops_in_an_expansion_control
+  action: expand_template
+  features: [F-CRAFT-LIMIT-07]
+  description: "Control case for depth_of_loops_in_an_expansion, with maxDepth 5."
+  limits: {maxDepth: 5}
+  libraries:
+    main: |
+      import core;
+      widget root = Column(children: [...for i in data.l: Text()]);
+  data: "{l: [1]}"
+  expect:
+    tree:
+      $: widget
+      name: core::Column
+      args:
+        children:
+          - {$: widget, name: core::Text, args: {}}
+- name: depth_of_nested_loops_in_an_expansion
+  action: expand_template
+  features: [F-CRAFT-LIMIT-07]
+  description:
+    "A loop that is the output of another is evaluated one level deeper than it, and its input and
+    outputs one more: with maxDepth 5 the inner loop's outputs fail Column; with maxDepth 6 it
+    expands."
+  limits: {maxDepth: 5}
+  libraries:
+    main: |
+      import core;
+      widget root = Column(children: [...for i in data.l: ...for j in i: Text()]);
+  data: "{l: [[1]]}"
+  expect:
+    tree: {$: error, kind: depthExceeded}
+    errors:
+      - {at: [], kind: depthExceeded}
+- name: depth_of_nested_loops_in_an_expansion_control
+  action: expand_template
+  features: [F-CRAFT-LIMIT-07]
+  description: "Control case for depth_of_nested_loops_in_an_expansion, with maxDepth 6."
+  limits: {maxDepth: 6}
+  libraries:
+    main: |
+      import core;
+      widget root = Column(children: [...for i in data.l: ...for j in i: Text()]);
+  data: "{l: [[1]]}"
+  expect:
+    tree:
+      $: widget
+      name: core::Column
+      args:
+        children:
+          - {$: widget, name: core::Text, args: {}}
+- name: a_failing_template_keeps_its_instance
+  action: expand_template
+  features: [F-CRAFT-LIMIT-07]
+  description:
+    "A depth failure is an error like any other (craft_runtime, requirement 12): with maxDepth 3, S's
+    root Text is placed 2 deep and `state.n` is evaluated 4 deep, so Text fails, and S, expanded,
+    has its instance."
+  limits: {maxDepth: 3}
+  libraries:
+    main: |
+      import core;
+      widget root = S();
+      widget S { "n": 0 } = Text(text: [state.n]);
+  expect:
+    tree: {$: error, kind: depthExceeded}
+    states:
+      - {at: [], widget: main::S, value: {"n": {$: int, value: 0}}}
+    errors:
+      - {at: [], kind: depthExceeded}
+
+- name: steps_of_an_expansion
+  action: expand_template
+  features: [F-CRAFT-LIMIT-08]
+  description:
+    "Each evaluation of a node is one step: the Column call, the list, the loop, `data.l`, three
+    Text calls and three `i` are 10 steps. With maxSteps 10 the tree expands; a fourth item makes
+    12 steps and the expansion stops; with three items again it expands."
+  limits: {maxSteps: 10}
+  libraries:
+    main: |
+      import core;
+      widget root = Column(children: [...for i in data.l: Text(text: i)]);
+  data: "{l: [1, 2, 3]}"
+  expect:
+    tree:
+      $: widget
+      name: core::Column
+      args:
+        children:
+          - {$: widget, name: core::Text, args: {text: {$: int, value: 1}}}
+          - {$: widget, name: core::Text, args: {text: {$: int, value: 2}}}
+          - {$: widget, name: core::Text, args: {text: {$: int, value: 3}}}
+  steps:
+    - data: "{l: [1, 2, 3, 4]}"
+      expect:
+        tree: {$: error, kind: stepsExceeded}
+        errors:
+          - {at: [], kind: stepsExceeded}
+    - data: "{l: [1, 2, 3]}"
+      expect:
+        errors: []
+- name: steps_of_an_expansion_beyond
+  action: expand_template
+  features: [F-CRAFT-LIMIT-08]
+  description: "Control case for steps_of_an_expansion: the same 10 steps with maxSteps 9."
+  limits: {maxSteps: 9}
+  libraries:
+    main: |
+      import core;
+      widget root = Column(children: [...for i in data.l: Text(text: i)]);
+  data: "{l: [1, 2, 3]}"
+  expect:
+    tree: {$: error, kind: stepsExceeded}
+    errors:
+      - {at: [], kind: stepsExceeded}
+- name: template_calls_count_their_arguments
+  action: expand_template
+  features: [F-CRAFT-LIMIT-08]
+  description:
+    "A template call keeps each argument for its first read, a step per 16: E with 16 arguments is
+    the call, one more step, the Text call and its text, 4 steps, within maxSteps 4 (with 15
+    arguments, 3)."
+  limits: {maxSteps: 4}
+  libraries:
+    main: |
+      import core;
+      widget E = Text(text: "ok");
+      widget root = E(a0: 0, a1: 0, a2: 0, a3: 0, a4: 0, a5: 0, a6: 0, a7: 0, a8: 0, a9: 0, a10: 0, a11: 0, a12: 0, a13: 0, a14: 0, a15: 0);
+  expect:
+    tree: {$: widget, name: core::Text, args: {text: ok}}
+- name: template_calls_count_their_arguments_beyond
+  action: expand_template
+  features: [F-CRAFT-LIMIT-08]
+  description: "Control case for template_calls_count_their_arguments: the same 4 steps, beyond maxSteps 3."
+  limits: {maxSteps: 3}
+  libraries:
+    main: |
+      import core;
+      widget E = Text(text: "ok");
+      widget root = E(a0: 0, a1: 0, a2: 0, a3: 0, a4: 0, a5: 0, a6: 0, a7: 0, a8: 0, a9: 0, a10: 0, a11: 0, a12: 0, a13: 0, a14: 0, a15: 0);
+  expect:
+    tree: {$: error, kind: stepsExceeded}
+    errors:
+      - {at: [], kind: stepsExceeded}
+- name: payloads_left_for_firing_count_their_references
+  action: expand_template
+  features: [F-CRAFT-LIMIT-08]
+  description:
+    "A payload left for firing counts its references and their parts, a step per 16, when the
+    expansion gives its node: seven data.a and event.x are 16 units, so the Button call, its
+    handler and one more step take 3 steps, within maxSteps 3."
+  limits: {maxSteps: 3}
+  libraries:
+    main: |
+      import core;
+      widget root = Button(onPressed: event "e" {k0: data.a, k1: data.a, k2: data.a, k3: data.a, k4: data.a, k5: data.a, k6: data.a, e: event.x});
+  data: "{a: 1}"
+  expect:
+    errors: []
+- name: payloads_left_for_firing_count_their_references_beyond
+  action: expand_template
+  features: [F-CRAFT-LIMIT-08]
+  description: "Control case for payloads_left_for_firing_count_their_references: the same 3 steps, beyond maxSteps 2."
+  limits: {maxSteps: 2}
+  libraries:
+    main: |
+      import core;
+      widget root = Button(onPressed: event "e" {k0: data.a, k1: data.a, k2: data.a, k3: data.a, k4: data.a, k5: data.a, k6: data.a, e: event.x});
+  data: "{a: 1}"
+  expect:
+    tree: {$: error, kind: stepsExceeded}
+    errors:
+      - {at: [], kind: stepsExceeded}
+- name: checked_values_are_steps
+  action: expand_template
+  features: [F-CRAFT-LIMIT-08]
+  description:
+    "Each node of a value that must be a value is one more step: the Text call, `equals`, two
+    `data.l` and two checked arguments of 4 nodes each are 12 steps. With maxSteps 12 the tree
+    expands; one more element in the data adds 2 checked nodes, 14 steps, and the expansion stops."
+  limits: {maxSteps: 12}
+  libraries:
+    main: |
+      import core;
+      widget root = Text(text: equals(a: data.l, b: data.l));
+  data: "{l: [1, 2, 3]}"
+  expect:
+    tree: {$: widget, name: core::Text, args: {text: true}}
+  steps:
+    - data: "{l: [1, 2, 3, 4]}"
+      expect:
+        tree: {$: error, kind: stepsExceeded}
+        errors:
+          - {at: [], kind: stepsExceeded}
+- name: an_argument_is_evaluated_once
+  action: expand_template
+  features: [F-CRAFT-LIMIT-08]
+  description:
+    "An argument is evaluated on its first read only: A's Column call, the list, two Text calls,
+    two `args.x` and `[1, 2]` once, with the root's call, are 10 steps (13 if `[1, 2]` were
+    evaluated twice)."
+  limits: {maxSteps: 10}
+  libraries:
+    main: |
+      import core;
+      widget root = A(x: [1, 2]);
+      widget A = Column(children: [Text(text: args.x), Text(text: args.x)]);
+  expect:
+    tree:
+      $: widget
+      name: core::Column
+      args:
+        children:
+          - {$: widget, name: core::Text, args: {text: [{$: int, value: 1}, {$: int, value: 2}]}}
+          - {$: widget, name: core::Text, args: {text: [{$: int, value: 1}, {$: int, value: 2}]}}
+- name: an_argument_is_evaluated_once_beyond
+  action: expand_template
+  features: [F-CRAFT-LIMIT-08]
+  description: "Control case for an_argument_is_evaluated_once: the same 10 steps with maxSteps 9."
+  limits: {maxSteps: 9}
+  libraries:
+    main: |
+      import core;
+      widget root = A(x: [1, 2]);
+      widget A = Column(children: [Text(text: args.x), Text(text: args.x)]);
+  expect:
+    tree: {$: error, kind: stepsExceeded}
+    errors:
+      - {at: [], kind: stepsExceeded}
+- name: nodes_of_an_expansion
+  action: expand_template
+  features: [F-CRAFT-LIMIT-08]
+  description:
+    "Column, the list, two Texts, `a` and `[1, 2]` (3 nodes) are 8 nodes. With maxNodes 8 the
+    tree expands; a third element in the data makes 9 and the expansion stops."
+  limits: {maxNodes: 8}
+  libraries:
+    main: |
+      import core;
+      widget root = Column(children: [Text(text: "a"), Text(text: data.l)]);
+  data: "{l: [1, 2]}"
+  expect:
+    tree:
+      $: widget
+      name: core::Column
+      args:
+        children:
+          - {$: widget, name: core::Text, args: {text: a}}
+          - {$: widget, name: core::Text, args: {text: [{$: int, value: 1}, {$: int, value: 2}]}}
+  steps:
+    - data: "{l: [1, 2, 3]}"
+      expect:
+        tree: {$: error, kind: nodesExceeded}
+        errors:
+          - {at: [], kind: nodesExceeded}
+- name: shared_values_count_at_each_place
+  action: expand_template
+  features: [F-CRAFT-LIMIT-08]
+  description:
+    "A value placed several times counts each time: Column, the list and three copies of `data.l`
+    (4 nodes each) are 14 nodes."
+  limits: {maxNodes: 14}
+  libraries:
+    main: |
+      import core;
+      widget root = Column(children: [...for i in data.l: data.l]);
+  data: "{l: [1, 2, 3]}"
+  expect:
+    tree:
+      $: widget
+      name: core::Column
+      args:
+        children:
+          - [{$: int, value: 1}, {$: int, value: 2}, {$: int, value: 3}]
+          - [{$: int, value: 1}, {$: int, value: 2}, {$: int, value: 3}]
+          - [{$: int, value: 1}, {$: int, value: 2}, {$: int, value: 3}]
+- name: shared_values_count_at_each_place_beyond
+  action: expand_template
+  features: [F-CRAFT-LIMIT-08]
+  description: "Control case for shared_values_count_at_each_place: the same 14 nodes with maxNodes 13."
+  limits: {maxNodes: 13}
+  libraries:
+    main: |
+      import core;
+      widget root = Column(children: [...for i in data.l: data.l]);
+  data: "{l: [1, 2, 3]}"
+  expect:
+    tree: {$: error, kind: nodesExceeded}
+    errors:
+      - {at: [], kind: nodesExceeded}
+- name: switch_keys_count_the_units_of_comparing
+  action: expand_template
+  features: [F-CRAFT-LIMIT-08, F-CRAFT-LIMIT-10]
+  description:
+    "A switch counts, for each key it compares with its input, ⌊U ÷ 16⌋ steps for the units of
+    comparing them (craft_functions, requirements 6 and 9). The Text call, the switch, data.s and its
+    check, the two keys and their checks and the value are 9 steps; with 31 a's, the key of 16 b's
+    is 16 units (1 step) and the key of 32 a's 31 units (1 step): 11, within maxSteps 11, and the
+    default. With 32 a's that key is 32 units, 2 steps, and the expansion stops."
+  limits: {maxSteps: 11}
+  libraries:
+    main: |
+      import core;
+      widget root = Text(text: switch data.s { "bbbbbbbbbbbbbbbb": 0, "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": 1, default: 2 });
+  data: '{s: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}'
+  expect:
+    tree: {$: widget, name: core::Text, args: {text: {$: int, value: 2}}}
+  steps:
+    - data: '{s: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}'
+      expect:
+        tree: {$: error, kind: stepsExceeded}
+        errors:
+          - {at: [], kind: stepsExceeded}
+- name: each_builder_output_has_its_own_budget
+  action: expand_template
+  features: [F-CRAFT-LIMIT-08]
+  description:
+    "The root's expansion takes 2 steps; the output for a = 1 takes 6 (the switch, `i.a` and its
+    check, the key 1 and its check, the Text call); the output for a = 2 would take more than 6
+    and stops at its own position, without affecting the root or the first output."
+  limits: {maxSteps: 6}
+  libraries:
+    main: |
+      import core;
+      widget root = List(item: (i) => switch i.a { 1: Text(), default: Column(children: [Text(), Text()]) });
+  expect:
+    tree: {$: widget, name: core::List, args: {item: {$: builder}}}
+  steps:
+    - build: [item]
+      key: 0
+      arg: "{a: 1}"
+      expect:
+        tree: {$: widget, name: core::Text, args: {}}
+    - build: [item]
+      key: 1
+      arg: "{a: 2}"
+      expect:
+        tree: {$: error, kind: stepsExceeded}
+        errors:
+          - {at: [item, 1], kind: stepsExceeded}
+- name: handler_applications_count_what_they_fire
+  action: expand_template
+  features: [F-CRAFT-LIMIT-08]
+  description:
+    "A handler application counts the handler it applies, at each place it is applied: Button, and
+    onPressed's application (1), its list (1) and twice A's application, its list and its two
+    events (4 each), are 11 nodes. With maxNodes 11 the tree expands."
+  limits: {maxNodes: 11}
+  libraries:
+    main: |
+      import core;
+      widget root = A(h: event "e" {});
+      widget A = B(h: call [args.h, args.h] {});
+      widget B = Button(onPressed: call [args.h, args.h] {});
+  expect:
+    errors: []
+  steps:
+    - fire: [onPressed]
+      expect:
+        events:
+          - {event: e, args: {}}
+          - {event: e, args: {}}
+          - {event: e, args: {}}
+          - {event: e, args: {}}
+- name: handler_applications_count_what_they_fire_beyond
+  action: expand_template
+  features: [F-CRAFT-LIMIT-08]
+  description: "Control case for handler_applications_count_what_they_fire: the same 11 nodes with maxNodes 10."
+  limits: {maxNodes: 10}
+  libraries:
+    main: |
+      import core;
+      widget root = A(h: event "e" {});
+      widget A = B(h: call [args.h, args.h] {});
+      widget B = Button(onPressed: call [args.h, args.h] {});
+  expect:
+    tree: {$: error, kind: nodesExceeded}
+    errors:
+      - {at: [], kind: nodesExceeded}
+- name: handlers_count_their_values
+  action: expand_template
+  features: [F-CRAFT-LIMIT-08]
+  description:
+    "A handler counts the values it holds: Button (1), the list (1), the event (1) and its
+    argument [1, 1, 1] (4), the setter (1) and its value (4), the application (1), its argument
+    (4) and its event (1) are 18 nodes. With maxNodes 18 the tree expands."
+  limits: {maxNodes: 18}
+  libraries:
+    main: |
+      import core;
+      widget root { v: 0 } = Button(
+        onPressed: [event "e" {k: data.l}, set state.v = data.l, call event "f" {} {k: data.l}],
+      );
+  data: "{ l: [1, 1, 1] }"
+  expect:
+    states:
+      - {at: [], widget: main::root, value: {v: {$: int, value: 0}}}
+  steps:
+    - fire: [onPressed]
+      expect:
+        events:
+          - {event: e, args: {k: [{$: int, value: 1}, {$: int, value: 1}, {$: int, value: 1}]}}
+          - {event: f, args: {k: [{$: int, value: 1}, {$: int, value: 1}, {$: int, value: 1}]}}
+        states:
+          - {
+              at: [],
+              widget: main::root,
+              value: {v: [{$: int, value: 1}, {$: int, value: 1}, {$: int, value: 1}]},
+            }
+- name: handlers_count_their_values_beyond
+  action: expand_template
+  features: [F-CRAFT-LIMIT-08]
+  description: "Control case for handlers_count_their_values: the same 18 nodes with maxNodes 17."
+  limits: {maxNodes: 17}
+  libraries:
+    main: |
+      import core;
+      widget root { v: 0 } = Button(
+        onPressed: [event "e" {k: data.l}, set state.v = data.l, call event "f" {} {k: data.l}],
+      );
+  data: "{ l: [1, 1, 1] }"
+  expect:
+    tree: {$: error, kind: nodesExceeded}
+    errors:
+      - {at: [], kind: nodesExceeded}
+- name: a_stopped_expansion_keeps_the_state
+  action: expand_template
+  features: [F-CRAFT-LIMIT-08]
+  description: "An expansion that stops lists no instance and changes no state: after `n` is set, an
+    expansion over the budget (12 steps of 10) stops, and the next one within it still has `n` set."
+  limits: {maxSteps: 10}
+  libraries:
+    main: |
+      import core;
+      widget root { "n": 0 } = Column(children: [Button(onPressed: set state."n" = 1), ...for i in data.l: Text(text: i)]);
+  data: "{l: [1]}"
+  expect:
+    states:
+      - {at: [], widget: main::root, value: {"n": {$: int, value: 0}}}
+  steps:
+    - fire: [children, 0, onPressed]
+      expect:
+        states:
+          - {at: [], widget: main::root, value: {"n": {$: int, value: 1}}}
+    - data: "{l: [1, 2]}"
+      expect:
+        tree: {$: error, kind: stepsExceeded}
+        errors:
+          - {at: [], kind: stepsExceeded}
+    - data: "{l: [3]}"
+      expect:
+        states:
+          - {at: [], widget: main::root, value: {"n": {$: int, value: 1}}}
+- name: host_input_beyond_the_limits
+  action: expand_template
+  features: [F-CRAFT-LIMIT-08]
+  description:
+    "Data nested deeper than maxDepth (3) or arguments with a string longer than maxStringBytes (5,
+    the longest name of the library) stop every expansion until the host replaces them."
+  limits: {maxDepth: 3, maxStringBytes: 5}
+  libraries:
+    main: |
+      import core;
+      widget root = Text(text: data.v, label: args.t);
+  data: "{v: [[1]]}"
+  args: '{t: "abc"}'
+  expect:
+    tree: {$: error, kind: depthExceeded}
+    errors:
+      - {at: [], kind: depthExceeded}
+  steps:
+    - data: "{v: [1]}"
+      expect:
+        tree: {$: widget, name: core::Text, args: {text: [{$: int, value: 1}], label: abc}}
+    - args: '{t: "abcdef"}'
+      expect:
+        tree: {$: error, kind: stringTooLong}
+        errors:
+          - {at: [], kind: stringTooLong}
+- name: a_builder_argument_beyond_the_limits
+  action: expand_template
+  features: [F-CRAFT-LIMIT-08]
+  description: "A builder argument nested deeper than maxDepth (5) stops that output; a smaller one expands."
+  limits: {maxDepth: 5}
+  libraries:
+    main: |
+      import core;
+      widget root = List(item: (i) => Text(text: i.a));
+  expect:
+    tree: {$: widget, name: core::List, args: {item: {$: builder}}}
+  steps:
+    - build: [item]
+      key: 0
+      arg: "{a: [[[[1]]]]}"
+      expect:
+        tree: {$: error, kind: depthExceeded}
+        errors:
+          - {at: [item, 0], kind: depthExceeded}
+    - build: [item]
+      key: 1
+      arg: "{a: 1}"
+      expect:
+        tree: {$: widget, name: core::Text, args: {text: {$: int, value: 1}}}
+
+- name: event_arguments_beyond_the_limits
+  action: expand_template
+  features: [F-CRAFT-LIMIT-09]
+  description:
+    "Event arguments nested deeper than maxDepth (4) or with a string longer than maxStringBytes (9,
+    the longest name of the library) fire nothing and give one firing error. The event's own argument `k` is evaluated 4 deep (the
+    Button 2 deep, the event 3): an event's arguments are no level of their own."
+  limits: {maxDepth: 4, maxStringBytes: 9}
+  libraries:
+    main: |
+      import core;
+      widget root = Button(onPressed: event "e" {k: 1});
+  expect:
+    tree:
+      $: widget
+      name: core::Button
+      args:
+        onPressed: {$: event, name: e, args: {k: {$: int, value: 1}}}
+  steps:
+    - fire: [onPressed]
+      event_args: "{v: [[[1]]]}"
+      expect:
+        fire_errors: [depthExceeded]
+    - fire: [onPressed]
+      event_args: '{v: "abcdefghij"}'
+      expect:
+        fire_errors: [stringTooLong]
+    - fire: [onPressed]
+      event_args: '{v: [[1]], w: "abc"}'
+      expect:
+        events:
+          - {event: e, args: {k: {$: int, value: 1}, v: [[{$: int, value: 1}]], w: abc}}
+- name: setters_beyond_the_limits
+  action: expand_template
+  features: [F-CRAFT-LIMIT-09]
+  description:
+    "A setter whose state would be nested deeper than maxDepth (5) fails with depthExceeded and
+    changes nothing; the first firing makes the state 5 deep, the second would make it 6."
+  limits: {maxDepth: 5}
+  libraries:
+    main: |
+      import core;
+      widget root { v: [[1]] } = Button(onPressed: set state.v = [state.v]);
+  expect:
+    states:
+      - {at: [], widget: main::root, value: {v: [[{$: int, value: 1}]]}}
+  steps:
+    - fire: [onPressed]
+      expect:
+        states:
+          - {at: [], widget: main::root, value: {v: [[[{$: int, value: 1}]]]}}
+    - fire: [onPressed]
+      expect:
+        fire_errors: [depthExceeded]
+        states:
+          - {at: [], widget: main::root, value: {v: [[[{$: int, value: 1}]]]}}
+- name: setters_beyond_the_node_limit
+  action: expand_template
+  features: [F-CRAFT-LIMIT-09]
+  description:
+    "A setter whose state would have more than maxNodes (12) nodes fails with nodesExceeded and
+    changes nothing. The state has 3 nodes (the map, b and c); the first firing sets b to a list
+    of 5: 8 nodes; the second would set c to it too: 13 nodes. Each expansion has 8 nodes
+    (Button, the setter and its value)."
+  limits: {maxNodes: 12}
+  libraries:
+    main: |
+      import core;
+      widget root { b: 0, c: 0 } = Button(
+        onPressed: switch state.b { 0: set state.b = data.l, default: set state.c = data.l },
+      );
+  data: "{ l: [1, 1, 1, 1, 1] }"
+  expect:
+    states:
+      - {at: [], widget: main::root, value: {b: {$: int, value: 0}, c: {$: int, value: 0}}}
+  steps:
+    - fire: [onPressed]
+      expect:
+        states:
+          - {
+              at: [],
+              widget: main::root,
+              value:
+                {
+                  b:
+                    [
+                      {$: int, value: 1},
+                      {$: int, value: 1},
+                      {$: int, value: 1},
+                      {$: int, value: 1},
+                      {$: int, value: 1},
+                    ],
+                  c: {$: int, value: 0},
+                },
+            }
+    - fire: [onPressed]
+      expect:
+        fire_errors: [nodesExceeded]
+        states:
+          - {
+              at: [],
+              widget: main::root,
+              value:
+                {
+                  b:
+                    [
+                      {$: int, value: 1},
+                      {$: int, value: 1},
+                      {$: int, value: 1},
+                      {$: int, value: 1},
+                      {$: int, value: 1},
+                    ],
+                  c: {$: int, value: 0},
+                },
+            }
+- name: steps_of_a_firing
+  action: expand_template
+  features: [F-CRAFT-LIMIT-09, F-CRAFT-LIMIT-10]
+  description:
+    "A firing's steps: the list (1); the setter of l.8, which names no state (1); the setter of x
+    (1), the entries of the state map it copies (2), the value it replaces (1) and the value it sets
+    (3); the setter of l.0 (1), the entries of the state map and of l (2 + 8), the values replaced
+    and set (1 + 1); the setter of l (1), the state map (2), the value replaced (9) and set (1); the
+    application (1) and the entries it merges (v; m); the event (1) and the entries it merges (k;
+    v, m); the host handler (1) and the event argument v (1). 44 steps, so with maxSteps 44 the
+    firing completes, with the setter of l.8 its one error."
+  limits: {maxSteps: 44}
+  libraries:
+    main: |
+      import core;
+      widget root { l: [1, 1, 1, 1, 1, 1, 1, 1], x: 0 } = Button(
+        onPressed: [
+          set state.l.8 = 1,
+          set state.x = [1, 1],
+          set state.l.0 = 2,
+          set state.l = 0,
+          call event "done" {k: 1} {m: 2},
+          args.h,
+        ],
+      );
+  host_handlers: {h: saved}
+  expect:
+    states:
+      - at: []
+        widget: main::root
+        value:
+          l:
+            [
+              {$: int, value: 1},
+              {$: int, value: 1},
+              {$: int, value: 1},
+              {$: int, value: 1},
+              {$: int, value: 1},
+              {$: int, value: 1},
+              {$: int, value: 1},
+              {$: int, value: 1},
+            ]
+          x: {$: int, value: 0}
+  steps:
+    - fire: [onPressed]
+      event_args: "{ v: 1 }"
+      expect:
+        events:
+          - {
+              event: done,
+              args: {k: {$: int, value: 1}, v: {$: int, value: 1}, m: {$: int, value: 2}},
+            }
+          - {hostHandler: saved, args: {v: {$: int, value: 1}}}
+        fire_errors: [unknownState]
+        states:
+          - at: []
+            widget: main::root
+            value:
+              l: {$: int, value: 0}
+              x: [{$: int, value: 1}, {$: int, value: 1}]
+- name: steps_of_a_firing_beyond
+  action: expand_template
+  features: [F-CRAFT-LIMIT-09]
+  description:
+    "Control case for steps_of_a_firing: the same 44 steps with maxSteps 43. The firing gives
+    exactly one firing error, stepsExceeded (not the setter of l.8's), no event, and sets no state,
+    not even by the setters that ran first."
+  limits: {maxSteps: 43}
+  libraries:
+    main: |
+      import core;
+      widget root { l: [1, 1, 1, 1, 1, 1, 1, 1], x: 0 } = Button(
+        onPressed: [
+          set state.l.8 = 1,
+          set state.x = [1, 1],
+          set state.l.0 = 2,
+          set state.l = 0,
+          call event "done" {k: 1} {m: 2},
+          args.h,
+        ],
+      );
+  host_handlers: {h: saved}
+  expect:
+    states:
+      - at: []
+        widget: main::root
+        value:
+          l:
+            [
+              {$: int, value: 1},
+              {$: int, value: 1},
+              {$: int, value: 1},
+              {$: int, value: 1},
+              {$: int, value: 1},
+              {$: int, value: 1},
+              {$: int, value: 1},
+              {$: int, value: 1},
+            ]
+          x: {$: int, value: 0}
+  steps:
+    - fire: [onPressed]
+      event_args: "{ v: 1 }"
+      expect:
+        fire_errors: [stepsExceeded]
+        states:
+          - at: []
+            widget: main::root
+            value:
+              l:
+                [
+                  {$: int, value: 1},
+                  {$: int, value: 1},
+                  {$: int, value: 1},
+                  {$: int, value: 1},
+                  {$: int, value: 1},
+                  {$: int, value: 1},
+                  {$: int, value: 1},
+                  {$: int, value: 1},
+                ]
+              x: {$: int, value: 0}
+- name: setters_check_nodes_before_depth
+  action: expand_template
+  features: [F-CRAFT-LIMIT-09]
+  description:
+    "A setter whose state would be both too big and too deep fails with nodesExceeded. The state has
+    6 nodes (the map, a and its 3 nodes, b) and is 5 deep; setting b to [[state.a, state.a]] (10
+    nodes, 6 deep) would give 15 nodes, more than maxNodes (14), and a state 7 deep, deeper than
+    maxDepth (6)."
+  limits: {maxNodes: 14, maxDepth: 6}
+  libraries:
+    main: |
+      import core;
+      widget root { a: [[[1]]], b: 0 } = Button(onPressed: set state.b = [[state.a, state.a]]);
+  expect:
+    states:
+      - at: []
+        widget: main::root
+        value: {a: [[[{$: int, value: 1}]]], b: {$: int, value: 0}}
+  steps:
+    - fire: [onPressed]
+      expect:
+        fire_errors: [nodesExceeded]
+        states:
+          - at: []
+            widget: main::root
+            value: {a: [[[{$: int, value: 1}]]], b: {$: int, value: 0}}
+- name: event_arguments_count_their_size
+  action: expand_template
+  features: [F-CRAFT-LIMIT-09, F-CRAFT-LIMIT-10]
+  description: "Each event and host handler counts the size of the event arguments it is given, not their entries: a node for each value and element, and a step per 16 code units of each string. v is 5 nodes and s, 32 code units, is 1 + 2; so the list (1), each event (1 + 8) and the host handler (1 + 8) take 28 steps, and with maxSteps 28 the firing completes."
+  limits: {maxSteps: 28}
+  libraries:
+    main: |
+      import core;
+      widget root = Button(onPressed: [event "e" {}, event "f" {}, args.h]);
+  host_handlers: {h: saved}
+  expect:
+    errors: []
+  steps:
+    - fire: [onPressed]
+      event_args: '{ v: [1, [2, 3]], s: "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy" }'
+      expect:
+        events:
+          - {
+              event: e,
+              args:
+                {
+                  v: [{$: int, value: 1}, [{$: int, value: 2}, {$: int, value: 3}]],
+                  s: yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy,
+                },
+            }
+          - {
+              event: f,
+              args:
+                {
+                  v: [{$: int, value: 1}, [{$: int, value: 2}, {$: int, value: 3}]],
+                  s: yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy,
+                },
+            }
+          - {
+              hostHandler: saved,
+              args:
+                {
+                  v: [{$: int, value: 1}, [{$: int, value: 2}, {$: int, value: 3}]],
+                  s: yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy,
+                },
+            }
+- name: event_arguments_count_their_size_beyond
+  action: expand_template
+  features: [F-CRAFT-LIMIT-09, F-CRAFT-LIMIT-10]
+  description: "Control case for event_arguments_count_their_size: the same 28 steps with maxSteps 27 give one firing error, stepsExceeded, and no event."
+  limits: {maxSteps: 27}
+  libraries:
+    main: |
+      import core;
+      widget root = Button(onPressed: [event "e" {}, event "f" {}, args.h]);
+  host_handlers: {h: saved}
+  expect:
+    errors: []
+  steps:
+    - fire: [onPressed]
+      event_args: '{ v: [1, [2, 3]], s: "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy" }'
+      expect:
+        fire_errors: [stepsExceeded]
+- name: event_names_and_keys_count_their_size
+  action: expand_template
+  features: [F-CRAFT-LIMIT-09, F-CRAFT-LIMIT-10]
+  description: "An event counts a step per 16 code units of its name, and the size of an argument map a step per 16 code units of each key. The name and the key are 32 code units: the list (1), the event (1 + 2 for its name + 3 for the event arguments: 2 for the key and 1 for the value) and the host handler (1 + 3) take 11 steps, and with maxSteps 11 the firing completes."
+  limits: {maxSteps: 11}
+  libraries:
+    main: |
+      import core;
+      widget root = Button(onPressed: [event "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn" {}, args.h]);
+  host_handlers: {h: saved}
+  expect:
+    errors: []
+  steps:
+    - fire: [onPressed]
+      event_args: "{ kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk: 1 }"
+      expect:
+        events:
+          - {
+              event: nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn,
+              args: {kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk: {$: int, value: 1}},
+            }
+          - {hostHandler: saved, args: {kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk: {$: int, value: 1}}}
+- name: event_names_and_keys_count_their_size_beyond
+  action: expand_template
+  features: [F-CRAFT-LIMIT-09, F-CRAFT-LIMIT-10]
+  description: "Control case for event_names_and_keys_count_their_size: the same 11 steps with maxSteps 10 give one firing error, stepsExceeded, and no event."
+  limits: {maxSteps: 10}
+  libraries:
+    main: |
+      import core;
+      widget root = Button(onPressed: [event "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn" {}, args.h]);
+  host_handlers: {h: saved}
+  expect:
+    errors: []
+  steps:
+    - fire: [onPressed]
+      event_args: "{ kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk: 1 }"
+      expect:
+        fire_errors: [stepsExceeded]
+- name: the_payloads_of_a_firing_share_one_step_budget
+  action: expand_template
+  features: [F-CRAFT-LIMIT-09]
+  description:
+    "The payloads that a firing evaluates (craft_runtime, requirement 14) take their steps from the
+    firing's budget of maxSteps (49), which each firing starts afresh. A setter value
+    [...for x in event.items: x] over n items takes 2n + 4 steps to evaluate (the list, the loop,
+    its input, one per item, then checking the list and each item is a value); each setter is also
+    one step, the 2 entries of the state map it copies, the value it replaces (1) and the n + 1
+    nodes it sets, and the list is one: 6n + 19 steps. With 10 items (79) the firing runs out:
+    stepsExceeded, and neither setter sets its state; with 5 items (49) both fit exactly."
+  limits: {maxSteps: 49}
+  libraries:
+    main: |
+      import core;
+      widget root { a: [], b: [] } = Button(onPressed: [
+        set state.a = [...for x in event.items: x],
+        set state.b = [...for x in event.items: x],
+      ]);
+  expect:
+    states: [{at: [], widget: main::root, value: {a: [], b: []}}]
+  steps:
+    - fire: [onPressed]
+      event_args: "{ items: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] }"
+      expect:
+        fire_errors: [stepsExceeded]
+        states: [{at: [], widget: main::root, value: {a: [], b: []}}]
+    - fire: [onPressed]
+      event_args: "{ items: [1, 2, 3, 4, 5] }"
+      expect:
+        states:
+          [
+            {
+              at: [],
+              widget: main::root,
+              value:
+                {
+                  a:
+                    [
+                      {$: int, value: 1},
+                      {$: int, value: 2},
+                      {$: int, value: 3},
+                      {$: int, value: 4},
+                      {$: int, value: 5},
+                    ],
+                  b:
+                    [
+                      {$: int, value: 1},
+                      {$: int, value: 2},
+                      {$: int, value: 3},
+                      {$: int, value: 4},
+                      {$: int, value: 5},
+                    ],
+                },
+            },
+          ]
+- name: payloads_are_evaluated_as_deep_as_they_are_written
+  action: expand_template
+  features: [F-CRAFT-LIMIT-09]
+  description:
+    "A payload evaluated when its handler fires is evaluated at the depth it would have at expansion:
+    with maxDepth 5, the setters are 3 deep (the Button 2), their values 4 and the values' arguments
+    5, so the inner add's arguments (6) fail with the firing error depthExceeded; the control one
+    level shallower sets its state."
+  limits: {maxDepth: 5}
+  libraries:
+    main: |
+      import core;
+      widget root { v: 0 } = Button(
+        onA: set state.v = add(a: event.x, b: add(a: 1, b: 1)),
+        onB: set state.v = add(a: event.x, b: 1),
+      );
+  expect:
+    states: [{at: [], widget: main::root, value: {v: {$: int, value: 0}}}]
+  steps:
+    - fire: [onA]
+      event_args: "{ x: 1 }"
+      expect:
+        fire_errors: [depthExceeded]
+        states: [{at: [], widget: main::root, value: {v: {$: int, value: 0}}}]
+    - fire: [onB]
+      event_args: "{ x: 1 }"
+      expect:
+        states: [{at: [], widget: main::root, value: {v: {$: int, value: 2}}}]
+
+# --- Functions that count steps or build strings (craft_functions, requirements 6, 14, 16 and 17)
+
+- name: text_functions_count_steps
+  action: check_limits
+  features: [F-CRAFT-FUNC-14, F-CRAFT-FUNC-17]
+  description:
+    "split, replace, join, toInt and toNumber count the code units of their string arguments and of
+    each part of their result, a step per 16 whole units (craft_functions, requirement 6). Within
+    maxSteps 2 (47 units): split of 23 a's on , (23 + 1 + 23), replace of 22 a's (22 + 1 + 1, then
+    the 22 a's written), join of parts of 22 and 23 with - (1, then 22 + 1 + 23), toInt and toNumber
+    of 47 digits. One code unit more makes 48 units, 3 steps."
+  limits: {maxSteps: 2}
+  input: evaluate
+  within:
+    - 'split(value: "aaaaaaaaaaaaaaaaaaaaaaa", separator: ",")'
+    - 'replace(value: "aaaaaaaaaaaaaaaaaaaaaa", search: "b", replacement: "c")'
+    - 'join(list: ["aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaa"], separator: "-")'
+    - 'toInt(value: "00000000000000000000000000000000000000000000001")'
+    - 'toNumber(value: "00000000000000000000000000000000000000000000001")'
+  beyond:
+    - 'split(value: "aaaaaaaaaaaaaaaaaaaaaaaa", separator: ",")'
+    - 'replace(value: "aaaaaaaaaaaaaaaaaaaaaaa", search: "b", replacement: "c")'
+    - 'join(list: ["aaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaa"], separator: "-")'
+    - 'toInt(value: "000000000000000000000000000000000000000000000001")'
+    - 'toNumber(value: "000000000000000000000000000000000000000000000001")'
+  expect: {error: stepsExceeded}
+- name: concat_and_trim_count_steps
+  action: check_limits
+  features: [F-CRAFT-FUNC-11, F-CRAFT-LIMIT-10]
+  description:
+    "concat counts the code units of its result, and trim those of its value, a step per 16 whole
+    units, so a string shorter than 16 units costs nothing more. Within maxSteps 1: concat of 31 a's
+    and an empty string, concat of 30 a's and the integer 1, and trim of 31 spaces (1 step each). One
+    code unit more makes 2 steps."
+  limits: {maxSteps: 1}
+  input: evaluate
+  within:
+    - 'concat(a: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", b: "")'
+    - 'concat(a: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", b: 1)'
+    - 'trim(value: "                               ")'
+  beyond:
+    - 'concat(a: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", b: "a")'
+    - 'concat(a: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", b: 10)'
+    - 'trim(value: "                                ")'
+  expect: {error: stepsExceeded}
+- name: equality_counts_steps
+  action: check_limits
+  features: [F-CRAFT-FUNC-09, F-CRAFT-FUNC-12, F-CRAFT-LIMIT-10]
+  description:
+    "Comparing values counts the length of the shorter of each two strings compared, and of each map
+    key both have, a step per 16 whole units; contains, listWith and listWithout compare value with
+    every element, also after a match. Within maxSteps 1 (31 units): two strings of 31 a's; 31 a's
+    and 40 (only the shorter counts); lists of 15 and 16 a's; maps whose key kk holds 29 a's;
+    elements of 15 and 16 a's against 16 a's (15 + 16); an absent value and values of other kinds,
+    which compare no string. One code unit more makes 32 units, 2 steps."
+  limits: {maxSteps: 1}
+  input: evaluate
+  within:
+    - 'equals(a: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", b: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")'
+    - 'notEquals(a: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", b: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")'
+    - 'equals(a: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", b: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")'
+    - 'equals(a: ["aaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa"], b: ["aaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa"])'
+    - 'equals(a: {kk: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}, b: {kk: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaa"})'
+    - 'contains(list: ["aaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa"], value: "aaaaaaaaaaaaaaaa")'
+    - 'listWith(list: ["aaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa"], value: "aaaaaaaaaaaaaaaa")'
+    - 'listWithout(list: ["aaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa"], value: "aaaaaaaaaaaaaaaa")'
+    - 'contains(list: ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"], value: absent)'
+    - 'equals(a: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", b: ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"])'
+  beyond:
+    - 'equals(a: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", b: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")'
+    - 'notEquals(a: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", b: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")'
+    - 'equals(a: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", b: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")'
+    - 'equals(a: ["aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa"], b: ["aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa"])'
+    - 'equals(a: {kk: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}, b: {kk: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"})'
+    - 'contains(list: ["aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa"], value: "aaaaaaaaaaaaaaaa")'
+    - 'listWith(list: ["aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa"], value: "aaaaaaaaaaaaaaaa")'
+    - 'listWithout(list: ["aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa"], value: "aaaaaaaaaaaaaaaa")'
+  expect: {error: stepsExceeded}
+- name: regex_searches_count_steps_in_the_evaluator
+  action: check_limits
+  features: [F-CRAFT-FUNC-16, F-CRAFT-FUNC-06]
+  description:
+    "Compiling a pattern of size 1 costs 2 units, and a search in a value of n code units 2 × (n + 1),
+    a step per 16 whole units: 21 code units are 2 + 44 = 46 units, 2 steps, within maxSteps 2; 22
+    are 48 units, 3 steps, and the evaluation fails with stepsExceeded."
+  limits: {maxSteps: 2}
+  input: evaluate
+  within:
+    - 'regex(value: "aaaaaaaaaaaaaaaaaaaaa", pattern: "a")'
+    - 'regexFind(value: "aaaaaaaaaaaaaaaaaaaaa", pattern: "a")'
+  beyond:
+    - 'regex(value: "aaaaaaaaaaaaaaaaaaaaaa", pattern: "a")'
+    - 'regexFind(value: "aaaaaaaaaaaaaaaaaaaaaa", pattern: "a")'
+  expect: {error: stepsExceeded}
+- name: to_number_counts_its_power_of_ten
+  action: check_limits
+  features: [F-CRAFT-FUNC-17]
+  description:
+    "toNumber of a value that is not an integer counts, besides the value's code units, one unit per
+    digit of the power of ten that scales its significant digits: 1e-26 is 5 + 26 = 31 units, 1 step,
+    within maxSteps 1; 1e-27 and 1e+27 are 32 units, 2 steps."
+  limits: {maxSteps: 1}
+  input: evaluate
+  within:
+    - 'toNumber(value: "1e-26")'
+  beyond:
+    - 'toNumber(value: "1e-27")'
+    - 'toNumber(value: "1e+27")'
+  expect: {error: stepsExceeded}
+- name: checking_long_result_strings_counts_steps
+  action: check_limits
+  features: [F-CRAFT-FUNC-06, F-CRAFT-LIMIT-10]
+  description:
+    "Checking a function's result reads the UTF-8 length only of its strings of more than a third of
+    maxStringBytes and at most maxStringBytes code units, counting a step per 16 code units first.
+    With maxStringBytes 60, orElse giving a string of 31 code units counts 1 step, within maxSteps
+    1; of 32 code units, 2 steps."
+  limits: {maxStringBytes: 60, maxSteps: 1}
+  input: evaluate
+  within:
+    - 'orElse(value: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", otherwise: 1)'
+  beyond:
+    - 'orElse(value: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", otherwise: 1)'
+  expect: {error: stepsExceeded}
+- name: short_result_strings_are_not_read
+  action: check_limits
+  features: [F-CRAFT-FUNC-06, F-CRAFT-LIMIT-10]
+  description:
+    "Control case for checking_long_result_strings_counts_steps: a string of at most a third of
+    maxStringBytes code units fits whatever its characters, so checking it counts nothing. With
+    maxStringBytes 96, 32 code units count no step, within maxSteps 1; 33 are read, 2 steps."
+  limits: {maxStringBytes: 96, maxSteps: 1}
+  input: evaluate
+  within:
+    - 'orElse(value: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", otherwise: 1)'
+  beyond:
+    - 'orElse(value: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", otherwise: 1)'
+  expect: {error: stepsExceeded}
+- name: compiling_a_pattern_counts_steps
+  action: check_limits
+  features: [F-CRAFT-FUNC-16]
+  description:
+    "A pattern is compiled, and its size plus one counted, even when the value is absent: b{45} (size
+    46) is 47 units, 2 steps, within maxSteps 2; b{46} is 48 units, 3 steps."
+  limits: {maxSteps: 2}
+  input: evaluate
+  within:
+    - 'regex(pattern: "b{45}")'
+  beyond:
+    - 'regex(pattern: "b{46}")'
+    - 'regexFind(value: absent, pattern: "b{46}")'
+  expect: {error: stepsExceeded}
+- name: compiling_a_class_counts_its_ranges
+  action: check_limits
+  features: [F-CRAFT-FUNC-16]
+  description:
+    "Compiling a pattern also counts the ranges that each character class lists beyond its first:
+    a character or a range lists one, a class escape the ranges of its set (\\w four, \\d one).
+    Seven \\w, a \\d and a are 30 ranges, so the class (size 1) is 2 + 29 = 31 units, 1 step,
+    within maxSteps 1; one more character is 32 units, 2 steps."
+  limits: {maxSteps: 1}
+  input: evaluate
+  within:
+    - 'regex(pattern: "[\\w\\w\\w\\w\\w\\w\\w\\da]")'
+  beyond:
+    - 'regex(pattern: "[\\w\\w\\w\\w\\w\\w\\w\\dab]")'
+  expect: {error: stepsExceeded}
+- name: regex_capture_counts_its_groups
+  action: check_limits
+  features: [F-CRAFT-FUNC-16]
+  description:
+    "In regexCapture, search units are multiplied by one more than the number of groups: (a) has size
+    2 (3 units to compile) and one group, so 11 code units are 3 + 3 × 2 × 12 = 75 units, 4 steps;
+    12 are 81 units, 5 steps. regexFind of the same 12 code units is 3 + 39 = 42 units, 2 steps."
+  limits: {maxSteps: 4}
+  input: evaluate
+  within:
+    - 'regexCapture(value: "aaaaaaaaaaa", pattern: "(a)")'
+    - 'regexFind(value: "aaaaaaaaaaaa", pattern: "(a)")'
+  beyond:
+    - 'regexCapture(value: "aaaaaaaaaaaa", pattern: "(a)")'
+  expect: {error: stepsExceeded}
+- name: regex_replace_counts_every_search
+  action: check_limits
+  features: [F-CRAFT-FUNC-16]
+  description:
+    "regexReplace of a by b in n a's compiles the pattern (2 units), searches from 0 to n, the last
+    search finding nothing, the search from p costing 2 × (n − p + 1) units, and writes n b's: 2 +
+    (n + 1)(n + 2) + n units. 12 a's are 196 units, 12 steps; 13 are 225 units, 14 steps, beyond
+    maxSteps 13 (13 without the last search, the compile or the writes)."
+  limits: {maxSteps: 13}
+  input: evaluate
+  within:
+    - 'regexReplace(value: "aaaaaaaaaaaa", pattern: "a", replacement: "b")'
+  beyond:
+    - 'regexReplace(value: "aaaaaaaaaaaaa", pattern: "a", replacement: "b")'
+  expect: {error: stepsExceeded}
+- name: the_steps_of_one_evaluation_add_up
+  action: check_limits
+  features: [F-CRAFT-FUNC-06]
+  description:
+    "The steps that functions count in one evaluation add up, each call rounding its own units down:
+    two calls of 14 code units (32 units, 2 steps each) are 4, within maxSteps 4, and so are four
+    calls of 13 code units (30 units, 1 step each); a third call of 6 code units (16 units, 1 step)
+    makes 5."
+  limits: {maxSteps: 4}
+  input: evaluate
+  within:
+    - '[regex(value: "aaaaaaaaaaaaaa", pattern: "a"), regex(value: "aaaaaaaaaaaaaa", pattern: "a")]'
+    - '[regex(value: "aaaaaaaaaaaaa", pattern: "a"), regex(value: "aaaaaaaaaaaaa", pattern: "a"), regex(value: "aaaaaaaaaaaaa", pattern: "a"), regex(value: "aaaaaaaaaaaaa", pattern: "a")]'
+  beyond:
+    - '[regex(value: "aaaaaaaaaaaaaa", pattern: "a"), regex(value: "aaaaaaaaaaaaaa", pattern: "a"), regex(value: "aaaaaa", pattern: "a")]'
+  expect: {error: stepsExceeded}
+- name: results_are_checked_as_they_are_built
+  action: check_limits
+  features: [F-CRAFT-FUNC-14]
+  description:
+    "join, replace and regexReplace fail with stringTooLong when their result is longer than
+    maxStringBytes (4) in UTF-8; a surrogate pair split between two parts counts 4 bytes, as in the
+    result."
+  limits: {maxStringBytes: 4}
+  input: evaluate
+  within:
+    - 'join(list: ["ab", "cd"], separator: "")'
+    - 'join(list: ["\uD83D", "\uDE00"], separator: "")'
+    - 'replace(value: "aa", search: "a", replacement: "bb")'
+    - 'regexReplace(value: "aa", pattern: "a", replacement: "bb")'
+    - 'replace(value: "\u00e9", search: "", replacement: "a")'
+  beyond:
+    - 'join(list: ["ab", "cde"], separator: "")'
+    - 'join(list: ["\uD83D", "\uDE00", "a"], separator: "")'
+    - 'replace(value: "aaa", search: "a", replacement: "bb")'
+    - 'regexReplace(value: "aaa", pattern: "a", replacement: "bb")'
+    - 'replace(value: "\u00e9\u00e9", search: "", replacement: "a")'
+  expect: {error: stringTooLong}
+- name: a_result_too_long_fails_before_later_searches
+  action: check_limits
+  features: [F-CRAFT-FUNC-14]
+  description:
+    "regexReplace builds its result as it searches. Replacing each a of aaaaa by xx: the compile (2
+    units), the searches from 0, 1 and 2 (12, 10 and 8 units) and the writes (2 units each) make 38
+    units, 2 steps, within maxSteps 2, when the third replacement makes the result 6 bytes, beyond
+    maxStringBytes 4: it fails with stringTooLong, not with the stepsExceeded that the search from 4
+    (50 units, 3 steps) would give. Two a's (18 units, 1 step) fit both limits."
+  limits: {maxStringBytes: 4, maxSteps: 2}
+  input: evaluate
+  within:
+    - 'regexReplace(value: "aa", pattern: "a", replacement: "xx")'
+  beyond:
+    - 'regexReplace(value: "aaaaa", pattern: "a", replacement: "xx")'
+  expect: {error: stringTooLong}
+- name: a_search_beyond_the_budget_fails_before_the_result_grows
+  action: check_limits
+  features: [F-CRAFT-FUNC-16]
+  description:
+    "Control case for a_result_too_long_fails_before_later_searches with maxSteps 1: the search from
+    2 brings the units to 36, 2 steps, before the result is too long, so the same call fails with
+    stepsExceeded. Two a's (18 units, 1 step) fit."
+  limits: {maxStringBytes: 4, maxSteps: 1}
+  input: evaluate
+  within:
+    - 'regexReplace(value: "aa", pattern: "a", replacement: "xx")'
+  beyond:
+    - 'regexReplace(value: "aaaaa", pattern: "a", replacement: "xx")'
+  expect: {error: stepsExceeded}
+- name: regex_steps_are_part_of_an_expansion
+  action: expand_template
+  features: [F-CRAFT-LIMIT-08, F-CRAFT-FUNC-16]
+  description:
+    "In an expansion, the steps of a function are part of its budget: the Text call, the regex call,
+    data.s, the pattern and the two checked arguments are 6 steps, and the regex call of 21 code units
+    (46 units) 2 more, within maxSteps 8; 22 code units (48 units) make it 3 steps and the expansion
+    stops."
+  limits: {maxSteps: 8}
+  libraries:
+    main: |
+      import core;
+      widget root = Text(text: regex(value: data.s, pattern: "a"));
+  data: '{s: "aaaaaaaaaaaaaaaaaaaaa"}'
+  expect:
+    tree: {$: widget, name: core::Text, args: {text: true}}
+  steps:
+    - data: '{s: "aaaaaaaaaaaaaaaaaaaaaa"}'
+      expect:
+        tree: {$: error, kind: stepsExceeded}
+        errors:
+          - {at: [], kind: stepsExceeded}
+- name: regex_steps_are_part_of_a_firing
+  action: expand_template
+  features: [F-CRAFT-LIMIT-09, F-CRAFT-FUNC-16]
+  description:
+    "In a firing, the steps of a function are part of its budget: the setter is 1 step, evaluating
+    its value (the regex call, event.s, the pattern, the two checked arguments and the checked
+    value) takes 6 and the regex call of 21 code units (46 units) 2 more, and setting r is 3 more
+    (the state map's entry, the value replaced and the value set): 12 steps, within maxSteps 12; with
+    22 code units (48 units) the firing runs out with stepsExceeded and changes nothing."
+  limits: {maxSteps: 12}
+  libraries:
+    main: |
+      import core;
+      widget root { r: false } = Button(onPressed: set state.r = regex(value: event.s, pattern: "a"));
+  expect:
+    states: [{at: [], widget: main::root, value: {r: false}}]
+  steps:
+    - fire: [onPressed]
+      event_args: '{s: "aaaaaaaaaaaaaaaaaaaaaa"}'
+      expect:
+        fire_errors: [stepsExceeded]
+        states: [{at: [], widget: main::root, value: {r: false}}]
+    - fire: [onPressed]
+      event_args: '{s: "aaaaaaaaaaaaaaaaaaaaa"}'
+      expect:
+        states: [{at: [], widget: main::root, value: {r: true}}]

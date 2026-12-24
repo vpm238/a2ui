@@ -1,0 +1,111 @@
+{
+  "script": "\nasync function open(data) {\n  const list = await tools.getComments({})\n  data.comments = list.map(c => ({...c, liked: false}))\n}\nfunction like(data, context) {\n  const c = data.comments.find(x => x.id === context.id)\n  if (c.liked) return\n  c.liked = true\n  c.likes += 1\n}\nasync function post(data) {\n  const c = await tools.postComment({text: data.comment})\n  data.comments.unshift({...c, liked: false})\n  data.comment = \"\"\n}\n",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["title", "compose", "list"],
+            "spacing": "medium"
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": "Comments",
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "compose",
+            "component": "Row",
+            "children": ["commentField", "postBtn"],
+            "align": "end",
+            "spacing": "small"
+          },
+          {
+            "id": "commentField",
+            "component": "TextField",
+            "label": "Comment",
+            "value": {
+              "@path": "/comment"
+            }
+          },
+          {
+            "id": "postBtn",
+            "component": "Button",
+            "labelText": "Post",
+            "disabled": {
+              "@call": "equals",
+              "args": {
+                "a": {
+                  "@path": "/comment"
+                },
+                "b": ""
+              }
+            },
+            "action": {
+              "event": {
+                "name": "post"
+              }
+            }
+          },
+          {
+            "id": "list",
+            "component": "Column",
+            "children": {
+              "path": "/comments",
+              "componentId": "item"
+            },
+            "spacing": "medium"
+          },
+          {
+            "id": "item",
+            "component": "Card",
+            "title": {
+              "@path": "author"
+            },
+            "children": ["body", "likeBtn"]
+          },
+          {
+            "id": "body",
+            "component": "Text",
+            "text": {
+              "@path": "text"
+            }
+          },
+          {
+            "id": "likeBtn",
+            "component": "Button",
+            "labelText": {
+              "@call": "formatString",
+              "args": {
+                "value": "Like (${likes})"
+              }
+            },
+            "disabled": {
+              "@path": "liked"
+            },
+            "action": {
+              "event": {
+                "name": "like",
+                "context": {
+                  "id": {
+                    "@path": "id"
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "dataModel": {
+          "comments": [],
+          "comment": ""
+        }
+      }
+    }
+  ]
+}

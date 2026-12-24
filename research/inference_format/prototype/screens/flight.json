@@ -1,0 +1,155 @@
+{
+  "script": null,
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["note", "card", "places"],
+            "spacing": "medium",
+            "padding": "compact"
+          },
+          {
+            "id": "note",
+            "component": "Banner",
+            "title": {
+              "@call": "formatString",
+              "args": {
+                "value": "${/flight/late} minutes late"
+              }
+            },
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "${/flight/number} now leaves at ${/flight/leaves}."
+              }
+            },
+            "icon": "schedule",
+            "visible": {
+              "@call": "compare",
+              "args": {
+                "a": {
+                  "@path": "/flight/late"
+                },
+                "b": 0,
+                "op": "gt"
+              }
+            }
+          },
+          {
+            "id": "card",
+            "component": "Card",
+            "title": {
+              "@call": "formatString",
+              "args": {
+                "value": "${/flight/from} to ${/flight/to}"
+              }
+            },
+            "subtitle": {
+              "@path": "/flight/number"
+            },
+            "children": ["times"]
+          },
+          {
+            "id": "times",
+            "component": "Row",
+            "children": ["times_children_0", "times_children_1", "times_children_2"],
+            "justify": "spaceBetween"
+          },
+          {
+            "id": "times_children_0",
+            "component": "Column",
+            "children": ["times_children_0_children_0", "times_children_0_children_1"],
+            "spacing": "none"
+          },
+          {
+            "id": "times_children_0_children_0",
+            "component": "Text",
+            "text": "Leaves",
+            "textStyle": "sys-typescale-caption"
+          },
+          {
+            "id": "times_children_0_children_1",
+            "component": "Text",
+            "text": {
+              "@path": "/flight/leaves"
+            },
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "times_children_1",
+            "component": "Column",
+            "children": ["times_children_1_children_0", "times_children_1_children_1"],
+            "spacing": "none"
+          },
+          {
+            "id": "times_children_1_children_0",
+            "component": "Text",
+            "text": "Lands",
+            "textStyle": "sys-typescale-caption"
+          },
+          {
+            "id": "times_children_1_children_1",
+            "component": "Text",
+            "text": {
+              "@path": "/flight/lands"
+            },
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "times_children_2",
+            "component": "Column",
+            "children": ["times_children_2_children_0", "times_children_2_children_1"],
+            "spacing": "none"
+          },
+          {
+            "id": "times_children_2_children_0",
+            "component": "Text",
+            "text": "Gate",
+            "textStyle": "sys-typescale-caption"
+          },
+          {
+            "id": "times_children_2_children_1",
+            "component": "Text",
+            "text": {
+              "@path": "/flight/gate"
+            },
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "places",
+            "component": "Button",
+            "labelText": "Show other flights",
+            "configuration": "outlined",
+            "action": {
+              "event": {
+                "name": "showOtherFlights",
+                "context": {
+                  "number": {
+                    "@path": "/flight/number"
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "dataModel": {
+          "flight": {
+            "number": "",
+            "from": "",
+            "to": "",
+            "leaves": "",
+            "lands": "",
+            "gate": "",
+            "late": 0
+          }
+        }
+      }
+    }
+  ]
+}

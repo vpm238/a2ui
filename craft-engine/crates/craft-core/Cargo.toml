@@ -1,0 +1,19 @@
+[package]
+name = "craft-core"
+description = "The Craft template engine: parse, check and expand UI templates into a tree of native building blocks."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+# A faster hash than the standard one, that still makes it hard to pick names that collide.
+foldhash = "0.2"
+
+[dev-dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+serde_yaml = "0.9"

@@ -1,0 +1,3 @@
+<BoardingPass pass={props.pass} />
+Flight {props.pass.number} leaves at {props.pass.leaves}.
+<Button configuration="outlined" onClick={() => send("showOtherFlights", {number: props.pass.number})}>Show other flights</Button>

@@ -1,0 +1,456 @@
+{
+  "script": null,
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["empty", "list", "summary"]
+          },
+          {
+            "id": "empty",
+            "component": "Text",
+            "text": "Your cart is empty",
+            "visible": {
+              "@call": "equals",
+              "args": {
+                "a": {
+                  "@call": "aggregate",
+                  "args": {
+                    "items": {
+                      "@path": "/items"
+                    },
+                    "op": "count"
+                  }
+                },
+                "b": 0
+              }
+            }
+          },
+          {
+            "id": "list",
+            "component": "Column",
+            "children": {
+              "path": "/items",
+              "componentId": "item"
+            }
+          },
+          {
+            "id": "item",
+            "component": "Card",
+            "title": {
+              "@path": "name"
+            },
+            "children": ["controls", "line"]
+          },
+          {
+            "id": "controls",
+            "component": "Row",
+            "children": ["fewer", "qty", "more"],
+            "align": "center",
+            "spacing": "medium"
+          },
+          {
+            "id": "fewer",
+            "component": "Button",
+            "labelText": "Fewer",
+            "action": {
+              "functionCall": {
+                "@call": "doAll",
+                "args": {
+                  "steps": [
+                    {
+                      "functionCall": {
+                        "@call": "adjustValue",
+                        "args": {
+                          "path": "qty",
+                          "delta": -1,
+                          "min": 0
+                        }
+                      }
+                    },
+                    {
+                      "functionCall": {
+                        "@call": "removeWhere",
+                        "args": {
+                          "path": "/items",
+                          "field": "qty",
+                          "value": 0
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "id": "qty",
+            "component": "Text",
+            "text": {
+              "@path": "qty"
+            }
+          },
+          {
+            "id": "more",
+            "component": "Button",
+            "labelText": "More",
+            "action": {
+              "functionCall": {
+                "@call": "adjustValue",
+                "args": {
+                  "path": "qty",
+                  "delta": 1
+                }
+              }
+            }
+          },
+          {
+            "id": "line",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {
+                "value": {
+                  "@call": "multiply",
+                  "args": {
+                    "a": {
+                      "@path": "price"
+                    },
+                    "b": {
+                      "@path": "qty"
+                    }
+                  }
+                },
+                "currency": "USD"
+              }
+            }
+          },
+          {
+            "id": "summary",
+            "component": "Column",
+            "children": ["code", "apply", "bad", "subRow", "discRow", "totalRow", "checkout"],
+            "visible": {
+              "@call": "compare",
+              "args": {
+                "a": {
+                  "@call": "aggregate",
+                  "args": {
+                    "items": {
+                      "@path": "/items"
+                    },
+                    "op": "count"
+                  }
+                },
+                "b": 0,
+                "op": "gt"
+              }
+            }
+          },
+          {
+            "id": "code",
+            "component": "TextField",
+            "label": "Code",
+            "value": {
+              "@path": "/code"
+            }
+          },
+          {
+            "id": "apply",
+            "component": "Button",
+            "labelText": "Apply",
+            "action": {
+              "functionCall": {
+                "@call": "doAll",
+                "args": {
+                  "steps": [
+                    {
+                      "functionCall": {
+                        "@call": "setValue",
+                        "args": {
+                          "path": "/applied",
+                          "value": {
+                            "functionCall": {
+                              "@call": "equals",
+                              "args": {
+                                "a": {
+                                  "@path": "/code"
+                                },
+                                "b": "SAVE10"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "functionCall": {
+                        "@call": "setValue",
+                        "args": {
+                          "path": "/invalid",
+                          "value": {
+                            "functionCall": {
+                              "@call": "not",
+                              "args": {
+                                "value": {
+                                  "functionCall": {
+                                    "@call": "equals",
+                                    "args": {
+                                      "a": {
+                                        "@path": "/code"
+                                      },
+                                      "b": "SAVE10"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "id": "bad",
+            "component": "Text",
+            "text": "Invalid code",
+            "visible": {
+              "@path": "/invalid"
+            }
+          },
+          {
+            "id": "subRow",
+            "component": "Row",
+            "children": ["subRow_children_0", "subRow_children_1"],
+            "justify": "spaceBetween"
+          },
+          {
+            "id": "subRow_children_0",
+            "component": "Text",
+            "text": "Subtotal"
+          },
+          {
+            "id": "subRow_children_1",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {
+                "value": {
+                  "@call": "aggregate",
+                  "args": {
+                    "items": {
+                      "@path": "/items"
+                    },
+                    "op": "sum",
+                    "field": "price",
+                    "weightField": "qty"
+                  }
+                },
+                "currency": "USD"
+              }
+            }
+          },
+          {
+            "id": "discRow",
+            "component": "Row",
+            "children": ["discRow_children_0", "discRow_children_1"],
+            "justify": "spaceBetween",
+            "visible": {
+              "@path": "/applied"
+            }
+          },
+          {
+            "id": "discRow_children_0",
+            "component": "Text",
+            "text": "Discount"
+          },
+          {
+            "id": "discRow_children_1",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {
+                "value": {
+                  "@call": "select",
+                  "args": {
+                    "condition": {
+                      "@path": "/applied"
+                    },
+                    "then": {
+                      "@call": "multiply",
+                      "args": {
+                        "a": {
+                          "@call": "aggregate",
+                          "args": {
+                            "items": {
+                              "@path": "/items"
+                            },
+                            "op": "sum",
+                            "field": "price",
+                            "weightField": "qty"
+                          }
+                        },
+                        "b": 0.1
+                      }
+                    },
+                    "else": 0
+                  }
+                },
+                "currency": "USD"
+              }
+            }
+          },
+          {
+            "id": "totalRow",
+            "component": "Row",
+            "children": ["totalRow_children_0", "totalRow_children_1"],
+            "justify": "spaceBetween"
+          },
+          {
+            "id": "totalRow_children_0",
+            "component": "Text",
+            "text": "Total"
+          },
+          {
+            "id": "totalRow_children_1",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {
+                "value": {
+                  "@call": "subtract",
+                  "args": {
+                    "a": {
+                      "@call": "aggregate",
+                      "args": {
+                        "items": {
+                          "@path": "/items"
+                        },
+                        "op": "sum",
+                        "field": "price",
+                        "weightField": "qty"
+                      }
+                    },
+                    "b": {
+                      "@call": "select",
+                      "args": {
+                        "condition": {
+                          "@path": "/applied"
+                        },
+                        "then": {
+                          "@call": "multiply",
+                          "args": {
+                            "a": {
+                              "@call": "aggregate",
+                              "args": {
+                                "items": {
+                                  "@path": "/items"
+                                },
+                                "op": "sum",
+                                "field": "price",
+                                "weightField": "qty"
+                              }
+                            },
+                            "b": 0.1
+                          }
+                        },
+                        "else": 0
+                      }
+                    }
+                  }
+                },
+                "currency": "USD"
+              }
+            },
+            "textStyle": "sys-typescale-title"
+          },
+          {
+            "id": "checkout",
+            "component": "Button",
+            "labelText": "Checkout",
+            "action": {
+              "event": {
+                "name": "checkout",
+                "context": {
+                  "total": {
+                    "@call": "subtract",
+                    "args": {
+                      "a": {
+                        "@call": "aggregate",
+                        "args": {
+                          "items": {
+                            "@path": "/items"
+                          },
+                          "op": "sum",
+                          "field": "price",
+                          "weightField": "qty"
+                        }
+                      },
+                      "b": {
+                        "@call": "select",
+                        "args": {
+                          "condition": {
+                            "@path": "/applied"
+                          },
+                          "then": {
+                            "@call": "multiply",
+                            "args": {
+                              "a": {
+                                "@call": "aggregate",
+                                "args": {
+                                  "items": {
+                                    "@path": "/items"
+                                  },
+                                  "op": "sum",
+                                  "field": "price",
+                                  "weightField": "qty"
+                                }
+                              },
+                              "b": 0.1
+                            }
+                          },
+                          "else": 0
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "dataModel": {
+          "items": [
+            {
+              "name": "Mug",
+              "price": 12,
+              "qty": 2
+            },
+            {
+              "name": "Poster",
+              "price": 20,
+              "qty": 1
+            },
+            {
+              "name": "Pen",
+              "price": 3,
+              "qty": 4
+            }
+          ],
+          "code": "",
+          "applied": false,
+          "invalid": false
+        }
+      }
+    }
+  ]
+}

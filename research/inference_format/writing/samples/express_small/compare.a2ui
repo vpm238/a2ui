@@ -1,0 +1,24 @@
+<a2ui>
+$/sortBy = "price"
+$/phones = [{id: "pixel", name: "Pixel", price: 699, storage: 128, rating: 4.5}, {id: "nova", name: "Nova", price: 499, storage: 256, rating: 4.1}, {id: "edge", name: "Edge", price: 899, storage: 512, rating: 4.7}]
+$/shown = []
+$/bestId = ""
+root = Column([title, sortBy, list], spacing="medium")
+title = Text("Compare phones", textStyle="sys-typescale-headline")
+sortBy = RadioButton(label="Sort by", options=[{label: "Price", value: "price"}, {label: "Storage", value: "storage"}, {label: "Rating", value: "rating"}], value=$/sortBy)
+list = Column(_template($/shown, phone), spacing="medium")
+phone = Card(title=$name, children=[pPrice, pStorage, pRating, pBest])
+pPrice = Text(formatCurrency($price, "USD"), textStyle="sys-typescale-title")
+pStorage = Text(formatString("${storage} GB"))
+pRating = Text(formatString("Rating ${rating}"))
+pBest = Badge(text="Best value", visible=equals($id, $/bestId))
+</a2ui>
+<script>
+function derive(data) {
+  const key = data.sortBy
+  const list = [...data.phones]
+  list.sort((a, b) => key === "price" ? a.price - b.price : b[key] - a[key])
+  data.shown = list
+  data.bestId = data.phones.reduce((best, p) => p.storage / p.price > best.storage / best.price ? p : best).id
+}
+</script>

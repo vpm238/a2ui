@@ -1,0 +1,1 @@
+Missing: nothing can run when the screen opens, so getComments cannot load the thread.

@@ -1,0 +1,14 @@
+import core;
+
+widget Comment = Card(title: args.comment.author, children: [
+  Text(children: args.comment.text),
+  Button(children: args.comment.likeLabel, kind: "secondary", disabled: args.comment.liked, onClick: event "run" {do: "like", id: args.comment.id}),
+]);
+
+widget root { text: "" } = Column(gap: 12, children: [
+  Row(gap: 8, children: [
+    TextField(label: "Comment", value: state.text, onChange: set state.text = event.value),
+    Button(children: "Post", disabled: equals(a: trim(value: state.text), b: ""), onClick: event "run" {do: "post", text: state.text}),
+  ]),
+  ...for c in data.comments: Comment(comment: c),
+]);

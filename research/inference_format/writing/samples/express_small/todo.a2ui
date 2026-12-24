@@ -1,0 +1,28 @@
+<a2ui>
+$/tasks = [{id: 1, text: "Buy milk", done: true}, {id: 2, text: "Call Sam", done: false}]
+$/newTask = ""
+$/left = 1
+root = Column([title, entryRow, list, clearBtn, leftText], spacing="medium")
+title = Text("To do", textStyle="sys-typescale-headline")
+entryRow = Row([entry, addBtn], align="end", spacing="small")
+entry = TextField(label="New task", value=$/newTask)
+addBtn = Button(labelText="Add", action=Event("add"))
+list = Column(_template($/tasks, task))
+task = Checkbox(label=$text, checked=$done)
+clearBtn = Button(labelText="Clear done", action=Event("clearDone"))
+leftText = Text(formatString("${/left} left"), textStyle="sys-typescale-label")
+</a2ui>
+<script>
+function derive(data) {
+  data.left = data.tasks.filter(t => !t.done).length
+}
+function add(data) {
+  const text = data.newTask.trim()
+  if (text === "") return
+  data.tasks.push({id: Date.now(), text, done: false})
+  data.newTask = ""
+}
+function clearDone(data) {
+  data.tasks = data.tasks.filter(t => !t.done)
+}
+</script>

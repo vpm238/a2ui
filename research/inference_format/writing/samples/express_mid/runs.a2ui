@@ -1,0 +1,26 @@
+<a2ui>
+$/selected = 8
+$/runs = []
+$/headline = "Run 8 · 25:40"
+$/faster = "2:30 faster"
+root = Column([title, buttons, headline, faster])
+title = Text("5 km runs", textStyle="sys-typescale-headline")
+buttons = Row(_template($/runs, run), overflow="wrap", spacing="small")
+run = Button(variant="toggle", labelText=$label, selected=$on, action=Event("pick", {n: $n}))
+headline = Text($/headline, textStyle="sys-typescale-title")
+faster = Text($/faster)
+</a2ui>
+<script>
+const times = ["28:10", "27:55", "27:40", "27:05", "26:50", "26:30", "26:05", "25:40"]
+const seconds = t => Number(t.split(":")[0]) * 60 + Number(t.split(":")[1])
+function pick(data, context) {
+  data.selected = context.n
+}
+function derive(data) {
+  const n = data.selected
+  data.runs = times.map((t, i) => ({n: i + 1, label: "Run " + (i + 1), on: i + 1 === n}))
+  data.headline = "Run " + n + " · " + times[n - 1]
+  const gain = seconds(times[0]) - seconds(times[n - 1])
+  data.faster = n === 1 ? "First run" : Math.floor(gain / 60) + ":" + String(gain % 60).padStart(2, "0") + " faster"
+}
+</script>

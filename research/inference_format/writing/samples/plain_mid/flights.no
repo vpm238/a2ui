@@ -1,0 +1,1 @@
+No way to call searchFlights and receive its result (with a waiting state), and no function to sort the flights by price.

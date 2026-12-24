@@ -1,0 +1,136 @@
+{
+  "script": "\nfunction derive(data) {\n  const P = data.amount\n  const n = data.years * 12\n  const r = data.rate / 1200\n  data.payment = r === 0 ? P / n : P * r / (1 - Math.pow(1 + r, -n))\n  data.interest = data.payment * n - P\n}\n",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": [
+              "title",
+              "amountSlider",
+              "yearsSlider",
+              "rateSlider",
+              "paymentLabel",
+              "payment",
+              "interestLabel",
+              "interest"
+            ],
+            "spacing": "medium"
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": "Loan calculator",
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "amountSlider",
+            "component": "Slider",
+            "leadingText": "Amount",
+            "value": {
+              "@path": "/amount"
+            },
+            "min": 1000,
+            "max": 50000,
+            "step": 100,
+            "trailingText": {
+              "@call": "formatCurrency",
+              "args": {
+                "value": {
+                  "@path": "/amount"
+                },
+                "currency": "USD"
+              }
+            }
+          },
+          {
+            "id": "yearsSlider",
+            "component": "Slider",
+            "leadingText": "Years",
+            "value": {
+              "@path": "/years"
+            },
+            "min": 1,
+            "max": 10,
+            "step": 1,
+            "trailingText": {
+              "@call": "formatString",
+              "args": {
+                "value": "${/years} years"
+              }
+            }
+          },
+          {
+            "id": "rateSlider",
+            "component": "Slider",
+            "leadingText": "Rate",
+            "value": {
+              "@path": "/rate"
+            },
+            "min": 0,
+            "max": 15,
+            "step": 0.1,
+            "trailingText": {
+              "@call": "formatString",
+              "args": {
+                "value": "${/rate}%"
+              }
+            }
+          },
+          {
+            "id": "paymentLabel",
+            "component": "Text",
+            "text": "Monthly payment",
+            "textStyle": "sys-typescale-label"
+          },
+          {
+            "id": "payment",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {
+                "value": {
+                  "@path": "/payment"
+                },
+                "currency": "USD"
+              }
+            },
+            "textStyle": "sys-typescale-title"
+          },
+          {
+            "id": "interestLabel",
+            "component": "Text",
+            "text": "Total interest",
+            "textStyle": "sys-typescale-label"
+          },
+          {
+            "id": "interest",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {
+                "value": {
+                  "@path": "/interest"
+                },
+                "currency": "USD"
+              }
+            },
+            "textStyle": "sys-typescale-title"
+          }
+        ],
+        "dataModel": {
+          "amount": 10000,
+          "years": 5,
+          "rate": 6,
+          "payment": 0,
+          "interest": 0
+        }
+      }
+    }
+  ]
+}

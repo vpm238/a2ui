@@ -1,0 +1,132 @@
+{
+  "script": "\nfunction derive(data) {\n  const key = data.sort[0] || \"price\"\n  data.phones.sort((a, b) => key === \"price\" ? a.price - b.price : b[key] - a[key])\n  const top = Math.max(...data.phones.map(p => p.storage / p.price))\n  for (const p of data.phones) p.best = p.storage / p.price === top\n}\n",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["title", "sort", "list"]
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": "Compare phones",
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "sort",
+            "component": "OptionSelector",
+            "label": "Sort by",
+            "options": [
+              {
+                "label": "Price",
+                "value": "price"
+              },
+              {
+                "label": "Storage",
+                "value": "storage"
+              },
+              {
+                "label": "Rating",
+                "value": "rating"
+              }
+            ],
+            "selectedValues": {
+              "@path": "/sort"
+            }
+          },
+          {
+            "id": "list",
+            "component": "Column",
+            "children": {
+              "path": "/phones",
+              "componentId": "phone"
+            }
+          },
+          {
+            "id": "phone",
+            "component": "Card",
+            "title": {
+              "@path": "name"
+            },
+            "children": ["best", "price", "storage", "rating"]
+          },
+          {
+            "id": "best",
+            "component": "Badge",
+            "variant": "label",
+            "text": "Best value",
+            "visible": {
+              "@path": "best"
+            }
+          },
+          {
+            "id": "price",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {
+                "value": {
+                  "@path": "price"
+                },
+                "currency": "USD"
+              }
+            },
+            "textStyle": "sys-typescale-title"
+          },
+          {
+            "id": "storage",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "${storage} GB"
+              }
+            }
+          },
+          {
+            "id": "rating",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "Rating ${rating}"
+              }
+            }
+          }
+        ],
+        "dataModel": {
+          "sort": ["price"],
+          "phones": [
+            {
+              "name": "Nova",
+              "price": 499,
+              "storage": 256,
+              "rating": 4.1,
+              "best": false
+            },
+            {
+              "name": "Pixel",
+              "price": 699,
+              "storage": 128,
+              "rating": 4.5,
+              "best": false
+            },
+            {
+              "name": "Edge",
+              "price": 899,
+              "storage": 512,
+              "rating": 4.7,
+              "best": true
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

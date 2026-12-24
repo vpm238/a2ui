@@ -1,0 +1,19 @@
+# Tip splitter
+
+<script>
+const [bill, setBill] = useState(80)
+const [tip, setTip] = useState(20)
+const [people, setPeople] = useState(4)
+const each = bill * (1 + tip / 100) / people
+</script>
+
+<Slider label="Bill" min={10} max={500} step={1} value={bill} onChange={setBill} />
+<Text>{currency(bill, "USD")}</Text>
+<Slider label="Tip" min={0} max={30} step={1} value={tip} onChange={setTip} />
+<Text>{tip}%</Text>
+<Row align="center" gap={8}>
+  <Button onClick={() => setPeople(Math.max(1, people - 1))} disabled={people <= 1}>-</Button>
+  <Text>{people} {people === 1 ? "person" : "people"}</Text>
+  <Button onClick={() => setPeople(people + 1)}>+</Button>
+</Row>
+<Text size="title" bold>{currency(each, "USD")}</Text>

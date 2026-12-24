@@ -1,0 +1,17 @@
+{
+  "name": "craft-sandbox-browser",
+  "version": "0.1.0",
+  "description": "A sandbox for the code behind a Craft template, in the browser, and its measurements",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "demo": "node build.mjs && node serve.mjs",
+    "measure": "node build.mjs && node measure.mjs"
+  },
+  "devDependencies": {
+    "@jitl/quickjs-ng-wasmfile-release-sync": "0.32.0",
+    "esbuild": "0.25",
+    "quickjs-emscripten-core": "0.32.0"
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "values": {
+    "AcmeSeatMap": "tapped",
+    "Frame": "value"
+  },
+  "components": {
+    "TripBalances": {
+      "type": "object",
+      "description": "A bar for each person: to the right for someone who gets money back, to the left for someone who owes. Drawn by a Craft template.",
+      "properties": {
+        "component": {
+          "const": "TripBalances"
+        },
+        "people": {
+          "description": "A list of {name, amount}.",
+          "anyOf": [
+            {
+              "$ref": "common_types.json#/$defs/DataBinding"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            }
+          ]
+        }
+      },
+      "required": ["component", "people"]
+    },
+    "BoardingPass": {
+      "type": "object",
+      "description": "A boarding pass with a bar code. Drawn by a Craft template.",
+      "properties": {
+        "component": {
+          "const": "BoardingPass"
+        },
+        "pass": {
+          "$ref": "common_types.json#/$defs/DynamicValue"
+        }
+      },
+      "required": ["component", "pass"]
+    },
+    "AcmeSeatMap": {
+      "type": "object",
+      "description": "The seats of a plane. Drawn by a Craft template from another company.",
+      "properties": {
+        "component": {
+          "const": "AcmeSeatMap"
+        },
+        "seats": {
+          "anyOf": [
+            {
+              "$ref": "common_types.json#/$defs/DataBinding"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            }
+          ]
+        },
+        "picked": {
+          "$ref": "common_types.json#/$defs/DynamicStringList"
+        },
+        "tapped": {
+          "$ref": "common_types.json#/$defs/DynamicString",
+          "description": "The id of the seat that was tapped last."
+        },
+        "action": {
+          "$ref": "common_types.json#/$defs/Action"
+        }
+      },
+      "required": ["component", "seats", "picked"]
+    },
+    "Frame": {
+      "type": "object",
+      "description": "A small HTML page in a frame of its own, without a network, for what no component can draw.",
+      "properties": {
+        "component": {
+          "const": "Frame"
+        },
+        "html": {
+          "type": "string"
+        },
+        "height": {
+          "type": "number"
+        },
+        "data": {
+          "$ref": "common_types.json#/$defs/DynamicValue"
+        },
+        "value": {
+          "$ref": "common_types.json#/$defs/DynamicValue"
+        },
+        "action": {
+          "$ref": "common_types.json#/$defs/Action"
+        }
+      },
+      "required": ["component", "html", "height"]
+    }
+  }
+}

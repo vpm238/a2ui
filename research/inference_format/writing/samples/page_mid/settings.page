@@ -1,0 +1,31 @@
+# Notifications
+
+<script>
+const initial = {notifications: true, email: true, sound: false, volume: 5}
+const [values, setValues] = useState(initial)
+const [saved, setSaved] = useState(initial)
+const [showSaved, setShowSaved] = useState(false)
+const changed = Object.keys(initial).some(k => values[k] !== saved[k])
+
+function set(key, value) {
+  setValues({...values, [key]: value})
+  setShowSaved(false)
+}
+
+function save() {
+  send("save", values)
+  setSaved(values)
+  setShowSaved(true)
+}
+</script>
+
+<Switch label="Notifications" checked={values.notifications} onChange={v => set("notifications", v)} />
+{values.notifications && (
+  <Column>
+    <Switch label="Email" checked={values.email} onChange={v => set("email", v)} />
+    <Switch label="Sound" checked={values.sound} onChange={v => set("sound", v)} />
+    {values.sound && <Slider leadingText="Volume" min={0} max={10} step={1} value={values.volume} onChange={v => set("volume", v)} />}
+  </Column>
+)}
+<Button onClick={save} disabled={!changed}>Save</Button>
+{showSaved && !changed && <Text>Saved</Text>}

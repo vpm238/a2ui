@@ -1,0 +1,282 @@
+{
+  "script": "\nfunction fewer(data, context) {\n  const item = data.items.find(i => i.id === context.id)\n  if (item) item.qty -= 1\n  data.items = data.items.filter(i => i.qty > 0)\n}\nfunction more(data, context) {\n  const item = data.items.find(i => i.id === context.id)\n  if (item) item.qty += 1\n}\nfunction apply(data) {\n  data.applied = data.code.trim() === \"SAVE10\"\n  data.codeError = data.applied ? \"\" : \"Invalid code\"\n}\nfunction derive(data) {\n  for (const i of data.items) i.line = i.price * i.qty\n  data.subtotal = data.items.reduce((s, i) => s + i.line, 0)\n  data.discount = data.applied ? Math.round(data.subtotal * 10) / 100 : 0\n  data.total = Math.round((data.subtotal - data.discount) * 100) / 100\n  data.empty = data.items.length === 0\n}\n",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["title", "emptyText", "content"]
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": "Cart",
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "emptyText",
+            "component": "Text",
+            "text": "Your cart is empty",
+            "visible": {
+              "@path": "/empty"
+            }
+          },
+          {
+            "id": "content",
+            "component": "Column",
+            "children": ["list", "codeRow", "subRow", "discRow", "totalRow", "checkout"],
+            "visible": {
+              "@call": "not",
+              "args": {
+                "value": {
+                  "@path": "/empty"
+                }
+              }
+            }
+          },
+          {
+            "id": "list",
+            "component": "Column",
+            "children": {
+              "path": "/items",
+              "componentId": "item"
+            }
+          },
+          {
+            "id": "item",
+            "component": "Card",
+            "title": {
+              "@path": "name"
+            },
+            "children": ["controls"]
+          },
+          {
+            "id": "controls",
+            "component": "Row",
+            "children": ["fewer", "qty", "more", "line"],
+            "align": "center",
+            "spacing": "small"
+          },
+          {
+            "id": "fewer",
+            "component": "Button",
+            "labelText": "Fewer",
+            "action": {
+              "event": {
+                "name": "fewer",
+                "context": {
+                  "id": {
+                    "@path": "id"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "qty",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "${qty}"
+              }
+            }
+          },
+          {
+            "id": "more",
+            "component": "Button",
+            "labelText": "More",
+            "action": {
+              "event": {
+                "name": "more",
+                "context": {
+                  "id": {
+                    "@path": "id"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "line",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {
+                "value": {
+                  "@path": "line"
+                },
+                "currency": "USD"
+              }
+            }
+          },
+          {
+            "id": "codeRow",
+            "component": "Row",
+            "children": ["code", "apply"],
+            "align": "center",
+            "spacing": "small"
+          },
+          {
+            "id": "code",
+            "component": "TextField",
+            "label": "Code",
+            "value": {
+              "@path": "/code"
+            },
+            "errorText": {
+              "@path": "/codeError"
+            }
+          },
+          {
+            "id": "apply",
+            "component": "Button",
+            "labelText": "Apply",
+            "action": {
+              "event": {
+                "name": "apply"
+              }
+            }
+          },
+          {
+            "id": "subRow",
+            "component": "Row",
+            "children": ["subRow_children_0", "subRow_children_1"],
+            "justify": "spaceBetween"
+          },
+          {
+            "id": "subRow_children_0",
+            "component": "Text",
+            "text": "Subtotal"
+          },
+          {
+            "id": "subRow_children_1",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {
+                "value": {
+                  "@path": "/subtotal"
+                },
+                "currency": "USD"
+              }
+            }
+          },
+          {
+            "id": "discRow",
+            "component": "Row",
+            "children": ["discRow_children_0", "discRow_children_1"],
+            "justify": "spaceBetween",
+            "visible": {
+              "@call": "compare",
+              "args": {
+                "a": {
+                  "@path": "/discount"
+                },
+                "b": 0,
+                "op": "gt"
+              }
+            }
+          },
+          {
+            "id": "discRow_children_0",
+            "component": "Text",
+            "text": "Discount"
+          },
+          {
+            "id": "discRow_children_1",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {
+                "value": {
+                  "@path": "/discount"
+                },
+                "currency": "USD"
+              }
+            }
+          },
+          {
+            "id": "totalRow",
+            "component": "Row",
+            "children": ["totalRow_children_0", "totalRow_children_1"],
+            "justify": "spaceBetween"
+          },
+          {
+            "id": "totalRow_children_0",
+            "component": "Text",
+            "text": "Total",
+            "textStyle": "sys-typescale-title"
+          },
+          {
+            "id": "totalRow_children_1",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {
+                "value": {
+                  "@path": "/total"
+                },
+                "currency": "USD"
+              }
+            },
+            "textStyle": "sys-typescale-title"
+          },
+          {
+            "id": "checkout",
+            "component": "Button",
+            "labelText": "Checkout",
+            "configuration": "filled",
+            "action": {
+              "event": {
+                "name": "checkout",
+                "context": {
+                  "total": {
+                    "@path": "/total"
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "dataModel": {
+          "items": [
+            {
+              "id": "mug",
+              "name": "Mug",
+              "price": 12,
+              "qty": 2,
+              "line": 24
+            },
+            {
+              "id": "poster",
+              "name": "Poster",
+              "price": 20,
+              "qty": 1,
+              "line": 20
+            },
+            {
+              "id": "pen",
+              "name": "Pen",
+              "price": 3,
+              "qty": 4,
+              "line": 12
+            }
+          ],
+          "code": "",
+          "applied": false,
+          "codeError": "",
+          "subtotal": 56,
+          "discount": 0,
+          "total": 56,
+          "empty": false
+        }
+      }
+    }
+  ]
+}

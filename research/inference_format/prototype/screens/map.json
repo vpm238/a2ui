@@ -1,0 +1,58 @@
+{
+  "script": null,
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["title", "globe", "chosen"],
+            "spacing": "small",
+            "padding": "compact"
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "${/flight/from} to ${/flight/to}"
+              }
+            },
+            "textStyle": "sys-typescale-title"
+          },
+          {
+            "id": "globe",
+            "component": "Frame",
+            "html": "\n<style>\ncanvas { display: block; width: 100%; height: 420px; touch-action: none; cursor: grab; border-radius: 10px; }\ncanvas:active { cursor: grabbing; }\ncanvas:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }\n</style>\n<canvas id=\"globe\" tabindex=\"0\" role=\"application\" aria-label=\"Globe with the flight. Arrow keys turn it. Enter selects the next stop.\"></canvas>\n<script>\nconst canvas = document.getElementById('globe')\nconst ctx = canvas.getContext('2d')\nconst rad = Math.PI / 180\nlet stops = frame.data || []\nlet selected = 'Lisbon'\nlet lon0 = -62, lat0 = 30\nlet drag = null\nlet w = 0, h = 0, r = 0\n\nconst vec = (lat, lon) => [\n  Math.cos(lat * rad) * Math.cos(lon * rad),\n  Math.cos(lat * rad) * Math.sin(lon * rad),\n  Math.sin(lat * rad)\n]\n\nfunction project(v) {\n  const l = lon0 * rad, p = lat0 * rad\n  const a = v[0] * Math.cos(l) + v[1] * Math.sin(l)\n  const x = -v[0] * Math.sin(l) + v[1] * Math.cos(l)\n  const y = v[2] * Math.cos(p) - a * Math.sin(p)\n  const z = v[2] * Math.sin(p) + a * Math.cos(p)\n  return { x: w / 2 + r * x, y: h / 2 - r * y, front: z >= 0 }\n}\n\nfunction path(points, colour, width) {\n  ctx.beginPath()\n  let pen = false\n  for (const v of points) {\n    const q = project(v)\n    if (!q.front) { pen = false; continue }\n    if (pen) ctx.lineTo(q.x, q.y)\n    else ctx.moveTo(q.x, q.y)\n    pen = true\n  }\n  ctx.strokeStyle = colour\n  ctx.lineWidth = width\n  ctx.stroke()\n}\n\nfunction greatCircle(a, b) {\n  const u = vec(a.lat, a.lon), v = vec(b.lat, b.lon)\n  const dot = u[0] * v[0] + u[1] * v[1] + u[2] * v[2]\n  const angle = Math.acos(Math.max(-1, Math.min(1, dot)))\n  if (angle < 1e-6) return [u, v]\n  const points = []\n  for (let i = 0; i <= 96; i++) {\n    const t = i / 96\n    const s = Math.sin((1 - t) * angle) / Math.sin(angle)\n    const e = Math.sin(t * angle) / Math.sin(angle)\n    points.push([0, 1, 2].map(k => u[k] * s + v[k] * e))\n  }\n  return points\n}\n\nfunction draw() {\n  const css = getComputedStyle(document.documentElement)\n  const colour = name => css.getPropertyValue(name).trim()\n  const family = getComputedStyle(document.body).fontFamily\n  const ratio = window.devicePixelRatio || 1\n  w = canvas.clientWidth\n  h = canvas.clientHeight\n  r = Math.max(0, Math.min(w, h) / 2 - 12)\n  canvas.width = Math.round(w * ratio)\n  canvas.height = Math.round(h * ratio)\n  ctx.setTransform(ratio, 0, 0, ratio, 0, 0)\n  ctx.clearRect(0, 0, w, h)\n\n  ctx.beginPath()\n  ctx.arc(w / 2, h / 2, r, 0, 2 * Math.PI)\n  ctx.fillStyle = colour('--surface')\n  ctx.fill()\n  ctx.strokeStyle = colour('--soft')\n  ctx.lineWidth = 1\n  ctx.stroke()\n\n  for (let lat = -60; lat <= 60; lat += 30) {\n    const line = []\n    for (let lon = -180; lon <= 180; lon += 3) line.push(vec(lat, lon))\n    path(line, colour('--line'), 1)\n  }\n  for (let lon = -180; lon < 180; lon += 30) {\n    const line = []\n    for (let lat = -90; lat <= 90; lat += 3) line.push(vec(lat, lon))\n    path(line, colour('--line'), 1)\n  }\n\n  for (let i = 1; i < stops.length; i++) {\n    path(greatCircle(stops[i - 1], stops[i]), colour('--ink'), 2)\n  }\n\n  for (const stop of stops) {\n    const q = project(vec(stop.lat, stop.lon))\n    if (!q.front) continue\n    const on = stop.name === selected\n    ctx.beginPath()\n    ctx.arc(q.x, q.y, on ? 8 : 5, 0, 2 * Math.PI)\n    ctx.fillStyle = colour(on ? '--accent' : '--ink')\n    ctx.fill()\n    ctx.strokeStyle = colour('--surface')\n    ctx.lineWidth = 2\n    ctx.stroke()\n\n    ctx.font = (on ? '600 ' : '400 ') + '13px ' + family\n    const width = ctx.measureText(stop.name).width\n    const x = q.x + 12 + width > w ? q.x - 12 - width : q.x + 12\n    ctx.textBaseline = 'middle'\n    ctx.lineJoin = 'round'\n    ctx.lineWidth = 4\n    ctx.strokeText(stop.name, x, q.y - 10)\n    ctx.fillStyle = colour('--ink')\n    ctx.fillText(stop.name, x, q.y - 10)\n  }\n}\n\nfunction turn(dLon, dLat) {\n  lon0 = ((lon0 + dLon + 540) % 360) - 180\n  lat0 = Math.max(-85, Math.min(85, lat0 + dLat))\n  draw()\n}\n\nfunction choose(name) {\n  selected = name\n  draw()\n  frame.send(name)\n}\n\nfunction stopAt(px, py) {\n  let best = null, near = 24\n  for (const stop of stops) {\n    const q = project(vec(stop.lat, stop.lon))\n    const d = Math.hypot(q.x - px, q.y - py)\n    if (q.front && d < near) { best = stop; near = d }\n  }\n  return best\n}\n\ncanvas.addEventListener('pointerdown', e => {\n  drag = { x: e.clientX, y: e.clientY, startX: e.clientX, startY: e.clientY, moved: false }\n  canvas.setPointerCapture(e.pointerId)\n})\ncanvas.addEventListener('pointermove', e => {\n  if (!drag) return\n  if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 6) drag.moved = true\n  if (drag.moved && r > 0) {\n    const k = 1 / (r * rad)\n    turn(-(e.clientX - drag.x) * k, (e.clientY - drag.y) * k)\n  }\n  drag.x = e.clientX\n  drag.y = e.clientY\n})\ncanvas.addEventListener('pointerup', e => {\n  if (drag && !drag.moved) {\n    const box = canvas.getBoundingClientRect()\n    const stop = stopAt(e.clientX - box.left, e.clientY - box.top)\n    if (stop) choose(stop.name)\n  }\n  drag = null\n})\ncanvas.addEventListener('pointercancel', () => { drag = null })\n\ncanvas.addEventListener('keydown', e => {\n  const keys = { ArrowLeft: [-10, 0], ArrowRight: [10, 0], ArrowUp: [0, 10], ArrowDown: [0, -10] }\n  if (keys[e.key]) {\n    e.preventDefault()\n    turn(...keys[e.key])\n  } else if ((e.key === 'Enter' || e.key === ' ') && stops.length) {\n    e.preventDefault()\n    const next = (stops.findIndex(s => s.name === selected) + 1) % stops.length\n    const stop = stops[next]\n    lon0 = stop.lon\n    lat0 = stop.lat\n    choose(stop.name)\n  }\n})\n\nframe.onData = data => { stops = data || []; draw() }\nnew ResizeObserver(draw).observe(canvas)\nmatchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw)\ndraw()\n</script>\n",
+            "height": 420,
+            "data": {
+              "@path": "/stops"
+            },
+            "value": {
+              "@path": "/selected"
+            }
+          },
+          {
+            "id": "chosen",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "Selected: ${/selected}"
+              }
+            }
+          }
+        ],
+        "dataModel": {
+          "stops": [],
+          "selected": ""
+        }
+      }
+    }
+  ]
+}

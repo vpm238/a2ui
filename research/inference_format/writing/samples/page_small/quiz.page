@@ -1,0 +1,55 @@
+# Quiz
+
+<script>
+const questions = [
+  {q: "Capital of France?", options: ["Paris", "Rome", "Oslo"], answer: "Paris"},
+  {q: "2 + 3?", options: ["4", "5", "6"], answer: "5"},
+  {q: "Largest planet?", options: ["Mars", "Venus", "Jupiter"], answer: "Jupiter"}
+]
+const [index, setIndex] = useState(0)
+const [picked, setPicked] = useState(null)
+const [score, setScore] = useState(0)
+const [finished, setFinished] = useState(false)
+
+const current = questions[index]
+
+function answer(option) {
+  if (picked !== null) return
+  setPicked(option)
+  if (option === current.answer) setScore(score + 1)
+}
+
+function next() {
+  if (index + 1 >= questions.length) {
+    setFinished(true)
+  } else {
+    setIndex(index + 1)
+    setPicked(null)
+  }
+}
+
+function restart() {
+  setIndex(0)
+  setPicked(null)
+  setScore(0)
+  setFinished(false)
+}
+</script>
+
+{finished ? (
+  <Column spacing="medium">
+    <Text textStyle="sys-typescale-title">{`You got ${score} of ${questions.length}`}</Text>
+    <Button onClick={restart}>Try again</Button>
+  </Column>
+) : (
+  <Column spacing="medium">
+    <ProgressIndicator variant="linear" behavior="determinate" value={index / questions.length * 100} />
+    <Text>{`Question ${index + 1} of ${questions.length}`}</Text>
+    <Text textStyle="sys-typescale-title">{current.q}</Text>
+    {current.options.map(o => (
+      <Button key={o} configuration="outlined" onClick={() => answer(o)}>{o}</Button>
+    ))}
+    {picked !== null && <Text>{picked === current.answer ? "Correct" : "Wrong"}</Text>}
+    {picked !== null && <Button onClick={next}>Next</Button>}
+  </Column>
+)}

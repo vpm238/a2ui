@@ -1,0 +1,36 @@
+# Comments
+
+<script>
+const [comments, setComments] = useState([])
+const [liked, setLiked] = useState({})
+const [draft, setDraft] = useState("")
+const [posting, setPosting] = useState(false)
+
+useEffect(() => {
+  tools.getComments({}).then(list => setComments(prev => [...prev, ...list.filter(c => !prev.some(p => p.id === c.id))]))
+}, [])
+
+function like(id) {
+  if (liked[id]) return
+  setLiked(prev => ({...prev, [id]: true}))
+  setComments(prev => prev.map(c => c.id === id ? {...c, likes: c.likes + 1} : c))
+}
+
+async function post() {
+  const text = draft
+  setPosting(true)
+  const created = await tools.postComment({text})
+  setComments(prev => [created, ...prev.filter(c => c.id !== created.id)])
+  setDraft("")
+  setPosting(false)
+}
+</script>
+
+<TextField label="Comment" value={draft} onChange={setDraft} />
+<Button onClick={post} disabled={!draft.trim() || posting}>Post</Button>
+{comments.map(c => (
+  <Card key={c.id} title={c.author}>
+    <Text>{c.text}</Text>
+    <Button onClick={() => like(c.id)} disabled={!!liked[c.id]}>Like ({c.likes})</Button>
+  </Card>
+))}

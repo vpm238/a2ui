@@ -1,0 +1,17 @@
+<a2ui>
+root = Column([title, cities, question, answer])
+title = Text("Weather today", textStyle="sys-typescale-headline")
+cities = Row([seattle, portland], spacing="medium", align="stretch")
+seattle = Card(title="Seattle", children=[st, sc, sl, sr])
+st = Text("53°F", textStyle="sys-typescale-headline")
+sc = Text("Fog, then sun")
+sl = Text("Low 38°F")
+sr = Text("Rain 2%")
+portland = Card(title="Portland", children=[pt, pc, pl, pr])
+pt = Text("56°F", textStyle="sys-typescale-headline")
+pc = Text("Mostly sunny")
+pl = Text("Low 39°F")
+pr = Text("Rain 3%")
+question = Text("Which city wins?", textStyle="sys-typescale-title")
+answer = Text("Portland, by three degrees and more sun")
+</a2ui>

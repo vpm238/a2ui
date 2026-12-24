@@ -1,0 +1,332 @@
+{
+  "script": "\nfunction derive(data) {\n  const subtotal = data.items.reduce((s, i) => s + i.price * i.qty, 0)\n  data.subtotal = subtotal\n  data.discount = data.applied ? subtotal * 0.1 : 0\n  data.total = subtotal - data.discount\n}\nfunction change(data, id, delta) {\n  const item = data.items.find(i => i.id === id)\n  item.qty += delta\n  data.items = data.items.filter(i => i.qty > 0)\n}\nfunction fewer(data, context) {\n  change(data, context.id, -1)\n}\nfunction more(data, context) {\n  change(data, context.id, 1)\n}\nfunction apply(data) {\n  const ok = data.code.trim().toUpperCase() === \"SAVE10\"\n  data.applied = ok\n  data.invalid = !ok\n}\n",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["title", "itemList", "empty", "codeRow", "codeError", "summary"],
+            "spacing": "medium"
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": "Cart",
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "itemList",
+            "component": "Column",
+            "children": {
+              "path": "/items",
+              "componentId": "item"
+            },
+            "spacing": "small"
+          },
+          {
+            "id": "item",
+            "component": "Card",
+            "title": {
+              "@path": "name"
+            },
+            "children": ["controls", "lineTotal"]
+          },
+          {
+            "id": "controls",
+            "component": "Row",
+            "children": ["fewer", "qtyText", "more"],
+            "spacing": "small",
+            "align": "center"
+          },
+          {
+            "id": "fewer",
+            "component": "Button",
+            "labelText": "Fewer",
+            "action": {
+              "event": {
+                "name": "fewer",
+                "context": {
+                  "id": {
+                    "@path": "id"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "qtyText",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "${qty}"
+              }
+            }
+          },
+          {
+            "id": "more",
+            "component": "Button",
+            "labelText": "More",
+            "action": {
+              "event": {
+                "name": "more",
+                "context": {
+                  "id": {
+                    "@path": "id"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "lineTotal",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {
+                "value": {
+                  "@call": "multiply",
+                  "args": {
+                    "a": {
+                      "@path": "price"
+                    },
+                    "b": {
+                      "@path": "qty"
+                    }
+                  }
+                },
+                "currency": "USD"
+              }
+            },
+            "textStyle": "sys-typescale-title"
+          },
+          {
+            "id": "empty",
+            "component": "Text",
+            "text": "Your cart is empty",
+            "visible": {
+              "@call": "equals",
+              "args": {
+                "a": {
+                  "@call": "aggregate",
+                  "args": {
+                    "items": {
+                      "@path": "/items"
+                    },
+                    "op": "count"
+                  }
+                },
+                "b": 0
+              }
+            }
+          },
+          {
+            "id": "codeRow",
+            "component": "Row",
+            "children": ["code", "applyBtn"],
+            "align": "end",
+            "spacing": "small",
+            "visible": {
+              "@call": "not",
+              "args": {
+                "value": {
+                  "@call": "equals",
+                  "args": {
+                    "a": {
+                      "@call": "aggregate",
+                      "args": {
+                        "items": {
+                          "@path": "/items"
+                        },
+                        "op": "count"
+                      }
+                    },
+                    "b": 0
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "code",
+            "component": "TextField",
+            "label": "Code",
+            "value": {
+              "@path": "/code"
+            }
+          },
+          {
+            "id": "applyBtn",
+            "component": "Button",
+            "labelText": "Apply",
+            "action": {
+              "event": {
+                "name": "apply"
+              }
+            }
+          },
+          {
+            "id": "codeError",
+            "component": "Text",
+            "text": "Invalid code",
+            "visible": {
+              "@path": "/invalid"
+            }
+          },
+          {
+            "id": "summary",
+            "component": "Column",
+            "children": ["subRow", "discRow", "totalRow", "checkout"],
+            "spacing": "small",
+            "visible": {
+              "@call": "not",
+              "args": {
+                "value": {
+                  "@call": "equals",
+                  "args": {
+                    "a": {
+                      "@call": "aggregate",
+                      "args": {
+                        "items": {
+                          "@path": "/items"
+                        },
+                        "op": "count"
+                      }
+                    },
+                    "b": 0
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "subRow",
+            "component": "Row",
+            "children": ["subLabel", "subAmt"],
+            "justify": "spaceBetween"
+          },
+          {
+            "id": "subLabel",
+            "component": "Text",
+            "text": "Subtotal"
+          },
+          {
+            "id": "subAmt",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {
+                "value": {
+                  "@path": "/subtotal"
+                },
+                "currency": "USD"
+              }
+            }
+          },
+          {
+            "id": "discRow",
+            "component": "Row",
+            "children": ["discLabel", "discAmt"],
+            "justify": "spaceBetween",
+            "visible": {
+              "@path": "/applied"
+            }
+          },
+          {
+            "id": "discLabel",
+            "component": "Text",
+            "text": "Discount"
+          },
+          {
+            "id": "discAmt",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {
+                "value": {
+                  "@path": "/discount"
+                },
+                "currency": "USD"
+              }
+            }
+          },
+          {
+            "id": "totalRow",
+            "component": "Row",
+            "children": ["totalLabel", "totalAmt"],
+            "justify": "spaceBetween"
+          },
+          {
+            "id": "totalLabel",
+            "component": "Text",
+            "text": "Total",
+            "textStyle": "sys-typescale-title"
+          },
+          {
+            "id": "totalAmt",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {
+                "value": {
+                  "@path": "/total"
+                },
+                "currency": "USD"
+              }
+            },
+            "textStyle": "sys-typescale-title"
+          },
+          {
+            "id": "checkout",
+            "component": "Button",
+            "labelText": "Checkout",
+            "configuration": "filled",
+            "action": {
+              "event": {
+                "name": "checkout",
+                "context": {
+                  "total": {
+                    "@path": "/total"
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "dataModel": {
+          "items": [
+            {
+              "id": 1,
+              "name": "Mug",
+              "price": 12,
+              "qty": 2
+            },
+            {
+              "id": 2,
+              "name": "Poster",
+              "price": 20,
+              "qty": 1
+            },
+            {
+              "id": 3,
+              "name": "Pen",
+              "price": 3,
+              "qty": 4
+            }
+          ],
+          "code": "",
+          "applied": false,
+          "invalid": false,
+          "subtotal": 0,
+          "discount": 0,
+          "total": 0
+        }
+      }
+    }
+  ]
+}

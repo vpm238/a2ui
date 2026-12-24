@@ -1,0 +1,92 @@
+{
+  "script": null,
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["title", "balances", "who", "goes", "send"]
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": "Trip balances",
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "balances",
+            "component": "TripBalances",
+            "people": {
+              "@path": "/people"
+            }
+          },
+          {
+            "id": "who",
+            "component": "OptionSelector",
+            "label": "Remind",
+            "options": [
+              {
+                "label": "Bo",
+                "value": "Bo"
+              },
+              {
+                "label": "Cy",
+                "value": "Cy"
+              }
+            ],
+            "selectedValues": {
+              "@path": "/to"
+            }
+          },
+          {
+            "id": "goes",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "The reminder goes to ${/to/0}."
+              }
+            }
+          },
+          {
+            "id": "send",
+            "component": "Button",
+            "labelText": "Send reminder",
+            "action": {
+              "event": {
+                "name": "remind",
+                "context": {
+                  "to": {
+                    "@path": "/to/0"
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "dataModel": {
+          "people": [
+            {
+              "name": "Ana",
+              "amount": 170
+            },
+            {
+              "name": "Bo",
+              "amount": -40
+            },
+            {
+              "name": "Cy",
+              "amount": -130
+            }
+          ],
+          "to": ["Cy"]
+        }
+      }
+    }
+  ]
+}

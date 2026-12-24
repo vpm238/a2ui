@@ -1,0 +1,24 @@
+# Runs
+
+<script>
+const times = ["28:10", "27:55", "27:40", "27:05", "26:50", "26:30", "26:05", "25:40"]
+const [selected, setSelected] = useState(7)
+
+const toSeconds = t => {
+  const [m, s] = t.split(":").map(Number)
+  return m * 60 + s
+}
+const fmt = secs => `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`
+
+const saved = toSeconds(times[0]) - toSeconds(times[selected])
+</script>
+
+<Column spacing="medium">
+<Row spacing="small" overflow="wrap">
+{times.map((t, i) => (
+  <Button key={i} variant="toggle" selected={selected === i} onClick={() => setSelected(i)}>{`Run ${i + 1}`}</Button>
+))}
+</Row>
+<Text textStyle="sys-typescale-title">{`Run ${selected + 1} · ${times[selected]}`}</Text>
+<Text>{selected === 0 ? "First run" : `${fmt(saved)} faster`}</Text>
+</Column>

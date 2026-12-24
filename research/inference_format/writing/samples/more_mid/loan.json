@@ -1,0 +1,360 @@
+{
+  "script": null,
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": [
+              "amount",
+              "amountText",
+              "years",
+              "yearsText",
+              "rate",
+              "rateText",
+              "payLabel",
+              "pay",
+              "intLabel",
+              "interest"
+            ]
+          },
+          {
+            "id": "amount",
+            "component": "Slider",
+            "leadingText": "Amount",
+            "min": 1000,
+            "max": 50000,
+            "step": 500,
+            "value": {
+              "@path": "/amount"
+            }
+          },
+          {
+            "id": "amountText",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {
+                "value": {
+                  "@path": "/amount"
+                },
+                "currency": "USD"
+              }
+            }
+          },
+          {
+            "id": "years",
+            "component": "Slider",
+            "leadingText": "Years",
+            "min": 1,
+            "max": 10,
+            "step": 1,
+            "value": {
+              "@path": "/years"
+            }
+          },
+          {
+            "id": "yearsText",
+            "component": "Text",
+            "text": {
+              "@call": "select",
+              "args": {
+                "condition": {
+                  "@call": "equals",
+                  "args": {
+                    "a": {
+                      "@path": "/years"
+                    },
+                    "b": 1
+                  }
+                },
+                "then": "1 year",
+                "else": {
+                  "@call": "formatString",
+                  "args": {
+                    "value": "${/years} years"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "rate",
+            "component": "Slider",
+            "leadingText": "Rate",
+            "min": 0,
+            "max": 15,
+            "step": 0.1,
+            "value": {
+              "@path": "/rate"
+            }
+          },
+          {
+            "id": "rateText",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "${/rate}% a year"
+              }
+            }
+          },
+          {
+            "id": "payLabel",
+            "component": "Text",
+            "text": "Monthly payment",
+            "textStyle": "sys-typescale-label"
+          },
+          {
+            "id": "pay",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {
+                "value": {
+                  "@call": "select",
+                  "args": {
+                    "condition": {
+                      "@call": "equals",
+                      "args": {
+                        "a": {
+                          "@path": "/rate"
+                        },
+                        "b": 0
+                      }
+                    },
+                    "then": {
+                      "@call": "divide",
+                      "args": {
+                        "a": {
+                          "@path": "/amount"
+                        },
+                        "b": {
+                          "@call": "multiply",
+                          "args": {
+                            "a": {
+                              "@path": "/years"
+                            },
+                            "b": 12
+                          }
+                        }
+                      }
+                    },
+                    "else": {
+                      "@call": "divide",
+                      "args": {
+                        "a": {
+                          "@call": "multiply",
+                          "args": {
+                            "a": {
+                              "@path": "/amount"
+                            },
+                            "b": {
+                              "@call": "divide",
+                              "args": {
+                                "a": {
+                                  "@path": "/rate"
+                                },
+                                "b": 1200
+                              }
+                            }
+                          }
+                        },
+                        "b": {
+                          "@call": "subtract",
+                          "args": {
+                            "a": 1,
+                            "b": {
+                              "@call": "power",
+                              "args": {
+                                "base": {
+                                  "@call": "add",
+                                  "args": {
+                                    "a": 1,
+                                    "b": {
+                                      "@call": "divide",
+                                      "args": {
+                                        "a": {
+                                          "@path": "/rate"
+                                        },
+                                        "b": 1200
+                                      }
+                                    }
+                                  }
+                                },
+                                "exponent": {
+                                  "@call": "multiply",
+                                  "args": {
+                                    "a": -1,
+                                    "b": {
+                                      "@call": "multiply",
+                                      "args": {
+                                        "a": {
+                                          "@path": "/years"
+                                        },
+                                        "b": 12
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "currency": "USD"
+              }
+            },
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "intLabel",
+            "component": "Text",
+            "text": "Total interest",
+            "textStyle": "sys-typescale-label"
+          },
+          {
+            "id": "interest",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {
+                "value": {
+                  "@call": "subtract",
+                  "args": {
+                    "a": {
+                      "@call": "multiply",
+                      "args": {
+                        "a": {
+                          "@call": "select",
+                          "args": {
+                            "condition": {
+                              "@call": "equals",
+                              "args": {
+                                "a": {
+                                  "@path": "/rate"
+                                },
+                                "b": 0
+                              }
+                            },
+                            "then": {
+                              "@call": "divide",
+                              "args": {
+                                "a": {
+                                  "@path": "/amount"
+                                },
+                                "b": {
+                                  "@call": "multiply",
+                                  "args": {
+                                    "a": {
+                                      "@path": "/years"
+                                    },
+                                    "b": 12
+                                  }
+                                }
+                              }
+                            },
+                            "else": {
+                              "@call": "divide",
+                              "args": {
+                                "a": {
+                                  "@call": "multiply",
+                                  "args": {
+                                    "a": {
+                                      "@path": "/amount"
+                                    },
+                                    "b": {
+                                      "@call": "divide",
+                                      "args": {
+                                        "a": {
+                                          "@path": "/rate"
+                                        },
+                                        "b": 1200
+                                      }
+                                    }
+                                  }
+                                },
+                                "b": {
+                                  "@call": "subtract",
+                                  "args": {
+                                    "a": 1,
+                                    "b": {
+                                      "@call": "power",
+                                      "args": {
+                                        "base": {
+                                          "@call": "add",
+                                          "args": {
+                                            "a": 1,
+                                            "b": {
+                                              "@call": "divide",
+                                              "args": {
+                                                "a": {
+                                                  "@path": "/rate"
+                                                },
+                                                "b": 1200
+                                              }
+                                            }
+                                          }
+                                        },
+                                        "exponent": {
+                                          "@call": "multiply",
+                                          "args": {
+                                            "a": -1,
+                                            "b": {
+                                              "@call": "multiply",
+                                              "args": {
+                                                "a": {
+                                                  "@path": "/years"
+                                                },
+                                                "b": 12
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "b": {
+                          "@call": "multiply",
+                          "args": {
+                            "a": {
+                              "@path": "/years"
+                            },
+                            "b": 12
+                          }
+                        }
+                      }
+                    },
+                    "b": {
+                      "@path": "/amount"
+                    }
+                  }
+                },
+                "currency": "USD"
+              }
+            },
+            "textStyle": "sys-typescale-title"
+          }
+        ],
+        "dataModel": {
+          "amount": 10000,
+          "years": 5,
+          "rate": 6
+        }
+      }
+    }
+  ]
+}

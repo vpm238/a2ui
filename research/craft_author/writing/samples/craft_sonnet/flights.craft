@@ -1,0 +1,21 @@
+import core;
+import js;
+
+widget root { to: "Oslo", directOnly: false } = Column(gap: 12, children: [
+  TextField(label: "To", value: state.to, onChange: set state.to = event.value),
+  Button(
+    children: switch data.loading { true: "Searching", default: "Search" },
+    disabled: orElse(value: data.loading, otherwise: false),
+    onClick: event "run" {do: "search", to: state.to},
+  ),
+  Checkbox(label: "Direct only", checked: state.directOnly, onChange: set state.directOnly = event.value),
+  ...if data.empty: Text(children: "No flights found"),
+  ...for f in data.flights: ...if or(a: not(value: state.directOnly), b: equals(a: f.stops, b: 0)): Card(
+    title: f.airline,
+    onClick: event "book" {id: f.id},
+    children: [
+      Text(children: js::currency(a: f.price, b: "USD"), bold: true),
+      Text(children: f.stopsText),
+    ],
+  ),
+]);

@@ -1,0 +1,154 @@
+{
+  "script": null,
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["slider", "month", "bearing", "side"]
+          },
+          {
+            "id": "slider",
+            "component": "Slider",
+            "leadingText": "Month",
+            "min": 1,
+            "max": 12,
+            "step": 1,
+            "value": {
+              "@path": "/month"
+            }
+          },
+          {
+            "id": "month",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "Month ${/month}"
+              }
+            }
+          },
+          {
+            "id": "bearing",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "${round(value: add(a: 270, b: multiply(a: 34, b: sine(angle: multiply(a: 0.5235987755982988, b: subtract(a: ${/month}, b: 3))))))}\u00b0"
+              }
+            },
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "side",
+            "component": "Text",
+            "text": {
+              "@call": "select",
+              "args": {
+                "condition": {
+                  "@call": "equals",
+                  "args": {
+                    "a": {
+                      "@call": "round",
+                      "args": {
+                        "value": {
+                          "@call": "add",
+                          "args": {
+                            "a": 270,
+                            "b": {
+                              "@call": "multiply",
+                              "args": {
+                                "a": 34,
+                                "b": {
+                                  "@call": "sine",
+                                  "args": {
+                                    "angle": {
+                                      "@call": "multiply",
+                                      "args": {
+                                        "a": 0.5235987755982988,
+                                        "b": {
+                                          "@call": "subtract",
+                                          "args": {
+                                            "a": {
+                                              "@path": "/month"
+                                            },
+                                            "b": 3
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "decimals": 6
+                      }
+                    },
+                    "b": 270
+                  }
+                },
+                "then": "Due west",
+                "else": {
+                  "@call": "select",
+                  "args": {
+                    "condition": {
+                      "@call": "compare",
+                      "args": {
+                        "a": {
+                          "@call": "add",
+                          "args": {
+                            "a": 270,
+                            "b": {
+                              "@call": "multiply",
+                              "args": {
+                                "a": 34,
+                                "b": {
+                                  "@call": "sine",
+                                  "args": {
+                                    "angle": {
+                                      "@call": "multiply",
+                                      "args": {
+                                        "a": 0.5235987755982988,
+                                        "b": {
+                                          "@call": "subtract",
+                                          "args": {
+                                            "a": {
+                                              "@path": "/month"
+                                            },
+                                            "b": 3
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "b": 270,
+                        "op": "gt"
+                      }
+                    },
+                    "then": "North of west",
+                    "else": "South of west"
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "dataModel": {
+          "month": 6
+        }
+      }
+    }
+  ]
+}

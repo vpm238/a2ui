@@ -1,0 +1,58 @@
+<a2ui>
+$/items = [{id: 1, name: "Mug", price: 12, qty: 2}, {id: 2, name: "Poster", price: 20, qty: 1}, {id: 3, name: "Pen", price: 3, qty: 4}]
+$/code = ""
+$/applied = false
+$/invalid = false
+$/subtotal = 0
+$/discount = 0
+$/total = 0
+root = Column([title, itemList, empty, codeRow, codeError, summary], spacing="medium")
+title = Text("Cart", textStyle="sys-typescale-headline")
+itemList = Column(_template($/items, item), spacing="small")
+item = Card(title=$name, children=[controls, lineTotal])
+controls = Row([fewer, qtyText, more], spacing="small", align="center")
+fewer = Button(labelText="Fewer", action=Event("fewer", {id: $id}))
+qtyText = Text(formatString("${qty}"))
+more = Button(labelText="More", action=Event("more", {id: $id}))
+lineTotal = Text(formatCurrency(multiply($price, $qty), "USD"), textStyle="sys-typescale-title")
+empty = Text("Your cart is empty", visible=equals(aggregate($/items, "count"), 0))
+codeRow = Row([code, applyBtn], align="end", spacing="small", visible=not(equals(aggregate($/items, "count"), 0)))
+code = TextField(label="Code", value=$/code)
+applyBtn = Button(labelText="Apply", action=Event("apply"))
+codeError = Text("Invalid code", visible=$/invalid)
+summary = Column([subRow, discRow, totalRow, checkout], spacing="small", visible=not(equals(aggregate($/items, "count"), 0)))
+subRow = Row([subLabel, subAmt], justify="spaceBetween")
+subLabel = Text("Subtotal")
+subAmt = Text(formatCurrency($/subtotal, "USD"))
+discRow = Row([discLabel, discAmt], justify="spaceBetween", visible=$/applied)
+discLabel = Text("Discount")
+discAmt = Text(formatCurrency($/discount, "USD"))
+totalRow = Row([totalLabel, totalAmt], justify="spaceBetween")
+totalLabel = Text("Total", textStyle="sys-typescale-title")
+totalAmt = Text(formatCurrency($/total, "USD"), textStyle="sys-typescale-title")
+checkout = Button(labelText="Checkout", configuration="filled", action=Event("checkout", {total: $/total}))
+</a2ui>
+<script>
+function derive(data) {
+  const subtotal = data.items.reduce((s, i) => s + i.price * i.qty, 0)
+  data.subtotal = subtotal
+  data.discount = data.applied ? subtotal * 0.1 : 0
+  data.total = subtotal - data.discount
+}
+function change(data, id, delta) {
+  const item = data.items.find(i => i.id === id)
+  item.qty += delta
+  data.items = data.items.filter(i => i.qty > 0)
+}
+function fewer(data, context) {
+  change(data, context.id, -1)
+}
+function more(data, context) {
+  change(data, context.id, 1)
+}
+function apply(data) {
+  const ok = data.code.trim().toUpperCase() === "SAVE10"
+  data.applied = ok
+  data.invalid = !ok
+}
+</script>

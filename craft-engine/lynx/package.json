@@ -1,0 +1,27 @@
+{
+  "name": "craft-lynx",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Craft templates in ReactLynx, drawn with Lynx's own elements",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": "./src/index.js",
+  "scripts": {
+    "build": "rspeedy build",
+    "test": "npm run build && node --test test/*.test.mjs"
+  },
+  "peerDependencies": {
+    "@lynx-js/react": ">=0.130.1"
+  },
+  "devDependencies": {
+    "@lynx-js/lynx-core": "0.1.4",
+    "@lynx-js/react": "0.130.1",
+    "@lynx-js/react-rsbuild-plugin": "0.22.9",
+    "@lynx-js/rspeedy": "0.19.5",
+    "@lynx-js/types": "4.5.0",
+    "@lynx-js/web-core": "0.31.0",
+    "@types/react": "^18",
+    "playwright": "1.63.0",
+    "tslib": "^2.5.0"
+  }
+}

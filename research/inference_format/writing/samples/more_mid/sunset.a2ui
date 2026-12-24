@@ -1,0 +1,8 @@
+<a2ui>
+$/month = 6
+root = Column([slider, month, bearing, side])
+slider = Slider(leadingText="Month", min=1, max=12, step=1, value=$/month)
+month = Text(formatString("Month ${/month}"))
+bearing = Text(formatString("${round(value: add(a: 270, b: multiply(a: 34, b: sine(angle: multiply(a: 0.5235987755982988, b: subtract(a: ${/month}, b: 3))))))}°"), textStyle="sys-typescale-headline")
+side = Text(select(equals(round(add(270, multiply(34, sine(multiply(0.5235987755982988, subtract($/month, 3))))), 6), 270), "Due west", select(compare(add(270, multiply(34, sine(multiply(0.5235987755982988, subtract($/month, 3))))), 270, "gt"), "North of west", "South of west")))
+</a2ui>

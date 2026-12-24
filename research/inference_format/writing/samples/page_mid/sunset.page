@@ -1,0 +1,13 @@
+# Sunset through the year
+
+<script>
+const [month, setMonth] = useState(6)
+const bearing = 270 + 34 * Math.sin(2 * Math.PI * (month - 3) / 12)
+const rounded = Math.round(bearing)
+const season = rounded > 270 ? "North of west" : rounded < 270 ? "South of west" : "Due west"
+</script>
+
+<Slider leadingText="Month" min={1} max={12} step={1} value={month} onChange={setMonth} />
+<Text>Month {month}</Text>
+<Text textStyle="sys-typescale-headline">{rounded}°</Text>
+<Text>{season}</Text>

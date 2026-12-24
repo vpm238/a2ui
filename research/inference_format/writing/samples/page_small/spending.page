@@ -1,0 +1,43 @@
+# Spending
+
+<script>
+const [month, setMonth] = useState("December")
+const [rows, setRows] = useState(null)
+
+async function load(m) {
+  setRows(null)
+  const data = await tools.getSpending({month: m})
+  setRows(data)
+}
+
+useEffect(() => {
+  load(month)
+}, [month])
+
+const total = rows ? rows.reduce((sum, r) => sum + r.amount, 0) : 0
+const sorted = rows ? [...rows].sort((a, b) => b.amount - a.amount) : []
+const share = amount => total === 0 ? 0 : Math.round(amount / total * 100)
+</script>
+
+<Column spacing="medium">
+<Text>Month</Text>
+<SegmentedButton
+  options={[{labelText: "November", value: "November"}, {labelText: "December", value: "December"}]}
+  value={month}
+  onChange={setMonth}
+/>
+
+{rows === null ? (
+  <Text>Loading</Text>
+) : (
+  <Column spacing="small">
+    <Text textStyle="sys-typescale-headline">{currency(total, "USD")}</Text>
+    {sorted.map(r => (
+      <Row key={r.category} justify="spaceBetween">
+        <Text>{r.category}</Text>
+        <Text>{`${currency(r.amount, "USD")} · ${share(r.amount)}%`}</Text>
+      </Row>
+    ))}
+  </Column>
+)}
+</Column>

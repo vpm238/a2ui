@@ -1,0 +1,43 @@
+// Copyright 2024 Google LLC
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     https://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+// A seat map from another company. It may use only the core blocks, and send only `tap`.
+import core;
+import lists;
+
+widget Seat = Button(
+  variant: "text",
+  label: concat(a: "Seat ", b: args.seat.id),
+  onPressed: switch args.seat.taken { true: absent, default: event "tap" {value: args.seat.id} },
+  child: Box(
+    width: 34, height: 36, cornerRadius: 7,
+    color: switch args.seat.taken {
+      true: "#FFD6D3D1",
+      default: switch contains(list: args.picked, value: args.seat.id) { true: "#FF1D4ED8", default: "#FFDBEAFE" },
+    },
+    child: Column(crossAxisAlignment: "center", mainAxisAlignment: "center", children: [
+      Text(text: args.seat.letter, variant: "label", color: switch contains(list: args.picked, value: args.seat.id) { true: "#FFFFFFFF", default: "#FF1E293B" }),
+      Text(text: concat(a: "$", b: args.seat.price), variant: "caption", color: switch contains(list: args.picked, value: args.seat.id) { true: "#FFFFFFFF", default: "#FF475569" }),
+    ]),
+  ),
+);
+
+export widget AcmeSeatMap = Column(gap: 6, crossAxisAlignment: "center", children: [
+  ...for r in lists::group(items: args.seats, field: "row"): Row(gap: 4, crossAxisAlignment: "center", children: [
+    ...for s in r.items: Row(gap: 4, crossAxisAlignment: "center", children: [
+      ...if equals(a: s.letter, b: "D"): Box(width: 26, child: Text(text: r.name, variant: "caption")),
+      Seat(seat: s, picked: args.picked),
+    ]),
+  ]),
+]);

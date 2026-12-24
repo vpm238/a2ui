@@ -1,0 +1,120 @@
+{
+  "script": "\nfunction derive(data) {\n  const s = data.saved\n  const dirty = data.notifications !== s.notifications || data.email !== s.email || data.sound !== s.sound || data.volume !== s.volume\n  data.dirty = dirty\n  if (dirty) data.justSaved = false\n}\nfunction save(data) {\n  data.saved = {notifications: data.notifications, email: data.email, sound: data.sound, volume: data.volume}\n  data.justSaved = true\n  send(\"save\", {...data.saved})\n}\n",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["title", "notif", "email", "sound", "volume", "save", "savedText"],
+            "spacing": "medium"
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": "Notification settings",
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "notif",
+            "component": "Switch",
+            "label": "Notifications",
+            "checked": {
+              "@path": "/notifications"
+            }
+          },
+          {
+            "id": "email",
+            "component": "Switch",
+            "label": "Email",
+            "checked": {
+              "@path": "/email"
+            },
+            "visible": {
+              "@path": "/notifications"
+            }
+          },
+          {
+            "id": "sound",
+            "component": "Switch",
+            "label": "Sound",
+            "checked": {
+              "@path": "/sound"
+            },
+            "visible": {
+              "@path": "/notifications"
+            }
+          },
+          {
+            "id": "volume",
+            "component": "Slider",
+            "leadingText": "Volume",
+            "value": {
+              "@path": "/volume"
+            },
+            "min": 0,
+            "max": 10,
+            "step": 1,
+            "visible": {
+              "@call": "and",
+              "args": {
+                "values": [
+                  {
+                    "@path": "/notifications"
+                  },
+                  {
+                    "@path": "/sound"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "save",
+            "component": "Button",
+            "labelText": "Save",
+            "disabled": {
+              "@call": "not",
+              "args": {
+                "value": {
+                  "@path": "/dirty"
+                }
+              }
+            },
+            "action": {
+              "event": {
+                "name": "save"
+              }
+            }
+          },
+          {
+            "id": "savedText",
+            "component": "Text",
+            "text": "Saved",
+            "visible": {
+              "@path": "/justSaved"
+            }
+          }
+        ],
+        "dataModel": {
+          "notifications": true,
+          "email": true,
+          "sound": false,
+          "volume": 5,
+          "saved": {
+            "notifications": true,
+            "email": true,
+            "sound": false,
+            "volume": 5
+          },
+          "dirty": false,
+          "justSaved": false
+        }
+      }
+    }
+  ]
+}

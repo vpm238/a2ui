@@ -1,0 +1,31 @@
+<script>
+const [email, setEmail] = useState("")
+const [password, setPassword] = useState("")
+const [agreed, setAgreed] = useState(false)
+const [sent, setSent] = useState(false)
+const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+const passwordOk = password.length >= 8
+const ready = emailOk && passwordOk && agreed
+
+function create() {
+  if (!ready) return
+  send("signup", {email})
+  setSent(true)
+}
+</script>
+
+{sent && (
+  <Column gap={8}>
+    <Text size="title">Check your inbox</Text>
+    <Text>{email}</Text>
+  </Column>
+)}
+{!sent && (
+  <Column gap={12}>
+    <Text size="title">Sign up</Text>
+    <TextField label="Email" type="email" value={email} onChange={setEmail} error={email && !emailOk ? "Enter a valid email" : ""} />
+    <TextField label="Password" type="password" value={password} onChange={setPassword} error={password && !passwordOk ? "Use at least 8 characters" : ""} />
+    <Checkbox label="I agree to the terms" checked={agreed} onChange={setAgreed} />
+    <Button kind="primary" onClick={create} disabled={!ready}>Create account</Button>
+  </Column>
+)}

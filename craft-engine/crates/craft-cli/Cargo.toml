@@ -1,0 +1,17 @@
+[package]
+name = "craft-cli"
+description = "Checks Craft templates, and compiles them for the engine's player"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "craft"
+path = "src/main.rs"
+
+[dependencies]
+craft-core = { path = "../craft-core" }
+
+[lints]
+workspace = true

@@ -1,0 +1,1 @@
+An action is only one Event or one function, so the button cannot both send "signup" and switch to the "Check your inbox" view.

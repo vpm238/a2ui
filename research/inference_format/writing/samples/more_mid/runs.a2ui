@@ -1,0 +1,17 @@
+<a2ui>
+$/sel = 8
+$/title = "Run 8 · 25:40"
+$/diff = "2:30 faster"
+root = Column([buttons, title, diff])
+buttons = Row([r1, r2, r3, r4, r5, r6, r7, r8], overflow="wrap", spacing="small")
+title = Text($/title, textStyle="sys-typescale-headline")
+diff = Text($/diff)
+r1 = Button(variant="toggle", labelText="Run 1", selected=equals($/sel, 1), action=doAll([setValue("/sel", 1), setValue("/title", "Run 1 · 28:10"), setValue("/diff", "First run")]))
+r2 = Button(variant="toggle", labelText="Run 2", selected=equals($/sel, 2), action=doAll([setValue("/sel", 2), setValue("/title", "Run 2 · 27:55"), setValue("/diff", "0:15 faster")]))
+r3 = Button(variant="toggle", labelText="Run 3", selected=equals($/sel, 3), action=doAll([setValue("/sel", 3), setValue("/title", "Run 3 · 27:40"), setValue("/diff", "0:30 faster")]))
+r4 = Button(variant="toggle", labelText="Run 4", selected=equals($/sel, 4), action=doAll([setValue("/sel", 4), setValue("/title", "Run 4 · 27:05"), setValue("/diff", "1:05 faster")]))
+r5 = Button(variant="toggle", labelText="Run 5", selected=equals($/sel, 5), action=doAll([setValue("/sel", 5), setValue("/title", "Run 5 · 26:50"), setValue("/diff", "1:20 faster")]))
+r6 = Button(variant="toggle", labelText="Run 6", selected=equals($/sel, 6), action=doAll([setValue("/sel", 6), setValue("/title", "Run 6 · 26:30"), setValue("/diff", "1:40 faster")]))
+r7 = Button(variant="toggle", labelText="Run 7", selected=equals($/sel, 7), action=doAll([setValue("/sel", 7), setValue("/title", "Run 7 · 26:05"), setValue("/diff", "2:05 faster")]))
+r8 = Button(variant="toggle", labelText="Run 8", selected=equals($/sel, 8), action=doAll([setValue("/sel", 8), setValue("/title", "Run 8 · 25:40"), setValue("/diff", "2:30 faster")]))
+</a2ui>

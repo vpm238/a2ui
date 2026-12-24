@@ -1,0 +1,10 @@
+target/
+node_modules/
+build/
+.gradle/
+.kotlin/
+.dart_tool/
+.build/
+pubspec.lock
+*.wasm
+.lake/

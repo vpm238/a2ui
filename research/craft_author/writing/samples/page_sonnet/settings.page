@@ -1,0 +1,30 @@
+# Notification settings
+
+<script>
+const [current, setCurrent] = useState({notifications: true, email: true, sound: false, volume: 5})
+const [saved, setSaved] = useState({notifications: true, email: true, sound: false, volume: 5})
+const [showSaved, setShowSaved] = useState(false)
+const changed = Object.keys(current).some(k => current[k] !== saved[k])
+
+function set(key, value) {
+  setCurrent({...current, [key]: value})
+  setShowSaved(false)
+}
+
+function save() {
+  send("save", current)
+  setSaved(current)
+  setShowSaved(true)
+}
+</script>
+
+<Switch label="Notifications" checked={current.notifications} onChange={v => set("notifications", v)} />
+{current.notifications && (
+  <Column gap={12}>
+    <Switch label="Email" checked={current.email} onChange={v => set("email", v)} />
+    <Switch label="Sound" checked={current.sound} onChange={v => set("sound", v)} />
+    {current.sound && <Slider label="Volume" min={0} max={10} step={1} value={current.volume} onChange={v => set("volume", v)} />}
+  </Column>
+)}
+<Button kind="primary" onClick={save} disabled={!changed}>Save</Button>
+{showSaved && <Text color="green">Saved</Text>}

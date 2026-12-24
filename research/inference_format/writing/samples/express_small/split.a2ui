@@ -1,0 +1,55 @@
+<a2ui>
+$/costs = [{id: 1, name: "Hotel", amount: 300, paidBy: "Ana"}, {id: 2, name: "Dinner", amount: 90, paidBy: "Bo"}]
+$/what = ""
+$/amount = ""
+$/paidBy = "Ana"
+$/settle = [{from: "Cy", to: "Ana", amount: 130}, {from: "Bo", to: "Ana", amount: 40}]
+$/settled = false
+root = Column([costList, form, settleTitle, settleList, allSettled], spacing="medium")
+costList = Column(_template($/costs, cost), spacing="small")
+cost = Card(title=$name, children=[costInfo, removeBtn])
+costInfo = Text(formatString("${formatCurrency(value: ${amount}, currency: 'USD')} · paid by ${paidBy}"))
+removeBtn = Button(labelText="Remove", action=Event("remove", {id: $id}))
+form = Column([whatField, amountField, paidField, addBtn], spacing="small")
+whatField = TextField(label="What", value=$/what)
+amountField = TextField(label="Amount", type="number", value=$/amount)
+paidField = RadioButton(label="Paid by", options=[{label: "Ana", value: "Ana"}, {label: "Bo", value: "Bo"}, {label: "Cy", value: "Cy"}], value=$/paidBy)
+addBtn = Button(labelText="Add", action=Event("add"))
+settleTitle = Text("Settle up", textStyle="sys-typescale-title")
+settleList = Column(_template($/settle, pay), spacing="extra-small", visible=not($/settled))
+pay = Text(formatString("${from} pays ${to} ${formatCurrency(value: ${amount}, currency: 'USD', decimals: 2)}"))
+allSettled = Text("All settled", visible=$/settled)
+</a2ui>
+<script>
+const PEOPLE = ["Ana", "Bo", "Cy"]
+function derive(data) {
+  const total = data.costs.reduce((s, c) => s + c.amount, 0)
+  const share = total / PEOPLE.length
+  const balance = {}
+  PEOPLE.forEach(p => { balance[p] = -share })
+  data.costs.forEach(c => { balance[c.paidBy] += c.amount })
+  const owed = PEOPLE.filter(p => balance[p] > 0.005).map(p => ({name: p, amount: balance[p]})).sort((a, b) => b.amount - a.amount)
+  const owes = PEOPLE.filter(p => balance[p] < -0.005).map(p => ({name: p, amount: -balance[p]})).sort((a, b) => b.amount - a.amount)
+  const out = []
+  let i = 0
+  let j = 0
+  while (i < owes.length && j < owed.length) {
+    const pay = Math.min(owes[i].amount, owed[j].amount)
+    out.push({from: owes[i].name, to: owed[j].name, amount: Math.round(pay * 100) / 100})
+    owes[i].amount -= pay
+    owed[j].amount -= pay
+    if (owes[i].amount < 0.005) i++
+    if (owed[j].amount < 0.005) j++
+  }
+  data.settle = out
+  data.settled = out.length === 0
+}
+function add(data) {
+  data.costs.push({id: Date.now(), name: data.what, amount: Number(data.amount), paidBy: data.paidBy})
+  data.what = ""
+  data.amount = ""
+}
+function remove(data, context) {
+  data.costs = data.costs.filter(c => c.id !== context.id)
+}
+</script>

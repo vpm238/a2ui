@@ -1,0 +1,172 @@
+{
+  "script": "\nconst QUESTIONS = [\n  {q: \"Capital of France?\", options: [\"Paris\", \"Rome\", \"Oslo\"], answer: \"Paris\"},\n  {q: \"2 + 3?\", options: [\"4\", \"5\", \"6\"], answer: \"5\"},\n  {q: \"Largest planet?\", options: [\"Mars\", \"Venus\", \"Jupiter\"], answer: \"Jupiter\"}\n]\nfunction show(data) {\n  const q = QUESTIONS[data.index]\n  data.number = data.index + 1\n  data.question = q.q\n  data.options = q.options.map(text => ({text}))\n  data.progress = data.index / QUESTIONS.length * 100\n  data.answered = false\n  data.correct = false\n}\nfunction pick(data, context) {\n  if (data.answered) return\n  data.answered = true\n  data.correct = context.text === QUESTIONS[data.index].answer\n  if (data.correct) data.score += 1\n}\nfunction next(data) {\n  data.index += 1\n  if (data.index >= QUESTIONS.length) {\n    data.finished = true\n    return\n  }\n  show(data)\n}\nfunction restart(data) {\n  data.index = 0\n  data.score = 0\n  data.finished = false\n  show(data)\n}\n",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["quiz", "result"],
+            "spacing": "medium"
+          },
+          {
+            "id": "quiz",
+            "component": "Column",
+            "children": ["bar", "qnum", "question", "options", "feedback", "nextBtn"],
+            "spacing": "medium",
+            "visible": {
+              "@call": "not",
+              "args": {
+                "value": {
+                  "@path": "/finished"
+                }
+              }
+            }
+          },
+          {
+            "id": "bar",
+            "component": "ProgressIndicator",
+            "variant": "linear",
+            "behavior": "determinate",
+            "value": {
+              "@path": "/progress"
+            }
+          },
+          {
+            "id": "qnum",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "Question ${/number} of 3"
+              }
+            },
+            "textStyle": "sys-typescale-label"
+          },
+          {
+            "id": "question",
+            "component": "Text",
+            "text": {
+              "@path": "/question"
+            },
+            "textStyle": "sys-typescale-title"
+          },
+          {
+            "id": "options",
+            "component": "Column",
+            "children": {
+              "path": "/options",
+              "componentId": "option"
+            },
+            "spacing": "small"
+          },
+          {
+            "id": "option",
+            "component": "Button",
+            "labelText": {
+              "@path": "text"
+            },
+            "disabled": {
+              "@path": "/answered"
+            },
+            "action": {
+              "event": {
+                "name": "pick",
+                "context": {
+                  "text": {
+                    "@path": "text"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "feedback",
+            "component": "Text",
+            "text": {
+              "@call": "select",
+              "args": {
+                "condition": {
+                  "@path": "/correct"
+                },
+                "then": "Correct",
+                "else": "Wrong"
+              }
+            },
+            "visible": {
+              "@path": "/answered"
+            }
+          },
+          {
+            "id": "nextBtn",
+            "component": "Button",
+            "labelText": "Next",
+            "visible": {
+              "@path": "/answered"
+            },
+            "action": {
+              "event": {
+                "name": "next"
+              }
+            }
+          },
+          {
+            "id": "result",
+            "component": "Column",
+            "children": ["score", "again"],
+            "spacing": "medium",
+            "visible": {
+              "@path": "/finished"
+            }
+          },
+          {
+            "id": "score",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "You got ${/score} of 3"
+              }
+            },
+            "textStyle": "sys-typescale-title"
+          },
+          {
+            "id": "again",
+            "component": "Button",
+            "labelText": "Try again",
+            "action": {
+              "event": {
+                "name": "restart"
+              }
+            }
+          }
+        ],
+        "dataModel": {
+          "index": 0,
+          "number": 1,
+          "question": "Capital of France?",
+          "options": [
+            {
+              "text": "Paris"
+            },
+            {
+              "text": "Rome"
+            },
+            {
+              "text": "Oslo"
+            }
+          ],
+          "answered": false,
+          "correct": false,
+          "score": 0,
+          "progress": 0,
+          "finished": false
+        }
+      }
+    }
+  ]
+}

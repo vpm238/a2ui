@@ -1,0 +1,1 @@
+Missing: nothing can run when the screen opens, so getSpending cannot fill the list of categories before a tap.

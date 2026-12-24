@@ -1,0 +1,78 @@
+# Trip costs
+
+<script>
+const people = ["Ana", "Bo", "Cy"]
+const [costs, setCosts] = useState([])
+const [loading, setLoading] = useState(true)
+const [what, setWhat] = useState("")
+const [amount, setAmount] = useState("")
+const [by, setBy] = useState("Ana")
+const [nextId, setNextId] = useState(1)
+
+useEffect(() => {
+  async function load() {
+    const loaded = await tools.getCosts({})
+    setCosts(current => [...loaded, ...current])
+    setLoading(false)
+  }
+  load()
+}, [])
+
+const cents = value => Math.round(Number(value) * 100)
+const total = costs.reduce((sum, c) => sum + cents(c.amount), 0)
+const base = Math.floor(total / people.length)
+const extra = total - base * people.length
+const balances = people.map((name, i) => {
+  const paid = costs.filter(c => c.by === name).reduce((sum, c) => sum + cents(c.amount), 0)
+  return {name, cents: paid - base - (i < extra ? 1 : 0)}
+})
+
+const owes = balances.filter(b => b.cents < 0).map(b => ({name: b.name, left: -b.cents}))
+const gets = balances.filter(b => b.cents > 0).map(b => ({name: b.name, left: b.cents}))
+const payments = []
+while (owes.length && gets.length) {
+  owes.sort((a, b) => b.left - a.left)
+  gets.sort((a, b) => b.left - a.left)
+  const paid = Math.min(owes[0].left, gets[0].left)
+  payments.push({from: owes[0].name, to: gets[0].name, amount: paid / 100})
+  owes[0].left -= paid
+  gets[0].left -= paid
+  if (owes[0].left === 0) owes.shift()
+  if (gets[0].left === 0) gets.shift()
+}
+
+const canAdd = what.trim() !== "" && cents(amount) > 0
+
+function add() {
+  setCosts([...costs, {id: "new-" + nextId, what: what.trim(), amount: cents(amount) / 100, by}])
+  setNextId(nextId + 1)
+  setWhat("")
+  setAmount("")
+}
+</script>
+
+{loading && <ProgressIndicator behavior="indeterminate" />}
+{!loading && costs.length === 0 && <Text>No costs yet</Text>}
+{costs.map(c => (
+  <Row key={c.id} justify="spaceBetween" align="center">
+    <Column spacing="none">
+      <Text>{c.what}</Text>
+      <Text textStyle="sys-typescale-caption">{c.by} paid {currency(c.amount, "USD")}</Text>
+    </Column>
+    <IconButton icon="delete" tooltip="Remove" onClick={() => setCosts(costs.filter(x => x.id !== c.id))} />
+  </Row>
+))}
+
+<Card title="Add a cost">
+  <TextField label="What" value={what} onChange={setWhat} />
+  <TextField label="Amount" type="number" prefixText="$" value={amount} onChange={setAmount} />
+  <OptionSelector label="Who paid" options={people} value={by} onChange={setBy} />
+  <Button onClick={add} disabled={!canAdd}>Add</Button>
+</Card>
+
+## Settle up
+
+<TripBalances people={balances.map(b => ({name: b.name, amount: b.cents / 100}))} />
+{payments.length === 0 && <Text>Everyone is even</Text>}
+{payments.map(p => <Text key={p.from + p.to}>{p.from} pays {p.to} {currency(p.amount, "USD")}</Text>)}
+<Button onClick={() => send("requestPayments", {payments})} disabled={loading || payments.length === 0}>Send requests</Button>

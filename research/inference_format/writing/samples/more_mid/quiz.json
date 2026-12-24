@@ -1,0 +1,599 @@
+{
+  "script": null,
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["progress", "number", "q1", "q2", "q3", "result", "next", "end"]
+          },
+          {
+            "id": "progress",
+            "component": "ProgressIndicator",
+            "variant": "linear",
+            "behavior": "determinate",
+            "value": {
+              "@call": "clamp",
+              "args": {
+                "value": {
+                  "@call": "divide",
+                  "args": {
+                    "a": {
+                      "@call": "multiply",
+                      "args": {
+                        "a": {
+                          "@call": "add",
+                          "args": {
+                            "a": {
+                              "@path": "/q"
+                            },
+                            "b": 1
+                          }
+                        },
+                        "b": 100
+                      }
+                    },
+                    "b": 3
+                  }
+                },
+                "min": 0,
+                "max": 100
+              }
+            }
+          },
+          {
+            "id": "number",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "Question ${add(a: ${/q}, b: 1)} of 3"
+              }
+            },
+            "visible": {
+              "@call": "compare",
+              "args": {
+                "a": {
+                  "@path": "/q"
+                },
+                "b": 3,
+                "op": "lt"
+              }
+            }
+          },
+          {
+            "id": "q1",
+            "component": "Column",
+            "children": ["q1_children_0", "a10", "a11", "a12"],
+            "visible": {
+              "@call": "equals",
+              "args": {
+                "a": {
+                  "@path": "/q"
+                },
+                "b": 0
+              }
+            }
+          },
+          {
+            "id": "q1_children_0",
+            "component": "Text",
+            "text": "Capital of France?",
+            "textStyle": "sys-typescale-title"
+          },
+          {
+            "id": "a10",
+            "component": "Button",
+            "labelText": "Paris",
+            "disabled": {
+              "@path": "/answered"
+            },
+            "action": {
+              "functionCall": {
+                "@call": "doAll",
+                "args": {
+                  "steps": [
+                    {
+                      "functionCall": {
+                        "@call": "setValue",
+                        "args": {
+                          "path": "/answered",
+                          "value": true
+                        }
+                      }
+                    },
+                    {
+                      "functionCall": {
+                        "@call": "setValue",
+                        "args": {
+                          "path": "/right",
+                          "value": true
+                        }
+                      }
+                    },
+                    {
+                      "functionCall": {
+                        "@call": "adjustValue",
+                        "args": {
+                          "path": "/score",
+                          "delta": 1
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "id": "a11",
+            "component": "Button",
+            "labelText": "Rome",
+            "disabled": {
+              "@path": "/answered"
+            },
+            "action": {
+              "functionCall": {
+                "@call": "doAll",
+                "args": {
+                  "steps": [
+                    {
+                      "functionCall": {
+                        "@call": "setValue",
+                        "args": {
+                          "path": "/answered",
+                          "value": true
+                        }
+                      }
+                    },
+                    {
+                      "functionCall": {
+                        "@call": "setValue",
+                        "args": {
+                          "path": "/right",
+                          "value": false
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "id": "a12",
+            "component": "Button",
+            "labelText": "Oslo",
+            "disabled": {
+              "@path": "/answered"
+            },
+            "action": {
+              "functionCall": {
+                "@call": "doAll",
+                "args": {
+                  "steps": [
+                    {
+                      "functionCall": {
+                        "@call": "setValue",
+                        "args": {
+                          "path": "/answered",
+                          "value": true
+                        }
+                      }
+                    },
+                    {
+                      "functionCall": {
+                        "@call": "setValue",
+                        "args": {
+                          "path": "/right",
+                          "value": false
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "id": "q2",
+            "component": "Column",
+            "children": ["q2_children_0", "a20", "a21", "a22"],
+            "visible": {
+              "@call": "equals",
+              "args": {
+                "a": {
+                  "@path": "/q"
+                },
+                "b": 1
+              }
+            }
+          },
+          {
+            "id": "q2_children_0",
+            "component": "Text",
+            "text": "2 + 3?",
+            "textStyle": "sys-typescale-title"
+          },
+          {
+            "id": "a20",
+            "component": "Button",
+            "labelText": "4",
+            "disabled": {
+              "@path": "/answered"
+            },
+            "action": {
+              "functionCall": {
+                "@call": "doAll",
+                "args": {
+                  "steps": [
+                    {
+                      "functionCall": {
+                        "@call": "setValue",
+                        "args": {
+                          "path": "/answered",
+                          "value": true
+                        }
+                      }
+                    },
+                    {
+                      "functionCall": {
+                        "@call": "setValue",
+                        "args": {
+                          "path": "/right",
+                          "value": false
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "id": "a21",
+            "component": "Button",
+            "labelText": "5",
+            "disabled": {
+              "@path": "/answered"
+            },
+            "action": {
+              "functionCall": {
+                "@call": "doAll",
+                "args": {
+                  "steps": [
+                    {
+                      "functionCall": {
+                        "@call": "setValue",
+                        "args": {
+                          "path": "/answered",
+                          "value": true
+                        }
+                      }
+                    },
+                    {
+                      "functionCall": {
+                        "@call": "setValue",
+                        "args": {
+                          "path": "/right",
+                          "value": true
+                        }
+                      }
+                    },
+                    {
+                      "functionCall": {
+                        "@call": "adjustValue",
+                        "args": {
+                          "path": "/score",
+                          "delta": 1
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "id": "a22",
+            "component": "Button",
+            "labelText": "6",
+            "disabled": {
+              "@path": "/answered"
+            },
+            "action": {
+              "functionCall": {
+                "@call": "doAll",
+                "args": {
+                  "steps": [
+                    {
+                      "functionCall": {
+                        "@call": "setValue",
+                        "args": {
+                          "path": "/answered",
+                          "value": true
+                        }
+                      }
+                    },
+                    {
+                      "functionCall": {
+                        "@call": "setValue",
+                        "args": {
+                          "path": "/right",
+                          "value": false
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "id": "q3",
+            "component": "Column",
+            "children": ["q3_children_0", "a30", "a31", "a32"],
+            "visible": {
+              "@call": "equals",
+              "args": {
+                "a": {
+                  "@path": "/q"
+                },
+                "b": 2
+              }
+            }
+          },
+          {
+            "id": "q3_children_0",
+            "component": "Text",
+            "text": "Largest planet?",
+            "textStyle": "sys-typescale-title"
+          },
+          {
+            "id": "a30",
+            "component": "Button",
+            "labelText": "Mars",
+            "disabled": {
+              "@path": "/answered"
+            },
+            "action": {
+              "functionCall": {
+                "@call": "doAll",
+                "args": {
+                  "steps": [
+                    {
+                      "functionCall": {
+                        "@call": "setValue",
+                        "args": {
+                          "path": "/answered",
+                          "value": true
+                        }
+                      }
+                    },
+                    {
+                      "functionCall": {
+                        "@call": "setValue",
+                        "args": {
+                          "path": "/right",
+                          "value": false
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "id": "a31",
+            "component": "Button",
+            "labelText": "Venus",
+            "disabled": {
+              "@path": "/answered"
+            },
+            "action": {
+              "functionCall": {
+                "@call": "doAll",
+                "args": {
+                  "steps": [
+                    {
+                      "functionCall": {
+                        "@call": "setValue",
+                        "args": {
+                          "path": "/answered",
+                          "value": true
+                        }
+                      }
+                    },
+                    {
+                      "functionCall": {
+                        "@call": "setValue",
+                        "args": {
+                          "path": "/right",
+                          "value": false
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "id": "a32",
+            "component": "Button",
+            "labelText": "Jupiter",
+            "disabled": {
+              "@path": "/answered"
+            },
+            "action": {
+              "functionCall": {
+                "@call": "doAll",
+                "args": {
+                  "steps": [
+                    {
+                      "functionCall": {
+                        "@call": "setValue",
+                        "args": {
+                          "path": "/answered",
+                          "value": true
+                        }
+                      }
+                    },
+                    {
+                      "functionCall": {
+                        "@call": "setValue",
+                        "args": {
+                          "path": "/right",
+                          "value": true
+                        }
+                      }
+                    },
+                    {
+                      "functionCall": {
+                        "@call": "adjustValue",
+                        "args": {
+                          "path": "/score",
+                          "delta": 1
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "id": "result",
+            "component": "Text",
+            "text": {
+              "@call": "select",
+              "args": {
+                "condition": {
+                  "@path": "/right"
+                },
+                "then": "Correct",
+                "else": "Wrong"
+              }
+            },
+            "visible": {
+              "@path": "/answered"
+            }
+          },
+          {
+            "id": "next",
+            "component": "Button",
+            "labelText": "Next",
+            "visible": {
+              "@path": "/answered"
+            },
+            "action": {
+              "functionCall": {
+                "@call": "doAll",
+                "args": {
+                  "steps": [
+                    {
+                      "functionCall": {
+                        "@call": "adjustValue",
+                        "args": {
+                          "path": "/q",
+                          "delta": 1
+                        }
+                      }
+                    },
+                    {
+                      "functionCall": {
+                        "@call": "setValue",
+                        "args": {
+                          "path": "/answered",
+                          "value": false
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "id": "end",
+            "component": "Column",
+            "children": ["final", "again"],
+            "visible": {
+              "@call": "equals",
+              "args": {
+                "a": {
+                  "@path": "/q"
+                },
+                "b": 3
+              }
+            }
+          },
+          {
+            "id": "final",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "You got ${/score} of 3"
+              }
+            },
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "again",
+            "component": "Button",
+            "labelText": "Try again",
+            "action": {
+              "functionCall": {
+                "@call": "doAll",
+                "args": {
+                  "steps": [
+                    {
+                      "functionCall": {
+                        "@call": "setValue",
+                        "args": {
+                          "path": "/q",
+                          "value": 0
+                        }
+                      }
+                    },
+                    {
+                      "functionCall": {
+                        "@call": "setValue",
+                        "args": {
+                          "path": "/score",
+                          "value": 0
+                        }
+                      }
+                    },
+                    {
+                      "functionCall": {
+                        "@call": "setValue",
+                        "args": {
+                          "path": "/answered",
+                          "value": false
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "dataModel": {
+          "q": 0,
+          "score": 0,
+          "answered": false,
+          "right": false
+        }
+      }
+    }
+  ]
+}

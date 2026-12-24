@@ -1,0 +1,22 @@
+{
+  "airline": "United",
+  "flightNumber": "UA 523",
+  "status": "delayed",
+  "from": {
+    "code": "SFO",
+    "city": "San Francisco"
+  },
+  "to": {
+    "code": "JFK",
+    "city": "New York"
+  },
+  "departs": "08:15",
+  "arrives": "17:30",
+  "terminal": "3",
+  "gate": "F12",
+  "seat": "14C",
+  "delayMinutes": 43,
+  "onChange": {
+    "$onHost": "changeFlight"
+  }
+}

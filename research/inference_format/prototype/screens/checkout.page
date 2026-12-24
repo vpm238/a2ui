@@ -1,0 +1,84 @@
+# Add to your flight
+
+<script>
+const [extras, setExtras] = useState([])
+const [cards, setCards] = useState([])
+const [extraId, setExtraId] = useState(null)
+const [cardId, setCardId] = useState(null)
+const [loading, setLoading] = useState(true)
+const [failed, setFailed] = useState(false)
+const [sent, setSent] = useState(false)
+
+const extra = extras.find(e => e.id === extraId)
+const card = cards.find(c => c.id === cardId)
+const fee = extra && card && card.name.includes("Credit") ? Math.round(extra.price * 3) / 100 : 0
+const total = extra ? Math.round((extra.price + fee) * 100) / 100 : 0
+const overLimit = Boolean(extra && card && total > card.limit)
+const canPay = Boolean(extra && card && !overLimit && !sent)
+
+async function load() {
+  setLoading(true)
+  setFailed(false)
+  try {
+    const [e, c] = await Promise.all([tools.getExtras({}), tools.getCards({})])
+    setExtras(e)
+    setCards(c)
+  } catch (err) {
+    setFailed(true)
+  }
+  setLoading(false)
+}
+
+useEffect(() => { load() }, [])
+
+function pickExtra(id) {
+  setExtraId(id)
+  setSent(false)
+}
+
+function pickCard(id) {
+  setCardId(id)
+  setSent(false)
+}
+
+function pay() {
+  if (!canPay) return
+  setSent(true)
+  send("pay", {extra: extraId, card: cardId})
+}
+</script>
+
+{loading && <ProgressIndicator variant="linear" behavior="indeterminate" />}
+{failed && <Banner text="Could not load the extras and cards." />}
+{failed && <Button configuration="tonal" onClick={load}>Try again</Button>}
+
+{!loading && !failed && (
+  <Column spacing="large">
+    <Column spacing="small">
+      <Text textStyle="sys-typescale-title">Choose an extra</Text>
+      {extras.length === 0
+        ? <Text>There are no extras for this flight.</Text>
+        : <AcmeExtras extras={extras} picked={extraId} onPick={pickExtra} />}
+    </Column>
+
+    <Column spacing="small">
+      <Text textStyle="sys-typescale-title">Choose a card</Text>
+      {cards.length === 0
+        ? <Text>There are no cards to pay with.</Text>
+        : <BankCards cards={cards} picked={cardId} onPick={pickCard} />}
+    </Column>
+
+    <Card title="Summary" variant="outlined">
+      <Column spacing="extra-small">
+        <Text>{extra ? `Extra: ${extra.name}, ${currency(extra.price, "USD")}` : "Extra: none picked"}</Text>
+        <Text>{card ? `Card: ${card.name}` : "Card: none picked"}</Text>
+        {fee > 0 && <Text>Card fee (3%): {currency(fee, "USD")}</Text>}
+        {extra && <Text textStyle="sys-typescale-title">Total: {currency(total, "USD")}</Text>}
+      </Column>
+    </Card>
+
+    {overLimit && <Banner icon="warning" title="Over the card limit" text={`This card can still spend ${currency(card.limit, "USD")}. Pick another card or extra.`} />}
+
+    <Button configuration="filled" onClick={pay} disabled={!canPay}>{sent ? "Payment requested" : "Pay"}</Button>
+  </Column>
+)}

@@ -1,0 +1,150 @@
+{
+  "script": "\nfunction derive(data) {\n  const n = data.years * 12\n  const r = data.rate / 100 / 12\n  const monthly = r === 0 ? data.amount / n : data.amount * r / (1 - Math.pow(1 + r, -n))\n  data.monthly = monthly\n  data.interest = Math.max(0, monthly * n - data.amount)\n}\n",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": [
+              "title",
+              "amount",
+              "amountText",
+              "years",
+              "yearsText",
+              "rate",
+              "rateText",
+              "monthlyLabel",
+              "monthly",
+              "interestLabel",
+              "interest"
+            ]
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": "Loan calculator",
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "amount",
+            "component": "Slider",
+            "leadingText": "Amount",
+            "value": {
+              "@path": "/amount"
+            },
+            "min": 1000,
+            "max": 50000,
+            "step": 500
+          },
+          {
+            "id": "amountText",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {
+                "value": {
+                  "@path": "/amount"
+                },
+                "currency": "USD"
+              }
+            }
+          },
+          {
+            "id": "years",
+            "component": "Slider",
+            "leadingText": "Years",
+            "value": {
+              "@path": "/years"
+            },
+            "min": 1,
+            "max": 10,
+            "step": 1
+          },
+          {
+            "id": "yearsText",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "${/years} ${pluralize(value: ${/years}, one: 'year', other: 'years')}"
+              }
+            }
+          },
+          {
+            "id": "rate",
+            "component": "Slider",
+            "leadingText": "Rate",
+            "value": {
+              "@path": "/rate"
+            },
+            "min": 0,
+            "max": 15,
+            "step": 0.1
+          },
+          {
+            "id": "rateText",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "${formatNumber(value: ${/rate}, decimals: 1)}% a year"
+              }
+            }
+          },
+          {
+            "id": "monthlyLabel",
+            "component": "Text",
+            "text": "Monthly payment",
+            "textStyle": "sys-typescale-label"
+          },
+          {
+            "id": "monthly",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {
+                "value": {
+                  "@path": "/monthly"
+                },
+                "currency": "USD"
+              }
+            },
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "interestLabel",
+            "component": "Text",
+            "text": "Total interest",
+            "textStyle": "sys-typescale-label"
+          },
+          {
+            "id": "interest",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {
+                "value": {
+                  "@path": "/interest"
+                },
+                "currency": "USD"
+              }
+            },
+            "textStyle": "sys-typescale-title"
+          }
+        ],
+        "dataModel": {
+          "amount": 10000,
+          "years": 5,
+          "rate": 6,
+          "monthly": 193.33,
+          "interest": 1599.68
+        }
+      }
+    }
+  ]
+}

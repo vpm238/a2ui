@@ -1,0 +1,122 @@
+{
+  "script": "\nfunction derive(data) {\n  const emailOk = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(data.email)\n  const passwordOk = data.password.length >= 8\n  data.emailError = data.email && !emailOk ? \"Enter a valid email\" : \"\"\n  data.passwordError = data.password && !passwordOk ? \"Use at least 8 characters\" : \"\"\n  data.ready = emailOk && passwordOk && data.agree\n}\nfunction signup(data) {\n  if (!data.ready) return\n  send(\"signup\", {email: data.email})\n  data.done = true\n}\n",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["form", "sent"]
+          },
+          {
+            "id": "form",
+            "component": "Column",
+            "children": ["title", "email", "password", "agree", "create"],
+            "visible": {
+              "@call": "not",
+              "args": {
+                "value": {
+                  "@path": "/done"
+                }
+              }
+            }
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": "Sign up",
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "email",
+            "component": "TextField",
+            "label": "Email",
+            "type": "email",
+            "value": {
+              "@path": "/email"
+            },
+            "errorText": {
+              "@path": "/emailError"
+            }
+          },
+          {
+            "id": "password",
+            "component": "TextField",
+            "label": "Password",
+            "value": {
+              "@path": "/password"
+            },
+            "errorText": {
+              "@path": "/passwordError"
+            }
+          },
+          {
+            "id": "agree",
+            "component": "Checkbox",
+            "label": "I agree to the terms",
+            "checked": {
+              "@path": "/agree"
+            }
+          },
+          {
+            "id": "create",
+            "component": "Button",
+            "labelText": "Create account",
+            "disabled": {
+              "@call": "not",
+              "args": {
+                "value": {
+                  "@path": "/ready"
+                }
+              }
+            },
+            "action": {
+              "event": {
+                "name": "signup",
+                "context": {
+                  "email": {
+                    "@path": "/email"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "sent",
+            "component": "Column",
+            "children": ["inbox", "address"],
+            "visible": {
+              "@path": "/done"
+            }
+          },
+          {
+            "id": "inbox",
+            "component": "Text",
+            "text": "Check your inbox",
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "address",
+            "component": "Text",
+            "text": {
+              "@path": "/email"
+            }
+          }
+        ],
+        "dataModel": {
+          "email": "",
+          "password": "",
+          "agree": false,
+          "emailError": "",
+          "passwordError": "",
+          "ready": false,
+          "done": false
+        }
+      }
+    }
+  ]
+}

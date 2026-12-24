@@ -1,0 +1,45 @@
+<a2ui>
+$/costs = [{id: 1, what: "Hotel", amount: 300, by: "Ana"}, {id: 2, what: "Dinner", amount: 90, by: "Bo"}]
+$/what = ""
+$/amount = ""
+$/by = ["Ana"]
+$/payments = []
+root = Column([title, costs, what, amount, by, add, heading, none, payments])
+title = Text("Trip costs", textStyle="sys-typescale-headline")
+costs = Column(_template($/costs, cost))
+cost = Card(title=$what, subtitle=formatString("${formatCurrency(value: ${amount}, currency: 'USD')}, paid by ${by}"), children=[remove])
+remove = Button(labelText="Remove", configuration="text", action=Event("remove", {id: $id}))
+what = TextField(label="What", value=$/what)
+amount = TextField(label="Amount", type="number", value=$/amount)
+by = OptionSelector(label="Paid by", options=["Ana", "Bo", "Cy"], selectedValues=$/by)
+add = Button(labelText="Add", action=Event("add"))
+heading = Text("Settle up", textStyle="sys-typescale-title")
+none = Text("All settled", visible=equals(aggregate($/payments, "count"), 0))
+payments = Column(_template($/payments, payment))
+payment = Text(formatString("${from} pays ${to} ${formatCurrency(value: ${pays}, currency: 'USD')}"))
+</a2ui>
+<script>
+function add(data) {
+  if (!data.what || !(+data.amount > 0)) return
+  data.costs.push({id: Date.now(), what: data.what, amount: +data.amount, by: data.by[0]})
+  data.what = data.amount = ""
+}
+function remove(data, {id}) {
+  data.costs = data.costs.filter(c => c.id !== id)
+}
+function derive(data) {
+  const people = ["Ana", "Bo", "Cy"]
+  const share = data.costs.reduce((sum, c) => sum + c.amount, 0) / people.length
+  const left = people.map(name => ({name, due: data.costs.filter(c => c.by === name).reduce((s, c) => s + c.amount, 0) - share}))
+  data.payments = []
+  for (;;) {
+    left.sort((a, b) => a.due - b.due)
+    const [from, to] = [left[0], left[left.length - 1]]
+    if (to.due < 0.005) return
+    const pays = Math.min(-from.due, to.due)
+    data.payments.push({from: from.name, to: to.name, pays})
+    from.due += pays
+    to.due -= pays
+  }
+}
+</script>

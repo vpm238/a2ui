@@ -1,0 +1,1 @@
+No way to call getComments or postComment and receive their results, or to add a comment to the list.

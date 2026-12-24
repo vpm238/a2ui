@@ -1,0 +1,1 @@
+There is no timer, so "Play" cannot advance the step every 500 ms by itself.

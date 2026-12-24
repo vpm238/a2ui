@@ -1,0 +1,150 @@
+{
+  "script": null,
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["title", "month", "monthText", "shown"]
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": "Where the sun sets",
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "month",
+            "component": "Slider",
+            "leadingText": "Month",
+            "min": 1,
+            "max": 12,
+            "step": 1,
+            "value": {
+              "@path": "/month"
+            }
+          },
+          {
+            "id": "monthText",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "Month ${/month}"
+              }
+            }
+          },
+          {
+            "id": "shown",
+            "component": "Column",
+            "children": {
+              "path": "/months",
+              "componentId": "item"
+            }
+          },
+          {
+            "id": "item",
+            "component": "Column",
+            "children": ["bearing", "season"],
+            "visible": {
+              "@call": "equals",
+              "args": {
+                "a": {
+                  "@path": "/month"
+                },
+                "b": {
+                  "@path": "m"
+                }
+              }
+            }
+          },
+          {
+            "id": "bearing",
+            "component": "Text",
+            "text": {
+              "@path": "bearing"
+            },
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "season",
+            "component": "Text",
+            "text": {
+              "@path": "season"
+            }
+          }
+        ],
+        "dataModel": {
+          "month": 6,
+          "months": [
+            {
+              "m": 1,
+              "bearing": "241\u00b0",
+              "season": "South of west"
+            },
+            {
+              "m": 2,
+              "bearing": "253\u00b0",
+              "season": "South of west"
+            },
+            {
+              "m": 3,
+              "bearing": "270\u00b0",
+              "season": "Due west"
+            },
+            {
+              "m": 4,
+              "bearing": "287\u00b0",
+              "season": "North of west"
+            },
+            {
+              "m": 5,
+              "bearing": "299\u00b0",
+              "season": "North of west"
+            },
+            {
+              "m": 6,
+              "bearing": "304\u00b0",
+              "season": "North of west"
+            },
+            {
+              "m": 7,
+              "bearing": "299\u00b0",
+              "season": "North of west"
+            },
+            {
+              "m": 8,
+              "bearing": "287\u00b0",
+              "season": "North of west"
+            },
+            {
+              "m": 9,
+              "bearing": "270\u00b0",
+              "season": "Due west"
+            },
+            {
+              "m": 10,
+              "bearing": "253\u00b0",
+              "season": "South of west"
+            },
+            {
+              "m": 11,
+              "bearing": "241\u00b0",
+              "season": "South of west"
+            },
+            {
+              "m": 12,
+              "bearing": "236\u00b0",
+              "season": "South of west"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

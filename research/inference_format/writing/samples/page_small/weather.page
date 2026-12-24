@@ -1,0 +1,24 @@
+# Weather
+
+<script>
+const seattle = {city: "Seattle", temp: 53, desc: "Fog, then sun", low: 38, rain: 2}
+const portland = {city: "Portland", temp: 56, desc: "Mostly sunny", low: 39, rain: 3}
+
+const City = ({c}) => (
+  <Card title={c.city}>
+    <Text textStyle="sys-typescale-title">{`${c.temp}°F`}</Text>
+    <Text>{c.desc}</Text>
+    <Text>{`Low ${c.low}°F`}</Text>
+    <Text>{`Rain ${c.rain}%`}</Text>
+  </Card>
+)
+</script>
+
+<Column spacing="medium">
+<Row spacing="medium">
+<City c={seattle} />
+<City c={portland} />
+</Row>
+<Text textStyle="sys-typescale-headline">Which city wins?</Text>
+<Text>Portland, by three degrees and more sun</Text>
+</Column>

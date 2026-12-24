@@ -1,0 +1,21 @@
+# Loan calculator
+
+<script>
+const [amount, setAmount] = useState(10000)
+const [years, setYears] = useState(5)
+const [rate, setRate] = useState(6)
+const n = years * 12
+const r = rate / 100 / 12
+const monthly = r === 0 ? amount / n : amount * r / (1 - Math.pow(1 + r, -n))
+const interest = Math.max(0, monthly * n - amount)
+</script>
+
+<Slider label="Amount" min={1000} max={50000} step={500} value={amount} onChange={setAmount} />
+<Text>{currency(amount, "USD")}</Text>
+<Slider label="Years" min={1} max={10} step={1} value={years} onChange={setYears} />
+<Text>{plural(years, "year")}</Text>
+<Slider label="Rate" min={0} max={15} step={0.5} value={rate} onChange={setRate} />
+<Text>{number(rate, 1)}% a year</Text>
+<Divider />
+<Row justify="between"><Text>Monthly payment</Text><Text size="title" bold>{currency(monthly, "USD")}</Text></Row>
+<Row justify="between"><Text>Total interest</Text><Text bold>{currency(interest, "USD")}</Text></Row>

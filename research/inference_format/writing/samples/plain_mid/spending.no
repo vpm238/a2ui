@@ -1,0 +1,1 @@
+No way to call getSpending when the screen opens or when the month changes, and no function to sort categories by amount.

@@ -1,0 +1,9 @@
+<a2ui>
+$/n = 7
+root = Column([slider, count, flour, water, salt])
+slider = Slider(leadingText="Bagels", min=1, max=12, step=1, value=$/n)
+count = Text(select(equals($/n, 1), "1 bagel", formatString("${/n} bagels")), textStyle="sys-typescale-title")
+flour = Row([Text("Bread flour"), Text(formatString("${multiply(a: ${/n}, b: 75)} g"))], justify="spaceBetween")
+water = Row([Text("Water"), Text(formatString("${multiply(a: ${/n}, b: 45)} g"))], justify="spaceBetween")
+salt = Row([Text("Salt"), Text(formatString("${multiply(a: ${/n}, b: 2)} g"))], justify="spaceBetween")
+</a2ui>

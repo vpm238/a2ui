@@ -1,0 +1,47 @@
+# Cart
+
+<script>
+const [items, setItems] = useState([
+  {name: "Mug", price: 12, qty: 2},
+  {name: "Poster", price: 20, qty: 1},
+  {name: "Pen", price: 3, qty: 4},
+])
+const [code, setCode] = useState("")
+const [applied, setApplied] = useState(false)
+const [error, setError] = useState("")
+const subtotal = items.reduce((s, i) => s + i.price * i.qty, 0)
+const discount = applied ? Math.round(subtotal * 10) / 100 : 0
+const total = subtotal - discount
+
+const change = (name, d) => setItems(items.map(i => i.name === name ? {...i, qty: i.qty + d} : i).filter(i => i.qty > 0))
+
+function apply() {
+  const ok = code.trim() === "SAVE10"
+  setApplied(ok)
+  setError(ok ? "" : "Invalid code")
+}
+</script>
+
+{items.length === 0 && <Text>Your cart is empty</Text>}
+{items.map(i => (
+  <Card key={i.name} title={i.name}>
+    <Row align="center" spacing="medium">
+      <Button onClick={() => change(i.name, -1)}>Fewer</Button>
+      <Text>{i.qty}</Text>
+      <Button onClick={() => change(i.name, 1)}>More</Button>
+      <Text>{currency(i.price * i.qty, "USD")}</Text>
+    </Row>
+  </Card>
+))}
+{items.length > 0 && (
+  <Column>
+    <Row align="center">
+      <TextField label="Code" value={code} onChange={setCode} errorText={error} />
+      <Button onClick={apply}>Apply</Button>
+    </Row>
+    <Row justify="spaceBetween"><Text>Subtotal</Text><Text>{currency(subtotal, "USD")}</Text></Row>
+    {discount > 0 && <Row justify="spaceBetween"><Text>Discount</Text><Text>{currency(discount, "USD")}</Text></Row>}
+    <Row justify="spaceBetween"><Text textStyle="sys-typescale-title">Total</Text><Text textStyle="sys-typescale-title">{currency(total, "USD")}</Text></Row>
+    <Button configuration="filled" onClick={() => send("checkout", {total})}>Checkout</Button>
+  </Column>
+)}

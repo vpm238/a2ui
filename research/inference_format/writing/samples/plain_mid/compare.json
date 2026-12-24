@@ -1,0 +1,353 @@
+{
+  "script": null,
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["title", "sort", "byPrice", "byStorage", "byRating"]
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": "Phones",
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "sort",
+            "component": "RadioButton",
+            "label": "Sort by",
+            "options": [
+              {
+                "label": "Price",
+                "value": "price"
+              },
+              {
+                "label": "Storage",
+                "value": "storage"
+              },
+              {
+                "label": "Rating",
+                "value": "rating"
+              }
+            ],
+            "value": {
+              "@path": "/sort"
+            }
+          },
+          {
+            "id": "byPrice",
+            "component": "Column",
+            "children": ["novaprice", "pixelprice", "edgeprice"],
+            "visible": {
+              "@call": "equals",
+              "args": {
+                "a": {
+                  "@path": "/sort"
+                },
+                "b": "price"
+              }
+            }
+          },
+          {
+            "id": "novaprice",
+            "component": "Card",
+            "title": "Nova",
+            "children": ["novapriceP", "novapriceS", "novapriceR"]
+          },
+          {
+            "id": "novapriceP",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {
+                "value": 499,
+                "currency": "USD"
+              }
+            }
+          },
+          {
+            "id": "novapriceS",
+            "component": "Text",
+            "text": "256 GB"
+          },
+          {
+            "id": "novapriceR",
+            "component": "Text",
+            "text": "Rating 4.1"
+          },
+          {
+            "id": "pixelprice",
+            "component": "Card",
+            "title": "Pixel",
+            "children": ["pixelpriceP", "pixelpriceS", "pixelpriceR"]
+          },
+          {
+            "id": "pixelpriceP",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {
+                "value": 699,
+                "currency": "USD"
+              }
+            }
+          },
+          {
+            "id": "pixelpriceS",
+            "component": "Text",
+            "text": "128 GB"
+          },
+          {
+            "id": "pixelpriceR",
+            "component": "Text",
+            "text": "Rating 4.5"
+          },
+          {
+            "id": "edgeprice",
+            "component": "Card",
+            "title": "Edge",
+            "children": ["edgepriceP", "edgepriceS", "edgepriceR", "edgepriceB"]
+          },
+          {
+            "id": "edgepriceP",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {
+                "value": 899,
+                "currency": "USD"
+              }
+            }
+          },
+          {
+            "id": "edgepriceS",
+            "component": "Text",
+            "text": "512 GB"
+          },
+          {
+            "id": "edgepriceR",
+            "component": "Text",
+            "text": "Rating 4.7"
+          },
+          {
+            "id": "edgepriceB",
+            "component": "Badge",
+            "variant": "label",
+            "text": "Best value"
+          },
+          {
+            "id": "byStorage",
+            "component": "Column",
+            "children": ["edgestorage", "novastorage", "pixelstorage"],
+            "visible": {
+              "@call": "equals",
+              "args": {
+                "a": {
+                  "@path": "/sort"
+                },
+                "b": "storage"
+              }
+            }
+          },
+          {
+            "id": "edgestorage",
+            "component": "Card",
+            "title": "Edge",
+            "children": ["edgestorageP", "edgestorageS", "edgestorageR", "edgestorageB"]
+          },
+          {
+            "id": "edgestorageP",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {
+                "value": 899,
+                "currency": "USD"
+              }
+            }
+          },
+          {
+            "id": "edgestorageS",
+            "component": "Text",
+            "text": "512 GB"
+          },
+          {
+            "id": "edgestorageR",
+            "component": "Text",
+            "text": "Rating 4.7"
+          },
+          {
+            "id": "edgestorageB",
+            "component": "Badge",
+            "variant": "label",
+            "text": "Best value"
+          },
+          {
+            "id": "novastorage",
+            "component": "Card",
+            "title": "Nova",
+            "children": ["novastorageP", "novastorageS", "novastorageR"]
+          },
+          {
+            "id": "novastorageP",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {
+                "value": 499,
+                "currency": "USD"
+              }
+            }
+          },
+          {
+            "id": "novastorageS",
+            "component": "Text",
+            "text": "256 GB"
+          },
+          {
+            "id": "novastorageR",
+            "component": "Text",
+            "text": "Rating 4.1"
+          },
+          {
+            "id": "pixelstorage",
+            "component": "Card",
+            "title": "Pixel",
+            "children": ["pixelstorageP", "pixelstorageS", "pixelstorageR"]
+          },
+          {
+            "id": "pixelstorageP",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {
+                "value": 699,
+                "currency": "USD"
+              }
+            }
+          },
+          {
+            "id": "pixelstorageS",
+            "component": "Text",
+            "text": "128 GB"
+          },
+          {
+            "id": "pixelstorageR",
+            "component": "Text",
+            "text": "Rating 4.5"
+          },
+          {
+            "id": "byRating",
+            "component": "Column",
+            "children": ["edgerating", "pixelrating", "novarating"],
+            "visible": {
+              "@call": "equals",
+              "args": {
+                "a": {
+                  "@path": "/sort"
+                },
+                "b": "rating"
+              }
+            }
+          },
+          {
+            "id": "edgerating",
+            "component": "Card",
+            "title": "Edge",
+            "children": ["edgeratingP", "edgeratingS", "edgeratingR", "edgeratingB"]
+          },
+          {
+            "id": "edgeratingP",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {
+                "value": 899,
+                "currency": "USD"
+              }
+            }
+          },
+          {
+            "id": "edgeratingS",
+            "component": "Text",
+            "text": "512 GB"
+          },
+          {
+            "id": "edgeratingR",
+            "component": "Text",
+            "text": "Rating 4.7"
+          },
+          {
+            "id": "edgeratingB",
+            "component": "Badge",
+            "variant": "label",
+            "text": "Best value"
+          },
+          {
+            "id": "pixelrating",
+            "component": "Card",
+            "title": "Pixel",
+            "children": ["pixelratingP", "pixelratingS", "pixelratingR"]
+          },
+          {
+            "id": "pixelratingP",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {
+                "value": 699,
+                "currency": "USD"
+              }
+            }
+          },
+          {
+            "id": "pixelratingS",
+            "component": "Text",
+            "text": "128 GB"
+          },
+          {
+            "id": "pixelratingR",
+            "component": "Text",
+            "text": "Rating 4.5"
+          },
+          {
+            "id": "novarating",
+            "component": "Card",
+            "title": "Nova",
+            "children": ["novaratingP", "novaratingS", "novaratingR"]
+          },
+          {
+            "id": "novaratingP",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {
+                "value": 499,
+                "currency": "USD"
+              }
+            }
+          },
+          {
+            "id": "novaratingS",
+            "component": "Text",
+            "text": "256 GB"
+          },
+          {
+            "id": "novaratingR",
+            "component": "Text",
+            "text": "Rating 4.1"
+          }
+        ],
+        "dataModel": {
+          "sort": "price"
+        }
+      }
+    }
+  ]
+}

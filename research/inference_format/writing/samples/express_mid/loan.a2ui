@@ -1,0 +1,28 @@
+<a2ui>
+$/amount = 10000
+$/years = 5
+$/rate = 6
+$/monthly = 193.33
+$/interest = 1599.68
+root = Column([title, amount, amountText, years, yearsText, rate, rateText, monthlyLabel, monthly, interestLabel, interest])
+title = Text("Loan calculator", textStyle="sys-typescale-headline")
+amount = Slider(leadingText="Amount", value=$/amount, min=1000, max=50000, step=500)
+amountText = Text(formatCurrency($/amount, "USD"))
+years = Slider(leadingText="Years", value=$/years, min=1, max=10, step=1)
+yearsText = Text(formatString("${/years} ${pluralize(value: ${/years}, one: 'year', other: 'years')}"))
+rate = Slider(leadingText="Rate", value=$/rate, min=0, max=15, step=0.1)
+rateText = Text(formatString("${formatNumber(value: ${/rate}, decimals: 1)}% a year"))
+monthlyLabel = Text("Monthly payment", textStyle="sys-typescale-label")
+monthly = Text(formatCurrency($/monthly, "USD"), textStyle="sys-typescale-headline")
+interestLabel = Text("Total interest", textStyle="sys-typescale-label")
+interest = Text(formatCurrency($/interest, "USD"), textStyle="sys-typescale-title")
+</a2ui>
+<script>
+function derive(data) {
+  const n = data.years * 12
+  const r = data.rate / 100 / 12
+  const monthly = r === 0 ? data.amount / n : data.amount * r / (1 - Math.pow(1 + r, -n))
+  data.monthly = monthly
+  data.interest = Math.max(0, monthly * n - data.amount)
+}
+</script>

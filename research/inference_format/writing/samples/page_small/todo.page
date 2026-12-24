@@ -1,0 +1,34 @@
+# Todo
+
+<script>
+const [tasks, setTasks] = useState([
+  {id: 1, text: "Buy milk", done: true},
+  {id: 2, text: "Call Sam", done: false}
+])
+const [draft, setDraft] = useState("")
+const left = tasks.filter(t => !t.done).length
+
+function add() {
+  if (draft.trim() === "") return
+  setTasks([...tasks, {id: Date.now(), text: draft.trim(), done: false}])
+  setDraft("")
+}
+
+function toggle(id, done) {
+  setTasks(tasks.map(t => t.id === id ? {...t, done} : t))
+}
+
+function clearDone() {
+  setTasks(tasks.filter(t => !t.done))
+}
+</script>
+
+<Column spacing="medium">
+<TextField label="New task" value={draft} onChange={setDraft} />
+<Button onClick={add}>Add</Button>
+<Column spacing="small">
+{tasks.map(t => <Checkbox key={t.id} label={t.text} checked={t.done} onChange={v => toggle(t.id, v)} />)}
+</Column>
+<Button configuration="text" onClick={clearDone}>Clear done</Button>
+<Text>{`${left} left`}</Text>
+</Column>
