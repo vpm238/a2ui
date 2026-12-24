@@ -1,0 +1,33 @@
+# Packing for Lisbon
+
+<script>
+const [items, setItems] = useState([
+  {name: "Passport", packed: true},
+  {name: "Charger", packed: false},
+  {name: "Sunscreen", packed: false},
+  {name: "Walking shoes", packed: false},
+])
+const [draft, setDraft] = useState("")
+const sorted = [...items].sort((a, b) => Number(a.packed) - Number(b.packed))
+const left = items.filter(i => !i.packed).length
+
+function add() {
+  const name = draft.trim()
+  const known = items.some(i => i.name.toLowerCase() === name.toLowerCase())
+  if (name && !known) setItems([...items, {name, packed: false}])
+  setDraft("")
+}
+
+function toggle(name, packed) {
+  setItems(items.map(i => (i.name === name ? {...i, packed} : i)))
+}
+</script>
+
+<Text>Four days</Text>
+<Text textStyle="sys-typescale-title">{left === 0 ? "All packed" : `${left} left to pack`}</Text>
+<Row align="center" spacing="small">
+  <TextField label="Add an item" value={draft} onChange={setDraft} />
+  <Button onClick={add}>Add</Button>
+</Row>
+{sorted.map(i => <Checkbox key={i.name} label={i.name} checked={i.packed} onChange={v => toggle(i.name, v)} />)}
+<Button configuration="outlined" onClick={() => setItems(items.filter(i => !i.packed))} disabled={left === items.length}>Remove packed</Button>

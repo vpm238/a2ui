@@ -20,7 +20,7 @@ limitations under the License.
     <title>One app, three ways to make a screen</title>
     <meta
       name="claude:search"
-      content="Working web prototype of AI-written native screens. Six requests in a trip app are answered with a ready template, with A2UI Express or with code mode. See what the model wrote, the A2UI messages, which engine drew each component, what each company's component can see, and run attacks with the protection off and on."
+      content="Working web prototype of AI-written native screens. Eleven requests in a trip app are answered with a ready template, with A2UI Express or with code mode. See what the model wrote, the A2UI messages, which engine drew each component, what each company's component can see, and run attacks with the protection off and on."
     />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <link
@@ -42,6 +42,7 @@ limitations under the License.
         --dark: #1c1b3a;
         --surface: light-dark(#fff, #1d1c38);
         --stop: light-dark(#b3122f, #ff8b9c);
+        --iframe: light-dark(#a8480a, #ffa25c);
         --ok: light-dark(#10693f, #7fdcac);
       }
       :root[data-theme='light'] {
@@ -111,27 +112,64 @@ limitations under the License.
         outline-offset: 2px;
       }
       #asks {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 12px;
-        margin-bottom: 28px;
+        margin-bottom: 18px;
+        table-layout: fixed;
       }
-      #asks button {
+      #asks td:first-child,
+      #asks th:first-child {
+        width: 150px;
+      }
+      #asks td {
+        padding: 10px 10px 10px 0;
+      }
+      #asks button,
+      #companies button {
+        display: block;
+        width: 100%;
         text-align: left;
         background: var(--bg);
         border: 2px solid var(--line);
         border-radius: 12px;
-        padding: 12px 14px;
-        font-size: 16px;
+        padding: 10px 14px;
+        font-size: 15.5px;
         line-height: 1.35;
       }
-      #asks b {
-        display: block;
-        font-size: 14px;
-        color: var(--accent);
-        margin-bottom: 3px;
+      #asks button + button {
+        margin-top: 8px;
       }
-      #asks button[aria-pressed='true'] {
+      #companies {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        align-items: center;
+        margin-bottom: 32px;
+      }
+      #companies button {
+        width: auto;
+      }
+      #why {
+        font-size: 19px;
+        font-weight: 600;
+        margin-bottom: 26px;
+      }
+      #before li {
+        margin-bottom: 8px;
+      }
+      .made {
+        display: inline-block;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 1px 8px 0;
+        margin-right: 8px;
+        border-radius: 6px;
+        background: var(--codeSoft);
+      }
+      .made.now {
+        background: var(--iframe);
+        color: var(--bg);
+      }
+      #asks button[aria-pressed='true'],
+      #companies button[aria-pressed='true'] {
         border-color: var(--accent);
         background: var(--codeSoft);
       }
@@ -607,6 +645,28 @@ limitations under the License.
       .part .image {
         display: none;
       }
+      .generated {
+        border: 3px solid var(--iframe);
+        border-radius: 14px;
+        padding: 8px;
+      }
+      .generated .from,
+      .iframeCode summary {
+        color: var(--iframe);
+        font-weight: 600;
+      }
+      .iframeCode {
+        border: 3px solid var(--iframe);
+        border-radius: 10px;
+        padding: 8px 10px;
+        margin: 8px 0;
+        background: var(--bg);
+        color: var(--ink);
+      }
+      .iframeCode summary {
+        cursor: pointer;
+        font-family: inherit;
+      }
       .frame {
         border: 0;
         width: 100%;
@@ -628,14 +688,8 @@ limitations under the License.
           width: 100%;
           margin-inline: auto;
         }
-        #asks {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
       }
       @media (max-width: 560px) {
-        #asks {
-          grid-template-columns: 1fr;
-        }
         thead {
           display: none;
         }
@@ -665,15 +719,86 @@ limitations under the License.
       <header>
         <h1>One app, three ways to make a screen</h1>
         <p>
-          A trip app gets six requests. A ready template, A2UI Express or code mode answers each
+          A trip app gets eleven requests. A ready template, A2UI Express or code mode answers each
           one. All three give the same A2UI messages, and the same code draws them. Everything here
           runs in this browser tab. The answers of the models are recorded, and the names, prices
           and cards are made up.
         </p>
       </header>
+      <section>
+        <h2>Why each piece exists</h2>
+        <p>
+          Most screens need only A2UI and the components that come with the app. Each other piece is
+          there for one thing that is missing.
+        </p>
+        <table class="pieces">
+          <thead>
+            <tr>
+              <th>When this is missing</th>
+              <th>Use this</th>
+              <th>What it is</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-h="When this is missing">Nothing: a ready screen fits</td>
+              <td data-h="Use this"><b>Decision model</b></td>
+              <td data-h="What it is">
+                A small model picks the ready screen. Nothing new is written.
+              </td>
+            </tr>
+            <tr>
+              <td data-h="When this is missing">A layout</td>
+              <td data-h="Use this"><b>A2UI Express</b></td>
+              <td data-h="What it is">
+                A short way to write A2UI. It arranges the catalog’s components and functions.
+              </td>
+            </tr>
+            <tr>
+              <td data-h="When this is missing">Business logic</td>
+              <td data-h="Use this"><b>Code mode</b></td>
+              <td data-h="What it is">
+                JavaScript in a sandbox, for logic that the catalog’s functions can’t express.
+              </td>
+            </tr>
+            <tr>
+              <td data-h="When this is missing">Something only the app can do</td>
+              <td data-h="Use this"><b>The bridge</b></td>
+              <td data-h="What it is">
+                The app’s list of functions: its data, a payment, the camera. All three ways can
+                name one, and the app runs it. Nothing off the list can be called.
+              </td>
+            </tr>
+            <tr>
+              <td data-h="When this is missing">A component, to use again</td>
+              <td data-h="Use this"><b>Craft</b></td>
+              <td data-h="What it is">
+                A language for making new components. A2UI’s JSON can place a component, but can’t
+                describe how a new one looks.
+              </td>
+            </tr>
+            <tr>
+              <td data-h="When this is missing">A drawing that can’t be made as a component</td>
+              <td data-h="Use this"><b>Generated iframe</b></td>
+              <td data-h="What it is">A small HTML page inside the screen. The last resort.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
       <section class="alt" id="prototype">
         <h2>Pick a request, then use the screen</h2>
-        <div id="asks"></div>
+        <table id="asks">
+          <thead>
+            <tr>
+              <th></th>
+              <th>Foundation components only</th>
+              <th>With a Craft component</th>
+              <th>With a generated iframe</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <div id="companies"><b>Components of two companies on one screen</b></div>
         <div class="stage">
           <div class="phone">
             <div>
@@ -693,51 +818,54 @@ limitations under the License.
               </div>
             </div>
           </div>
-          <ol class="flow">
-            <li>
-              <h3>A small model picks the level</h3>
-              <div id="level"></div>
-            </li>
-            <li>
-              <h3>What was written</h3>
-              <div class="head"><span id="writtenLabel"></span><span id="size"></span></div>
-              <pre id="written" tabindex="0"></pre>
-            </li>
-            <li id="sandboxStep">
-              <h3>The code runs in a sandbox</h3>
-              <p id="sandboxText"></p>
-            </li>
-            <li>
-              <h3>A2UI messages come out</h3>
-              <div class="head">
-                <span>Open one to read it. Use the screen to see more.</span
-                ><span id="count"></span>
-              </div>
-              <div id="messages"></div>
-            </li>
-            <li>
-              <h3>Each component is drawn</h3>
-              <ul id="drawn"></ul>
-              <details id="acme" hidden>
-                <summary>Acme’s Craft template</summary>
-                <pre id="acmeSource" class="isCode"></pre>
-              </details>
-            </li>
-            <li>
-              <h3>Who can see what</h3>
-              <table class="t">
-                <thead>
-                  <tr>
-                    <th>Piece</th>
-                    <th>Written by</th>
-                    <th>Is given</th>
-                    <th>Can reach</th>
-                  </tr>
-                </thead>
-                <tbody id="who"></tbody>
-              </table>
-            </li>
-          </ol>
+          <div>
+            <p id="why"></p>
+            <ol class="flow">
+              <li>
+                <h3>Where the components come from</h3>
+                <ul id="before"></ul>
+              </li>
+              <li>
+                <h3>A small model picks the way</h3>
+                <div id="level"></div>
+              </li>
+              <li>
+                <h3>What was written</h3>
+                <div class="head"><span id="writtenLabel"></span><span id="size"></span></div>
+                <pre id="written" tabindex="0"></pre>
+              </li>
+              <li id="sandboxStep">
+                <h3>The code runs in a sandbox</h3>
+                <p id="sandboxText"></p>
+              </li>
+              <li>
+                <h3>A2UI messages come out</h3>
+                <div class="head">
+                  <span>Open one to read it. Use the screen to see more.</span
+                  ><span id="count"></span>
+                </div>
+                <div id="messages"></div>
+              </li>
+              <li>
+                <h3>Each component is drawn</h3>
+                <ul id="drawn"></ul>
+              </li>
+              <li>
+                <h3>Who can see what</h3>
+                <table class="t">
+                  <thead>
+                    <tr>
+                      <th>Piece</th>
+                      <th>Written by</th>
+                      <th>Is given</th>
+                      <th>Can reach</th>
+                    </tr>
+                  </thead>
+                  <tbody id="who"></tbody>
+                </table>
+              </li>
+            </ol>
+          </div>
         </div>
       </section>
       <section>
@@ -766,10 +894,9 @@ limitations under the License.
           A2UI messages, the interactions and the attacks.
         </p>
         <p>
-          Not real: no booking or payment happens. The level was picked, and the screens were
-          written, ahead of time, with one try each. “Native” means HTML elements here. On a phone,
-          the same messages would go to a renderer in SwiftUI or Compose, and none draws this
-          catalog yet.
+          Not real: no booking or payment happens. The way was picked, and the screens were written,
+          ahead of time, with one try each. “Native” means HTML elements here. On a phone, the same
+          messages would go to a renderer in SwiftUI or Compose, and none draws this catalog yet.
         </p>
         <form id="own" hidden>
           <label for="ask" style="flex-basis: 100%"

@@ -1,0 +1,10 @@
+<a2ui>
+$/people = [{name: "Ana", amount: 170}, {name: "Bo", amount: -40}, {name: "Cy", amount: -130}]
+$/to = ["Cy"]
+root = Column([title, balances, who, goes, send])
+title = Text("Trip balances", textStyle="sys-typescale-headline")
+balances = TripBalances(people=$/people)
+who = OptionSelector(label="Remind", options=["Bo", "Cy"], selectedValues=$/to)
+goes = Text(formatString("The reminder goes to ${/to/0}."))
+send = Button(labelText="Send reminder", action=Event("remind", {to: $/to/0}))
+</a2ui>

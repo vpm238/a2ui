@@ -39,3 +39,29 @@ export widget TripBalances = Column(gap: 10, crossAxisAlignment: "stretch", chil
     Box(width: 74, child: Text(text: lists::money(value: p.amount), variant: "caption")),
   ]),
 ]);
+
+widget Fact = Column(gap: 0, children: [
+  Text(text: args.name, variant: "caption", color: "#FFC7D2FE"),
+  Text(text: args.value, variant: "title", color: "#FFFFFFFF"),
+]);
+
+// The bar code is why this is a Craft component: the catalog can't draw one.
+export widget BoardingPass = Box(cornerRadius: 18, padding: 18, color: "#FF1E1B4B", child: Column(gap: 16, crossAxisAlignment: "stretch", children: [
+  Row(mainAxisAlignment: "spaceBetween", crossAxisAlignment: "center", children: [
+    Text(text: args.pass.from, variant: "headline", color: "#FFFFFFFF"),
+    Icon(name: "arrowForward", color: "#FFFFD23F", size: 28),
+    Text(text: args.pass.to, variant: "headline", color: "#FFFFFFFF"),
+  ]),
+  Row(mainAxisAlignment: "spaceBetween", children: [
+    Fact(name: "Name", value: args.pass.name),
+    Fact(name: "Seat", value: args.pass.seat),
+    Fact(name: "Gate", value: args.pass.gate),
+    Fact(name: "Boards", value: args.pass.boards),
+  ]),
+  Box(cornerRadius: 10, padding: 12, color: "#FFFFFFFF", child: Row(mainAxisAlignment: "center", children: [
+    ...for bar in args.pass.bars: Row(children: [
+      Box(width: bar.black, height: 56, color: "#FF0C0B1C"),
+      Box(width: bar.white, height: 56),
+    ]),
+  ])),
+]));

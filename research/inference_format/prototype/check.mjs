@@ -48,7 +48,7 @@ async function use(viewport, colorScheme) {
   await page.goto(address);
   const screen = page.locator('#screen');
   const pick = async (id, ready) => {
-    await page.click(`#asks [data-id=${id}]`);
+    await page.click(`[data-id=${id}]`);
     await screen.getByText(ready).first().waitFor({timeout: 6000});
   };
   const picture = async name => {
@@ -73,6 +73,21 @@ async function desktop() {
   );
   await pick('flight', '25 minutes late');
   await picture('flight');
+
+  await pick('boarding', 'Boards');
+  await screen.getByText('Flight NA 214 leaves at 23:15.').waitFor();
+  await page.locator('#before', {hasText: 'BoardingPass'}).waitFor();
+  await picture('boarding');
+
+  await pick('balances', '+$170.00');
+  assert.equal(await confirmed('Send reminder', 'Remind Cy?'), 'The app sends its own text');
+  await picture('balances');
+
+  await pick('packing', '3 left to pack');
+  await screen.getByLabel('Add an item').fill('Swimsuit');
+  await screen.getByRole('button', {name: 'Add', exact: true}).click();
+  await screen.getByText('4 left to pack').waitFor();
+  await picture('packing');
 
   await pick('hotel', '$240.00');
   await screen.locator('input[type=range]').last().fill('2');
@@ -118,6 +133,22 @@ async function desktop() {
   await screen.getByText('Selected: San Francisco').waitFor();
   await picture('route');
 
+  await pick('map', 'Newark to Lisbon');
+  await screen.getByText('Selected: Lisbon').waitFor();
+  await globe.focus();
+  await globe.press('Enter');
+  await screen.getByText('Selected: Newark').waitFor();
+  await picture('map');
+
+  // The same iframe from code mode: the pick goes back to the page's own code.
+  await pick('route_code', 'Selected: Lisbon');
+  assert.equal(await screen.getByText('Generated iframe').count(), 1);
+  await globe.focus();
+  await globe.press('Enter');
+  await screen.getByText('Selected: San Francisco').waitFor();
+  await screen.getByText('9,556 km').waitFor();
+  await picture('route_code');
+
   assert.deepEqual([errors, outside, await page.locator('#problem').textContent()], [[], [], '']);
 }
 
@@ -143,8 +174,7 @@ async function attacks() {
     (assert.match(got[id].off, off, id), assert.match(got[id].on, on, id));
   if (pictures)
     await page
-      .locator('main > section')
-      .nth(1)
+      .locator('main > section', {has: page.locator('#attacks')})
       .screenshot({path: `${pictures}/attacks.png`});
   assert.deepEqual([errors, outside], [[], []]);
 }
@@ -163,4 +193,4 @@ await browser.close();
 server.close();
 for (const {reason} of results) if (reason) console.error(reason.message ?? reason);
 if (results.some(r => r.reason)) process.exitCode = 1;
-else console.log('The prototype works: 6 screens, 8 attacks, and a narrow dark page');
+else console.log('The prototype works: 11 screens, 8 attacks, and a narrow dark page');

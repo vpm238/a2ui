@@ -28,6 +28,19 @@
       },
       "required": ["component", "people"]
     },
+    "BoardingPass": {
+      "type": "object",
+      "description": "A boarding pass with a bar code. Drawn by a Craft template.",
+      "properties": {
+        "component": {
+          "const": "BoardingPass"
+        },
+        "pass": {
+          "$ref": "common_types.json#/$defs/DynamicValue"
+        }
+      },
+      "required": ["component", "pass"]
+    },
     "AcmeSeatMap": {
       "type": "object",
       "description": "The seats of a plane. Drawn by a Craft template from another company.",

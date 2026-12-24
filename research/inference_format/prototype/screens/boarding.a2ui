@@ -1,0 +1,7 @@
+<a2ui>
+$/pass = {name: "", from: "", to: "", seat: "", gate: "", boards: "", bars: []}
+root = Column([pass, late, change], spacing="medium", padding="compact")
+pass = BoardingPass(pass=$/pass)
+late = Text(formatString("Flight ${/pass/number} leaves at ${/pass/leaves}."))
+change = Button(labelText="Show other flights", configuration="outlined", action=Event("showOtherFlights", {number: $/pass/number}))
+</a2ui>

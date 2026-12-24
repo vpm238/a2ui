@@ -2,8 +2,35 @@
 
 A model can answer a request with a screen in three ways: pick a ready template, write A2UI Express, or write code. This folder defines when to use each one, runs all three through the same code, and tests that components can't steal each other's data.
 
-- [Try the prototype](prototype/): six requests in a trip app, with what was written, the A2UI messages, and eight attacks.
+- [Try the prototype](prototype/): eleven requests in a trip app, with what was written, the A2UI messages, and eight attacks.
 - `npm install && npm test` runs the tests. `npm run build` and `npm run check` build the prototype and use it in a browser. The build needs `craft-engine/web/dist/craft.wasm`.
+
+## Why each piece exists
+
+Most screens need only A2UI and the foundation catalog. Each other piece is there for one thing that is missing.
+
+| When this is missing                        | Use this         | What it is                                                                                                       |
+| ------------------------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Nothing: a ready screen fits                | Decision model   | A small model picks the ready screen. Nothing new is written.                                                    |
+| A layout                                    | A2UI Express     | A short way to write A2UI. It arranges the catalog's components and functions.                                   |
+| Business logic                              | Code mode        | JavaScript in a sandbox, for logic that the catalog's functions can't express.                                   |
+| Something only the app can do               | The bridge       | The app's list of functions: its data, a payment, the camera. All three ways can name one, and the app runs it.  |
+| A component, to use again                   | Craft            | A language for making new components. A2UI's JSON can place a component, but can't describe how a new one looks. |
+| A drawing that can't be made as a component | Generated iframe | A small HTML page inside the screen. The last resort.                                                            |
+
+Craft builds from basic blocks such as boxes, text and buttons. A new device ability, such as a camera or a map, still needs a native component that ships with the app.
+
+### The bridge to native capabilities
+
+There is one list of functions, the function catalog, and one rule: only a function on the list can be called, and the app's own native code runs it.
+
+| Called from                       | How                                                                                | Example                                 |
+| --------------------------------- | ---------------------------------------------------------------------------------- | --------------------------------------- |
+| Ready template, A2UI Express      | A property or an action names a function                                           | `openUrl(...)`, `formatCurrency(...)`   |
+| Code mode                         | `await tools.name({...})`, sent out of the sandbox as `callRendererFunction`       | `tools.getSeats()`, `tools.takePhoto()` |
+| Craft component, generated iframe | Not at all. They give a tap or a value back to the screen, which may then call one | a tapped seat                           |
+
+An action can also send an event to the app or the agent, such as "book". The app asks the person before it does anything that matters.
 
 ## Which way for which request
 
@@ -13,12 +40,51 @@ A model can answer a request with a screen in three ways: pick a ready template,
 | A2UI Express   | the layout is new, and the catalog's functions can do the logic | hotel cost for a number of nights and people      | no           |
 | Code mode      | the screen has logic of its own, or reacts to something         | split costs, add more, and work out who pays whom | in a sandbox |
 
-Two things can be used from both Express and code mode:
+Any of the three can also use two kinds of extra piece. They sit inside a screen and aren't a fourth way to write one:
 
-- **A Craft component**, for a look that the catalog doesn't have and that will be used again.
-- **A `Frame`**, for a one-off drawing that no component can do, such as a globe. It is a small HTML page in an iframe, written to a [design guide](prototype/DESIGN.md).
+- **A Craft component**, for a look that the catalog doesn't have and that will be used again. A person or a model writes it once, before any request. The app's team adds it to the catalog, and a screen then only names it.
+- **A generated iframe**, for a one-off drawing that no component can do, such as a globe. The model writes its HTML for one request. It can also be saved in a template. See [Generated iframes](#generated-iframes).
+
+The prototype has an example of each combination:
+
+|                | Foundation components only | With a Craft component        | With a generated iframe               |
+| -------------- | -------------------------- | ----------------------------- | ------------------------------------- |
+| Decision model | flight status              | boarding pass with a bar code | where a flight goes, on a saved globe |
+| A2UI Express   | hotel cost                 | who owes what, as a chart     | route on a globe                      |
+| Code mode      | packing list               | seat picker, split costs      | globe with the distance of each leg   |
 
 The line between Express and code mode is what was shipped ahead of time. A function that many screens need, such as `sort`, can be added to the catalog, and Express can then use it. Logic that belongs to one screen can't be shipped ahead, and neither can a reaction such as "when the answer comes, do these three things".
+
+### Generated iframes
+
+A generated iframe is one component inside a normal screen. The model writes a small HTML page for it, following a [design guide](prototype/DESIGN.md). Everything around it stays A2UI, drawn with native controls.
+
+All three ways can hold one, through the same `Frame` component. In A2UI Express, the HTML is a text property:
+
+```
+root = Column([globe, chosen])
+globe = Frame(html=r"""<canvas></canvas><script>…</script>""", data=$/stops, value=$/selected)
+```
+
+A ready template can hold the same, with HTML that a model wrote earlier. Only the data is new.
+
+In code mode, the HTML is a block beside the page, and its name is a variable:
+
+```jsx
+<Frame html={globe} data={stops} value={selected} onChange={setSelected} />
+
+<html name="globe"><canvas></canvas><script>…</script></html>
+```
+
+The result is the same A2UI component, `{"component": "Frame", "html": "…", "data": …, "value": …}`. The only difference is where a tap in the iframe goes: in Express and in a template it sets a value in the data model, and in code mode it runs the page's code.
+
+There are two kinds of iframe on the web, and only one of them is generated:
+
+|               | Generated iframe          | Sandbox iframe                     |
+| ------------- | ------------------------- | ---------------------------------- |
+| Holds         | HTML that the model wrote | The worker that runs a page        |
+| People see it | Yes, as part of a screen  | No, it is hidden and shows nothing |
+| Used in       | All three ways            | Code mode only                     |
 
 ### Who picks
 
@@ -117,7 +183,7 @@ How we know: [test/composed.test.mjs](test/composed.test.mjs) has a checkout scr
 - **One surface is one trust zone.** Any component in a surface can point to any path of its data. That is why each author needs a surface. A2UI has no standard way to put one surface inside another yet.
 - **The app's own native components are trusted.** They run in the app's process and can do what the app can. Nothing here protects against them. So a component from another company must be a Craft template or a sandboxed page, never native code.
 
-### The Frame
+### Why a generated iframe is closed twice
 
 A sandboxed iframe with a strict content policy isn't closed. We tried 14 ways out in Chromium:
 
@@ -127,13 +193,13 @@ A sandboxed iframe with a strict content policy isn't closed. We tried 14 ways o
 | WebRTC                                               | **leaks**          | stopped                                      |
 | The other 11, such as `fetch`, images, forms, popups | stopped            | stopped                                      |
 
-We couldn't test DNS lookups made ahead of time, because the test browser doesn't make them. So a frame is never open in a screen that holds private data.
+We couldn't test DNS lookups made ahead of time, because the test browser doesn't make them. So a generated iframe is never open in a screen that holds private data.
 
 ## Where the code runs
 
 QuickJS, compiled to WebAssembly, on every platform. What surrounds it is the strongest separate process that the platform has. [craft_sandbox](../craft_sandbox/README.md) has the reasons and sources. Only the browser version is built.
 
-| Platform                           | The code runs in                                | A `Frame` is               |
+| Platform                           | The code runs in                                | A generated iframe is      |
 | ---------------------------------- | ----------------------------------------------- | -------------------------- |
 | Web                                | a worker in a hidden, sandboxed iframe          | two nested iframes         |
 | Android phone, tablet, TV, headset | `JavaScriptSandbox`, a separate process         | a `WebView`, network off   |

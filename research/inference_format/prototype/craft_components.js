@@ -76,4 +76,4 @@ export const craftComponent = (engine, library, widget, {onError, onTime} = {}) 
   },
 });
 const clean = ({component, id, tapped, ...props}) => props;
-export const SOURCES = {TripBalances: trip, AcmeSeatMap: acme};
+export const SOURCES = {TripBalances: trip, BoardingPass: trip, AcmeSeatMap: acme};

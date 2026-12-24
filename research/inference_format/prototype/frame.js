@@ -42,7 +42,7 @@ onmessage=({source,data})=>{
 };</script>`;
 
 /**
- * The Frame component: a small HTML page for what no component can draw. It has an origin of its own and
+ * The Frame component, a generated iframe: a small HTML page that a model wrote for what no component can draw. It has an origin of its own and
  * no network. Like any component, it gets data and gives back a value. The surface says whether it may
  * be open: not in a screen that holds private data.
  */
@@ -71,7 +71,7 @@ export const frame = {
       const frame = (element.frame = document.createElement('iframe'));
       frame.className = 'frame';
       frame.sandbox = 'allow-scripts';
-      frame.title = 'Drawing';
+      frame.title = 'Generated iframe';
       frame.style.height = `${Math.min(+props.height || 240, 640)}px`;
       frame.srcdoc = OUTER;
       const html = innerPage(props.html, data, colours);
@@ -79,7 +79,12 @@ export const frame = {
         frame.onload = null;
         frame.contentWindow.postMessage({html}, '*');
       };
-      element.replaceChildren(frame);
+      // This label is part of the prototype, to show where the iframe starts and ends.
+      const label = document.createElement('span');
+      label.className = 'from';
+      label.textContent = 'Generated iframe: HTML written by the model';
+      element.className = 'generated';
+      element.replaceChildren(label, frame);
     } else if (element.data !== data) {
       element.frame.contentWindow?.postMessage({data: props.data ?? null}, '*');
     }

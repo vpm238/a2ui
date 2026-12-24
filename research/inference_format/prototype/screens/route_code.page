@@ -1,0 +1,226 @@
+# Our route
+
+<script>
+const stops = [
+  {name: "San Francisco", lat: 37.6, lon: -122.4, times: "Departs 13:05"},
+  {name: "Newark", lat: 40.7, lon: -74.2, times: "Arrives 21:40, departs 23:15"},
+  {name: "Lisbon", lat: 38.8, lon: -9.1, times: "Arrives 11:20"},
+]
+
+const [selected, setSelected] = useState("Lisbon")
+const stop = stops.find(s => s.name === selected)
+
+function haversine(a, b) {
+  const rad = d => d * Math.PI / 180
+  const h = Math.sin(rad(b.lat - a.lat) / 2) ** 2 +
+    Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lon - a.lon) / 2) ** 2
+  return 2 * 6371 * Math.asin(Math.sqrt(h))
+}
+
+const legs = stops.slice(1).map((to, i) => ({from: stops[i].name, to: to.name, km: haversine(stops[i], to)}))
+const total = legs.reduce((sum, leg) => sum + leg.km, 0)
+</script>
+
+<Frame html={globe} height={420} data={{stops, selected}} value={selected} onChange={setSelected} />
+
+<Card title={`Selected: ${stop.name}`}>
+  <Text>{stop.times}</Text>
+</Card>
+
+<Card title="Distance">
+  <Column spacing="extra-small">
+    {legs.map(leg => (
+      <Row key={leg.to} justify="spaceBetween" spacing="medium">
+        <Text>{leg.from} to {leg.to}</Text>
+        <Text>{number(leg.km, 0)} km</Text>
+      </Row>
+    ))}
+    <Divider />
+    <Row justify="spaceBetween" spacing="medium">
+      <Text textStyle="sys-typescale-title">Total</Text>
+      <Text textStyle="sys-typescale-title">{number(total, 0)} km</Text>
+    </Row>
+  </Column>
+</Card>
+
+<html name="globe">
+<style>
+  html, body { margin: 0; height: 100%; background: var(--surface); }
+  canvas { display: block; width: 100%; height: 100%; border-radius: 10px; touch-action: none; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+  canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+</style>
+<canvas tabindex="0" role="application"></canvas>
+<script>
+  const canvas = document.querySelector("canvas")
+  const ctx = canvas.getContext("2d")
+  const rad = Math.PI / 180
+  let data = frame.data
+  let lon0 = -65, lat0 = 35
+  let width = 0, height = 0, R = 0
+  let press = null
+
+  function project(lat, lon) {
+    const p = lat * rad, p0 = lat0 * rad, d = (lon - lon0) * rad
+    return {
+      x: width / 2 + R * Math.cos(p) * Math.sin(d),
+      y: height / 2 - R * (Math.cos(p0) * Math.sin(p) - Math.sin(p0) * Math.cos(p) * Math.cos(d)),
+      front: Math.sin(p0) * Math.sin(p) + Math.cos(p0) * Math.cos(p) * Math.cos(d) >= 0,
+    }
+  }
+
+  function line(points) {
+    ctx.beginPath()
+    let drawing = false
+    for (const [lat, lon] of points) {
+      const q = project(lat, lon)
+      if (!q.front) { drawing = false; continue }
+      if (drawing) ctx.lineTo(q.x, q.y)
+      else ctx.moveTo(q.x, q.y)
+      drawing = true
+    }
+    ctx.stroke()
+  }
+
+  function greatCircle(a, b) {
+    const vec = s => [
+      Math.cos(s.lat * rad) * Math.cos(s.lon * rad),
+      Math.cos(s.lat * rad) * Math.sin(s.lon * rad),
+      Math.sin(s.lat * rad),
+    ]
+    const u = vec(a), v = vec(b)
+    const angle = Math.acos(Math.max(-1, Math.min(1, u[0] * v[0] + u[1] * v[1] + u[2] * v[2])))
+    if (angle === 0) return []
+    const points = []
+    for (let i = 0; i <= 96; i++) {
+      const t = i / 96
+      const k = Math.sin((1 - t) * angle) / Math.sin(angle)
+      const m = Math.sin(t * angle) / Math.sin(angle)
+      const [x, y, z] = u.map((c, j) => k * c + m * v[j])
+      points.push([Math.atan2(z, Math.hypot(x, y)) / rad, Math.atan2(y, x) / rad])
+    }
+    return points
+  }
+
+  function draw() {
+    if (!width || !data) return
+    const css = getComputedStyle(document.documentElement)
+    const color = name => css.getPropertyValue(name).trim()
+    const family = getComputedStyle(document.body).fontFamily
+    ctx.clearRect(0, 0, width, height)
+
+    ctx.strokeStyle = color("--line")
+    ctx.lineWidth = 1
+    ctx.beginPath()
+    ctx.arc(width / 2, height / 2, R, 0, 2 * Math.PI)
+    ctx.stroke()
+    for (let lon = -180; lon < 180; lon += 30) {
+      line(Array.from({length: 81}, (_, i) => [-80 + i * 2, lon]))
+    }
+    for (let lat = -60; lat <= 60; lat += 30) {
+      line(Array.from({length: 181}, (_, i) => [lat, -180 + i * 2]))
+    }
+
+    ctx.strokeStyle = color("--ink")
+    ctx.lineWidth = 2
+    data.stops.slice(1).forEach((to, i) => line(greatCircle(data.stops[i], to)))
+
+    for (const s of data.stops) {
+      const q = project(s.lat, s.lon)
+      if (!q.front) continue
+      const picked = s.name === data.selected
+      ctx.fillStyle = color(picked ? "--accent" : "--ink")
+      ctx.beginPath()
+      ctx.arc(q.x, q.y, picked ? 8 : 5, 0, 2 * Math.PI)
+      ctx.fill()
+
+      ctx.font = (picked ? "600 15px " : "13px ") + family
+      const w = ctx.measureText(s.name).width
+      const x = Math.max(4, Math.min(width - w - 4, q.x - w / 2))
+      ctx.textBaseline = "bottom"
+      ctx.lineJoin = "round"
+      ctx.lineWidth = 4
+      ctx.strokeStyle = color("--surface")
+      ctx.strokeText(s.name, x, q.y - 12)
+      ctx.fillStyle = color("--ink")
+      ctx.fillText(s.name, x, q.y - 12)
+    }
+
+    canvas.setAttribute("aria-label",
+      "Globe with the route " + data.stops.map(s => s.name).join(", ") +
+      ". Selected: " + data.selected + ". Arrow keys turn the globe, Enter selects the next stop.")
+  }
+
+  function resize() {
+    const ratio = window.devicePixelRatio || 1
+    width = canvas.clientWidth
+    height = canvas.clientHeight
+    R = Math.max(0, Math.min(width, height) / 2 - 16)
+    canvas.width = Math.round(width * ratio)
+    canvas.height = Math.round(height * ratio)
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
+    draw()
+  }
+
+  function turn(dlon, dlat) {
+    lon0 = ((lon0 + dlon + 540) % 360) - 180
+    lat0 = Math.max(-85, Math.min(85, lat0 + dlat))
+    draw()
+  }
+
+  canvas.addEventListener("pointerdown", e => {
+    if (!e.isPrimary || e.button !== 0) return
+    canvas.setPointerCapture(e.pointerId)
+    press = {x: e.clientX, y: e.clientY, startX: e.clientX, startY: e.clientY, moved: false}
+  })
+
+  canvas.addEventListener("pointermove", e => {
+    if (!press || !e.isPrimary) return
+    if (Math.hypot(e.clientX - press.startX, e.clientY - press.startY) > 6) press.moved = true
+    if (!press.moved) return
+    const dx = e.clientX - press.x, dy = e.clientY - press.y
+    press.x = e.clientX
+    press.y = e.clientY
+    turn(-dx / R / rad, dy / R / rad)
+  })
+
+  canvas.addEventListener("pointerup", e => {
+    if (!press || !e.isPrimary) return
+    const tapped = !press.moved
+    press = null
+    if (!tapped || !data) return
+    const box = canvas.getBoundingClientRect()
+    let best = null, near = 22
+    for (const s of data.stops) {
+      const q = project(s.lat, s.lon)
+      const d = Math.hypot(q.x - (e.clientX - box.left), q.y - (e.clientY - box.top))
+      if (q.front && d <= near) { best = s; near = d }
+    }
+    if (best) frame.send(best.name)
+  })
+
+  canvas.addEventListener("pointercancel", () => { press = null })
+
+  canvas.addEventListener("keydown", e => {
+    const arrows = {ArrowLeft: [-10, 0], ArrowRight: [10, 0], ArrowUp: [0, 10], ArrowDown: [0, -10]}
+    if (arrows[e.key]) {
+      e.preventDefault()
+      turn(...arrows[e.key])
+    } else if (e.key === "Enter" && data) {
+      e.preventDefault()
+      const i = data.stops.findIndex(s => s.name === data.selected)
+      const next = data.stops[(i + 1) % data.stops.length]
+      const q = project(next.lat, next.lon)
+      if (!q.front) { lon0 = next.lon; lat0 = next.lat }
+      frame.send(next.name)
+      draw()
+    }
+  })
+
+  frame.onData = next => { data = next; draw() }
+  new ResizeObserver(resize).observe(canvas)
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw)
+  document.fonts.ready.then(draw)
+  resize()
+</script>
+</html>

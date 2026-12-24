@@ -22,13 +22,20 @@ export class PageError extends Error {}
 
 /** Turns a page into plain JavaScript that calls `h` and `open` of runtime.js. */
 export function compilePage(source) {
+  // The HTML of a generated iframe: `<html name="globe">…</html>` beside the page. It is only text here.
+  // It comes out first, because it may hold scripts of its own.
+  const frames = [];
+  source = source.replace(/<html name="([A-Za-z_]\w*)">([\s\S]*?)<\/html>/g, (_, name, html) => {
+    frames.push(`const ${name} = ${JSON.stringify(html)};`);
+    return '';
+  });
   const found = source.match(/<script>([\s\S]*?)<\/script>/);
   const script = found?.[1] ?? '';
   const body = found
     ? source.slice(0, found.index) + source.slice(found.index + found[0].length)
     : source;
   // Statements in the script see the hooks of the page, as they would inside a React component.
-  return `function Page(props) {\n${translate(script)}\nreturn ${markup(body)};\n}\n`;
+  return `${frames.join('\n')}\nfunction Page(props) {\n${translate(script)}\nreturn ${markup(body)};\n}\n`;
 }
 
 function parse(code) {
