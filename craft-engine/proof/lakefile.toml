@@ -1,0 +1,9 @@
+name = "craft"
+defaultTargets = ["Craft"]
+
+[[lean_lib]]
+name = "Craft"
+
+[[lean_exe]]
+name = "craft-model"
+root = "Main"

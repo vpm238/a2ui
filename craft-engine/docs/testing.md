@@ -20,6 +20,7 @@
 | React Native   | The C++ binding in Hermes, React Native's JavaScript engine: patches, React, host functions, lists and garbage collection                                                        |
 | Lynx           | The sample app in Lynx's web runtime in Chromium: taps, typing, a list, and that only changed views update. The engine against a module that answers late                        |
 | Trust isolates | Random hostile templates on screens with different secrets, and attacks by hand. Without trust isolates, the same test finds leaks                                               |
+| Proof          | `proof/check.sh` checks a proof about a model of the engine, and compares the two on random templates                                                                            |
 | SwiftUI        | The generated interface and the model behind the views, on Linux                                                                                                                 |
 
 We also compared the Rust engine with the Dart one on random input: 1.1 million templates for the

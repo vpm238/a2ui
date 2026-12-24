@@ -7,3 +7,4 @@ build/
 .build/
 pubspec.lock
 *.wasm
+.lake/

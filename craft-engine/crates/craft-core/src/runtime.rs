@@ -2159,7 +2159,6 @@ impl Firing<'_> {
     }
 }
 
-/// Whether `value` is or holds something that only the runtime makes.
 /// `value` with its handlers sealed.
 fn sealed(value: &Value) -> Value {
     match value {
@@ -2176,6 +2175,7 @@ fn sealed(value: &Value) -> Value {
     }
 }
 
+/// Whether `value` is or holds something that only the runtime makes.
 fn holds_special(value: &Value) -> bool {
     match value {
         Value::List(items) => items.iter().any(holds_special),
