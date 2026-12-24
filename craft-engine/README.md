@@ -57,7 +57,8 @@ forever.
 | Flutter               | [flutter](flutter/README.md)                | Works in widget tests, not run on a phone     |
 | Jetpack Compose       | [compose](compose/README.md)                | Works on the desktop, not run on Android      |
 | SwiftUI               | [swift](swift/README.md)                    | Model tested on Linux, views not compiled yet |
-| React Native, Lynx    | [plan](docs/react-native-and-lynx.md)       | Designed, not built                           |
+| React Native          | [react-native](react-native/README.md)      | Binding tested in Hermes, no package yet      |
+| Lynx                  | [plan](docs/react-native-and-lynx.md#lynx)  | Designed, not built                           |
 | Anything that calls C | [craft.h](crates/craft-ffi/include/craft.h) | Works, tested                                 |
 
 ## Why build it this way

@@ -17,6 +17,7 @@
 | Web          | The WebAssembly module in Node: patches, lists, memory growth, deep nesting. The DOM and React adapters in Chromium: clicks, typing, resizing, live reload, a list of 5,000 rows |
 | Flutter      | Widget tests against the real engine                                                                                                                                             |
 | Compose      | UI tests on the desktop, against the real engine                                                                                                                                 |
+| React Native | The C++ binding in Hermes, React Native's JavaScript engine: patches, React, host functions, lists and garbage collection                                                        |
 | SwiftUI      | The generated interface and the model behind the views, on Linux                                                                                                                 |
 
 We also compared the Rust engine with the Dart one on random input: 1.1 million templates for the
@@ -37,7 +38,8 @@ in places where they could never work.
 2. The SwiftUI views haven't been compiled, because that takes a Mac.
 3. The Compose adapter has only run on the desktop.
 4. The engine expands unchanged parts of a template again on every update.
-5. React Native and Lynx are [designed, not built](react-native-and-lynx.md).
+5. The React Native binding works in Hermes, but it isn't a package that an app can install. Lynx is
+   [designed, not built](react-native-and-lynx.md).
 6. There are nine building blocks, with a plain look. The original has more.
 7. Accessibility, right-to-left text and dark mode have had no review.
 8. No packages are published. You build from source.

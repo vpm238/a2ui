@@ -45,7 +45,8 @@ typedef struct {
 } CraftResult;
 
 // Computes a host function. `arguments` is a JSON object. Returns craft_result_new(1, json, length),
-// or craft_result_new(0, message, length) if it fails.
+// or craft_result_new(0, message, length) if it fails. An engine and the surfaces opened from it can
+// call it until all of them are freed, so keep what `context` refers to until then.
 typedef CraftResult* (*CraftHostFunction)(uintptr_t context, const uint8_t* arguments,
                                           size_t length);
 

@@ -1,7 +1,11 @@
 # React Native and Lynx
 
-**Status: designed, not built.** Nothing on this page has run on a device. It describes what exists,
-what is missing, and what to measure first.
+**Status:** the engine runs in Hermes, React Native's JavaScript engine, on Linux. It isn't a package
+that an app can install yet. Lynx is designed, not built. Neither has run on a device.
+
+Rust doesn't need special support from either framework. Both can call C, and the engine has a
+[C interface](../crates/craft-ffi/include/craft.h). On React Native, a thin layer in C++ connects the
+two, because its JavaScript interface is in C++. The engine itself stays in Rust.
 
 Both work like Flutter does: the app keeps its own framework and components, and Craft decides what
 to show with them. The engine is the same Rust library.
@@ -13,23 +17,20 @@ to show with them. The engine is the same Rust library.
    components to draw with as a prop. It is tested in a browser.
 3. `crates/craft-ffi` has a C interface that native modules can call.
 
-What is missing is a native module that gives JavaScript the engine, and a set of components that
-draw the building blocks.
+4. `react-native/` gives Hermes the engine, with about 300 lines of C++. `view.js` and `react.js` run on
+   it unchanged.
 
 ## React Native
 
-The engine is linked into the app as a native library. React Native's JavaScript engine, Hermes,
-[doesn't list WebAssembly](https://github.com/facebook/hermes/blob/static_h/doc/Features.md) among its features.
+The engine is linked into the app as a native library. Hermes
+[doesn't list WebAssembly](https://github.com/facebook/hermes/blob/static_h/doc/Features.md) among its
+features. What is left:
 
-1. Write a [C++ Turbo Module](https://reactnative.dev/docs/the-new-architecture/pure-cxx-modules)
-   that exposes the calls in `craft.h`. Its functions can return a value
-   directly, which `react.js` needs. The JavaScript
-   object it returns needs the same methods as `CraftSurface` in `web/src/engine.js`.
-   [uniffi-bindgen-react-native](https://github.com/jhugman/uniffi-bindgen-react-native) may be able to generate it
-   from `crates/craft-uniffi`; we haven't tried it.
-2. Write the blocks with `View`, `Text`, `Pressable` and `TextInput`, and give `LazyList`'s builder to
-   `FlatList`.
-3. Render `<Craft open={…} blocks={…} />`.
+1. A [C++ Turbo Module](https://reactnative.dev/docs/the-new-architecture/pure-cxx-modules) that hands
+   the binding to the app. [The README](../react-native/README.md#what-is-left) has a sketch.
+2. Building the Rust library as part of an app's build.
+3. The blocks, written with `View`, `Text`, `Pressable` and `TextInput`, and `FlatList` for `LazyList`.
+4. A run on an iPhone and an Android phone.
 
 The template then controls React Native components, so it looks like the rest of the app.
 

@@ -14,11 +14,11 @@
 # limitations under the License.
 
 # Runs every check that this machine has the tools for, and says which ones it skipped.
-# Usage: ./check.sh [rust|web|flutter|compose|swift]...
+# Usage: ./check.sh [rust|web|flutter|compose|swift|react-native]...
 set -euo pipefail
 cd "$(dirname "$0")"
 parts=("$@")
-[[ $# -gt 0 ]] || parts=(rust web flutter compose swift)
+[[ $# -gt 0 ]] || parts=(rust web flutter compose swift react-native)
 
 needs() { # tool, part
   command -v "$1" > /dev/null && return
@@ -63,11 +63,16 @@ swift_() {
   (cd swift && "${prepare[@]}" && swift test)
 }
 
+react-native_() {
+  needs cmake react-native && needs ninja react-native || return 0
+  ./react-native/test.sh
+}
+
 for part in "${parts[@]}"; do
   echo "== $part"
   case "$part" in
     rust | web | compose) "$part" ;;
-    flutter | swift) "${part}_" ;;
+    flutter | swift | react-native) "${part}_" ;;
     *) echo "Unknown part: $part" >&2; exit 2 ;;
   esac
 done
