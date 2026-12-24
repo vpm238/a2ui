@@ -14,11 +14,26 @@ A model can answer a request with a screen in three ways: pick a ready template,
 | What was made    | What runs it                                                       | What comes out                          |
 | ---------------- | ------------------------------------------------------------------ | --------------------------------------- |
 | Ready template   | Nothing extra. It is A2UI already                                  | A2UI, for the renderer                  |
-| A2UI Express     | A compiler turns it into A2UI                                      | A2UI, for the renderer                  |
+| A2UI Express     | Nothing extra. It was compiled to A2UI before it was sent          | A2UI, for the renderer                  |
 | Code mode        | QuickJS, in a sandbox, again after each tap                        | A2UI, for the renderer                  |
 | Craft component  | The Craft engine, in Rust, when the renderer reaches the component | Boxes, text and buttons, drawn natively |
 | Generated iframe | An isolated iframe or web view                                     | Its own drawing, and one value back     |
 | Native function  | The bridge, which checks the call. The app's own code runs it      | An answer, for the screen               |
+
+### Why code mode sends code, not only JSON
+
+A template and Express are turned into A2UI JSON before they are sent to the device. A code mode screen also becomes A2UI JSON, but its next JSON depends on what the person does. So the code goes to the device, and its sandbox makes the JSON there. The renderer still gets only A2UI.
+
+|                      | Code runs on the device                       | Code runs on a server, JSON is sent                         |
+| -------------------- | --------------------------------------------- | ----------------------------------------------------------- |
+| After a tap          | Answers at once. Our browser test took 0.4 ms | Waits for the network each time                             |
+| Without a connection | Logic keeps working                           | Logic stops                                                 |
+| Private data         | Can stay on the device                        | The server needs it                                         |
+| Server               | Keeps nothing for an open screen              | Keeps the state of every open screen                        |
+| Safety               | Needs a strong sandbox on the device          | No downloaded code on the device                            |
+| Use it for           | Web, phones, tablets                          | Apple TV, some watches, and apps that may not download code |
+
+We send the code to the device, and would use a server where a device has no safe sandbox. The page and the messages are the same in both. The server version isn't built.
 
 ### Why each piece exists
 

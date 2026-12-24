@@ -117,11 +117,11 @@ function show(request) {
     $('sandboxText').textContent = request.page
       ? `QuickJS in WebAssembly, in a worker. The worker is in a hidden iframe with its own origin, which shows nothing. ${times.sandbox.length ? `Start: ${times.sandbox[0].toFixed(0)} ms. Last run: ${ms(times.sandbox)}.` : 'Starting.'}`
       : request.level === 'express'
-        ? 'The Express compiler did this ahead of time here. There is no code, so no sandbox is needed.'
+        ? 'The Express compiler did this before the screen was sent. There is no code, so no sandbox is needed.'
         : 'A template is A2UI already. There is no code, so no sandbox is needed.';
     $('sandboxTitle').textContent = request.page
-      ? 'A sandbox runs the code, which gives A2UI'
-      : 'It becomes A2UI';
+      ? 'The code was sent. A sandbox runs it, which gives A2UI JSON'
+      : 'A2UI JSON was sent';
     const calls = log.flatMap(m => m.callRendererFunction?.callFunction['@call'] ?? []);
     $('bridge').textContent = calls.length
       ? `Called so far: ${[...new Set(calls)].map(name => `${name}()`).join(', ')}. The sandbox asks for a function by name, and the app runs it only if it is on the list.`
