@@ -37,6 +37,13 @@ template's local state, and returns both a patch and the events that the app sho
 
 [The patch format](patch-format.md) is the whole contract between the engine and an adapter.
 
+## What separates components
+
+A template can only name what the language gives it, and the language has no way to name another
+component's arguments or state. Your app can also limit which data, events and libraries a template may
+use. [Keeping templates apart](isolation.md) explains why that doesn't need a separate memory for each
+template, and what it doesn't cover.
+
 ## What is in the folders
 
 | Folder                | What it holds                                                                                                |
@@ -49,6 +56,8 @@ template's local state, and returns both a patch and the events that the app sho
 | `flutter`             | The adapter for Flutter.                                                                                     |
 | `compose`             | The adapter for Jetpack Compose.                                                                             |
 | `swift`               | The adapter for SwiftUI.                                                                                     |
+| `react-native`        | The engine for React Native's JavaScript.                                                                    |
+| `lynx`                | The adapter for Lynx.                                                                                        |
 | `conformance`         | Test cases that every Craft engine must pass, shared with the Dart engine.                                   |
 | `examples`            | The flight card that all the demos and benchmarks show.                                                      |
 

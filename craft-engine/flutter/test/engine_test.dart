@@ -53,6 +53,26 @@ void main() {
     expect(patches[1], patches[0]);
   });
 
+  test('a library with limits reads only its own data', () {
+    final engine = newEngine()
+      ..addSource(
+        'weather',
+        'import core; export widget Card = Column(children: ['
+            'Text(text: data.weather), Text(text: data.account)]);',
+      )
+      ..limitLibrary('weather', data: {'weather'}, imports: {'core'})
+      ..addSource(
+        'main',
+        'import core; import weather; widget root = weather::Card();',
+      );
+    final surface = engine.open('main', 'root');
+    addTearDown(surface.dispose);
+    surface.setData({'weather': 'sunny', 'account': r'$ 90'});
+    final patch = jsonEncode(surface.render());
+    expect(patch, contains('weather may not read data.account'));
+    expect(patch, isNot(contains(r'$ 90')));
+  });
+
   test('a mistake is an exception that says where it is', () {
     final engine = newEngine();
     expect(

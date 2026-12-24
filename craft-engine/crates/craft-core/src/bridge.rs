@@ -24,7 +24,7 @@ use crate::limits::Limits;
 use crate::map::Map;
 use crate::media::Media;
 use crate::model::{LibraryName, Part};
-use crate::registry::Registry;
+use crate::registry::{Permissions, Registry};
 use crate::runtime::{Runtime, Special};
 use crate::surface::Surface;
 use crate::value::Value;
@@ -62,6 +62,33 @@ impl Engine {
         let widgets = (*object(widgets)?).clone();
         self.registry
             .set_primitives(LibraryName::new(library), widgets);
+        Ok(())
+    }
+
+    /// Limits what the templates of a library may use: a JSON object such as
+    /// `{"data": ["flight"], "events": ["changeFlight"], "imports": ["core"]}`. They may use nothing
+    /// that is not in it. A library without limits may use everything.
+    pub fn limit_library(&mut self, library: &str, permissions: &str) -> Result<()> {
+        let mut allowed = Permissions::default();
+        for (kind, names) in object(permissions)?.iter() {
+            let set = match &**kind {
+                "data" => &mut allowed.data,
+                "events" => &mut allowed.events,
+                "imports" => &mut allowed.imports,
+                _ => return Err(format!("Unknown permission: {kind}")),
+            };
+            let Value::List(names) = names else {
+                return Err(format!("{kind} must be a list of names"));
+            };
+            for name in names.iter() {
+                let Value::Str(name) = name else {
+                    return Err(format!("{kind} must be a list of names"));
+                };
+                set.insert(name.clone());
+            }
+        }
+        self.registry
+            .set_permissions(LibraryName::new(library), allowed);
         Ok(())
     }
 

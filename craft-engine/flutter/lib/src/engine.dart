@@ -82,6 +82,31 @@ class CraftEngine with ChangeNotifier implements Finalizable {
         ),
       );
 
+  /// Limits what the templates of a library may use, for templates that you
+  /// don't trust.
+  ///
+  /// They may use nothing that is not listed, except what another component
+  /// passes them as an argument: the keys of `data` they may read, the events
+  /// they may send, and the libraries they may import.
+  void limitLibrary(
+    String library, {
+    Set<String> data = const {},
+    Set<String> events = const {},
+    Set<String> imports = const {},
+  }) => _register(
+    (arena) => _library.limitLibrary(
+      _live,
+      arena.text(library),
+      arena.length,
+      arena.json({
+        'data': data.toList(),
+        'events': events.toList(),
+        'imports': imports.toList(),
+      }),
+      arena.length,
+    ),
+  );
+
   /// Registers the source of a template library.
   void addSource(String library, String source) => _register(
     (arena) => _library.addSource(
@@ -441,6 +466,12 @@ class _Library {
         _Res Function(_Eng, _Txt, Size, _Txt, Size),
         _Res Function(_Eng, _Txt, int, _Txt, int)
       >('craft_engine_set_building_blocks');
+
+  late final limitLibrary = _library
+      .lookupFunction<
+        _Res Function(_Eng, _Txt, Size, _Txt, Size),
+        _Res Function(_Eng, _Txt, int, _Txt, int)
+      >('craft_engine_limit_library');
 
   late final addSource = _library
       .lookupFunction<

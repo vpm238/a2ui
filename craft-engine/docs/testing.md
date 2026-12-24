@@ -18,12 +18,21 @@
 | Flutter      | Widget tests against the real engine                                                                                                                                             |
 | Compose      | UI tests on the desktop, against the real engine                                                                                                                                 |
 | React Native | The C++ binding in Hermes, React Native's JavaScript engine: patches, React, host functions, lists and garbage collection                                                        |
+| Lynx         | The sample app in Lynx's web runtime in Chromium: taps, typing, a list, and that only changed views update. The engine against a module that answers late                        |
+| Isolation    | Attacks by hostile templates: other components' data, state, events and libraries, and too much work                                                                             |
 | SwiftUI      | The generated interface and the model behind the views, on Linux                                                                                                                 |
 
 We also compared the Rust engine with the Dart one on random input: 1.1 million templates for the
 parser, and 4.6 million calls of the built-in functions. The functions never differed. The parser
 differs in two ways, both on purpose: it refuses escapes for half of a surrogate pair, and builders
 in places where they could never work.
+
+### Lynx on Android, by hand
+
+We ran the sample app in an Android 10 emulator, once as an app for `x86_64` and once for `x86`. We checked
+the card, its details, a change from the app, the counter, typing and scrolling the list. There is no
+automated test for this yet. It found one bug that the browser tests couldn't: Lynx on Android has two kinds
+of promise. On `x86_64` the icon is missing, because Lynx's package for `<svg>` has no library for it.
 
 ## Conformance cases that are skipped
 
@@ -34,12 +43,13 @@ in places where they could never work.
 
 ## What isn't done
 
-1. **Nothing has run on a phone, watch, TV or headset.** All timings are from an x86-64 Linux server.
+1. **Nothing has run on a real phone, watch, TV or headset.** The Lynx sample ran in an Android emulator. All timings are from an x86-64 Linux server.
 2. The SwiftUI views haven't been compiled, because that takes a Mac.
 3. The Compose adapter has only run on the desktop.
 4. The engine expands unchanged parts of a template again on every update.
-5. The React Native binding works in Hermes, but it isn't a package that an app can install. Lynx is
-   [designed, not built](react-native-and-lynx.md).
-6. There are nine building blocks, with a plain look. The original has more.
-7. Accessibility, right-to-left text and dark mode have had no review.
-8. No packages are published. You build from source.
+5. The React Native binding works in Hermes, and the Lynx one in an Android emulator. Neither is
+   [a package that an app can install](react-native-and-lynx.md).
+6. The Lynx module for iOS has only been type-checked, on Linux and without Lynx's own headers.
+7. There are nine building blocks, with a plain look. The original has more.
+8. Accessibility, right-to-left text and dark mode have had no review.
+9. No packages are published. You build from source.

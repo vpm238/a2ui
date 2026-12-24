@@ -44,6 +44,17 @@ export class CraftEngine {
     this.native.setBuildingBlocks(this.handle, library, JSON.stringify(widgets));
   }
 
+  /**
+   * Limits what the templates of a library may use, for templates that you don't trust. They may use
+   * nothing that is not listed, except what another component passes them as an argument.
+   *
+   * @param {{data?: string[], events?: string[], imports?: string[]}} permissions The keys of `data`
+   *     they may read, the events they may send, and the libraries they may import.
+   */
+  limitLibrary(library, permissions) {
+    this.native.limitLibrary(this.handle, library, JSON.stringify(permissions));
+  }
+
   /** Registers a template library: its source, or the bytes of a compiled one. */
   addLibrary(library, template) {
     if (typeof template === 'string') {

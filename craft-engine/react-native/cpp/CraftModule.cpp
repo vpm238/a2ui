@@ -223,6 +223,11 @@ const Method kMethods[] = {
        return send(in, craft_engine_set_building_blocks, in.live<Engine>(0)->pointer, in.text(1),
                    in.text(2));
      }},
+    {"limitLibrary", 3,
+     [](const Arguments& in) {
+       return send(in, craft_engine_limit_library, in.live<Engine>(0)->pointer, in.text(1),
+                   in.text(2));
+     }},
     {"addSource", 3,
      [](const Arguments& in) {
        return send(in, craft_engine_add_source, in.live<Engine>(0)->pointer, in.text(1),

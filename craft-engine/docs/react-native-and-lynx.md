@@ -1,7 +1,8 @@
 # React Native and Lynx
 
-**Status:** the engine runs in Hermes, React Native's JavaScript engine, on Linux. It isn't a package
-that an app can install yet. Lynx is designed, not built. Neither has run on a device.
+**Status:** in Lynx, a sample app runs in an Android emulator and in Lynx's web runtime. In React Native,
+the engine runs in Hermes, its JavaScript engine, on Linux. Neither is a package that an app can install
+yet. Neither has run on a real phone, and nothing has run on iOS.
 
 Rust doesn't need special support from either framework. Both can call C, and the engine has a
 [C interface](../crates/craft-ffi/include/craft.h). On React Native, a thin layer in C++ connects the
@@ -16,8 +17,8 @@ to show with them. The engine is the same Rust library.
 2. `web/src/react.js` turns patches into React elements. It imports only `react`, and takes the
    components to draw with as a prop. It is tested in a browser.
 3. `crates/craft-ffi` has a C interface that native modules can call.
-
-4. `react-native/` gives Hermes the engine, with about 300 lines of C++. `view.js` and `react.js` run on
+4. `lynx/` has native modules for Android, iOS and the web, and the blocks as Lynx elements.
+5. `react-native/` gives Hermes the engine, with about 300 lines of C++. `view.js` and `react.js` run on
    it unchanged.
 
 ## React Native
@@ -36,22 +37,29 @@ The template then controls React Native components, so it looks like the rest of
 
 ## Lynx
 
-Lynx runs JavaScript on two threads. The main thread draws, and React runs on the background thread.
-[Native modules can only be called from the background thread](https://lynxjs.org/guide/use-native-modules.html),
-so there are two ways to connect Craft.
+Lynx works the same way. ReactLynx calls the engine through a native module, and draws the result with
+Lynx's own elements: `<view>`, `<text>`, `<input>`, `<svg>` and `<list>`. The app's own Lynx components can
+be blocks too. [The README](../lynx/README.md) shows how to use it.
 
-|            | A. ReactLynx draws                                                                                                   | B. A Craft element                                                                                                                                        |
-| ---------- | -------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| How        | The engine is a native module. `react.js` runs on the background thread and draws with Lynx's `<view>` and `<text>`. | The Craft view for SwiftUI or Compose is registered as a [custom element](https://lynxjs.org/guide/custom-native-component.html), used as `<craft-view>`. |
-| Looks like | Other Lynx components, and can hold them                                                                             | The platform's own controls                                                                                                                               |
-| To write   | A native module for each platform, and the blocks                                                                    | One wrapper for each platform                                                                                                                             |
-| Weak point | Lynx can't draw the first screen on its main thread, because the engine can't be called there                        | Lynx components can't go inside a template                                                                                                                |
+![The sample app in Lynx on Android](images/lynx_android.png)
 
-We suggest starting with B if templates are self-contained cards, because the adapters exist. Choose A
-if templates must hold components written in Lynx.
+_Lynx on an Android emulator. The card, the button, the input and the list are Craft templates._
 
-[Lynx supports WebAssembly](https://lynxjs.org/guide/scripting-runtime/webassembly.md) only on
-Android and only on the background thread, so it isn't a way to share one build of the engine.
+Lynx differs from React Native in three ways:
+
+1. **Answers come later.** [Native modules can only be called from the background thread](https://lynxjs.org/guide/use-native-modules.html),
+   and they answer through a callback. So a template appears one round trip after the screen around it. Lynx
+   also can't draw it as part of its instant first frame.
+2. **Templates can't call JavaScript functions.** The engine would have to wait for the answer. Register functions
+   in Kotlin or Swift instead, on the engine that you give to the module.
+3. **Rows arrive in pages.** The list asks for 20 rows at a time, and for more near its end.
+
+[Lynx supports WebAssembly](https://lynxjs.org/guide/scripting-runtime/webassembly.md) only on Android and only on the
+background thread, so on phones the engine is a native library. In a browser it is WebAssembly.
+
+A Craft view for SwiftUI or Compose could also be a
+[custom Lynx element](https://lynxjs.org/guide/custom-native-component.html). Then Lynx components couldn't go inside a
+template, so we didn't choose that.
 
 ## Measure first
 

@@ -86,6 +86,12 @@ impl CraftEngine {
         Ok(self.lock().set_building_blocks(&library, &widgets)?)
     }
 
+    /// Limits what the templates of a library may use, a JSON object such as
+    /// `{"data": ["flight"], "events": ["changeFlight"], "imports": ["core"]}`.
+    pub fn limit_library(&self, library: String, permissions: String) -> Result<()> {
+        Ok(self.lock().limit_library(&library, &permissions)?)
+    }
+
     /// Registers the source of a template library.
     pub fn add_source(&self, library: String, source: String) -> Result<()> {
         Ok(self.lock().add_source(&library, &source)?)

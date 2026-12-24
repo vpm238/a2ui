@@ -336,6 +336,22 @@ class CraftViewTest {
   }
 
   @Test
+  fun aLibraryWithLimitsReadsOnlyItsOwnData() = runComposeUiTest {
+    val engine = engineOf("import weather; widget root = weather::Card();").apply {
+      addSource("weather", "import core; export widget Card = Text(text: data.account);")
+      limitLibrary("weather", data = setOf("weather"), imports = setOf("core"))
+    }
+    setContent {
+      CraftView(
+        engine, "main", "root", data = json("""{"weather": "sunny", "account": "$ 90"}"""),
+        onError = { errors += it },
+      )
+    }
+    onAllNodesWithText("$ 90").assertCountEquals(0)
+    assertTrue("weather may not read data.account" in errors.single())
+  }
+
+  @Test
   fun aHostFunctionComputesAValue() = runComposeUiTest {
     val engine = engineOf("")
     engine.setFunction("fmt", "price", """{"cents": "number"}""") { values ->

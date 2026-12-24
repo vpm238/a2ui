@@ -17,7 +17,7 @@
  *
  * It imports only `react`, and no component of its own names a DOM element, so the same file is the
  * start of a React Native or Lynx adapter: pass that platform's components as `blocks`, and a
- * surface from its native module. docs/integration/react-native-and-lynx.md says what is left.
+ * surface from its native module. docs/react-native-and-lynx.md says how.
  */
 
 import {createElement, useEffect, useMemo, useRef, useState, useSyncExternalStore} from 'react';

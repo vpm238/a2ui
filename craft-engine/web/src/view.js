@@ -17,7 +17,8 @@
  *
  * This is the part that every JavaScript platform shares. What differs is the `host`, which makes
  * and changes the views: see dom.js and react.js. The surface may be any object with the methods of
- * `CraftSurface`, so a native module can stand in for WebAssembly.
+ * `CraftSurface`, so a native module can stand in for WebAssembly. Its `render`, `fire`, `build` and
+ * `release` may also return promises, which Lynx needs: lynx/src/engine.js.
  *
  * @typedef {object} Host
  * @property {(type: string, props: object) => unknown} create Makes a view.
@@ -45,16 +46,17 @@ export class CraftView {
 
   /** Brings the screen up to date after a change of the surface's inputs. */
   render() {
-    this.apply(this.surface.render());
+    whenReady(this.surface.render(), patch => this.apply(patch));
   }
 
   fire(handler, args = {}) {
-    const reaction = this.surface.fire(handler, args);
-    reaction.errors.forEach(this.onError);
-    this.apply(reaction.patch);
-    for (const event of reaction.events) {
-      this.onEvent({name: event.event ?? event.handler, arguments: event.arguments});
-    }
+    whenReady(this.surface.fire(handler, args), reaction => {
+      reaction.errors.forEach(this.onError);
+      this.apply(reaction.patch);
+      for (const event of reaction.events) {
+        this.onEvent({name: event.event ?? event.handler, arguments: event.arguments});
+      }
+    });
   }
 
   apply(patch) {
@@ -112,33 +114,46 @@ export class CraftView {
   }
 }
 
+/** Calls `use` with a result: at once, or later if it is a promise. */
+function whenReady(result, use) {
+  // Not instanceof: on Android, Lynx replaces the global Promise, and async functions don't use it.
+  if (typeof result?.then === 'function') result.then(use);
+  else use(result);
+}
+
 /** Makes the views of a lazy list, one item at a time. */
 class ItemBuilder {
   constructor(view, id) {
     this.view = view;
     this.id = id;
     this.views = new Map();
-    /** Called when a built item gets another view. */
+    this.building = false;
+    /** Called when an item gets a view that `build` didn't return. */
     this.onChange = () => {};
     view.builders.set(id, this);
   }
 
-  /** The view for `item`, one of those in the block's props. `key` is its id or index. */
+  /**
+   * The view for `item`, one of those in the block's props. `key` is its id or index. If the surface
+   * answers with promises, a new item has no view yet, and `onChange` tells when it has.
+   */
   build(key, item) {
     const received = this.view.received.get(item) ?? item;
-    this.view.apply(this.view.surface.build(this.id, key, received));
+    this.building = true;
+    whenReady(this.view.surface.build(this.id, key, received), patch => this.view.apply(patch));
+    this.building = false;
     return this.views.get(key);
   }
 
   /** Lets go of an item that is out of view. Its local state is kept. */
   release(key) {
     this.views.delete(key);
-    this.view.apply(this.view.surface.release(this.id, key));
+    whenReady(this.view.surface.release(this.id, key), patch => this.view.apply(patch));
   }
 
   show(key, view) {
-    const isChange = this.views.has(key);
+    const isNew = !this.views.has(key);
     this.views.set(key, view);
-    if (isChange) this.onChange(key, view);
+    if (!isNew || !this.building) this.onChange(key, view);
   }
 }

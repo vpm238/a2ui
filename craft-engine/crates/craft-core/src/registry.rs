@@ -38,10 +38,24 @@ pub struct Registry {
     /// By full name: `fmt::price`.
     host_functions: HashMap<Str, Function>,
     host_function_libraries: HashMap<LibraryName, Vec<Str>>,
+    /// The libraries that may not use everything.
+    permissions: HashMap<LibraryName, Permissions>,
     /// How often each name was registered; local state resets when its library's changes.
     generations: HashMap<LibraryName, u64>,
     app_version: Option<Str>,
     availability: Arc<OnceLock<Unavailable>>,
+}
+
+/// What the templates of a library may use. What another component passes them as an argument is
+/// always theirs to use.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Permissions {
+    /// The keys of `data` they may read.
+    pub data: HashSet<Str>,
+    /// The names of the events they may send.
+    pub events: HashSet<Str>,
+    /// The libraries they may import: building blocks, other templates and functions.
+    pub imports: HashSet<Str>,
 }
 
 #[derive(Clone)]
@@ -227,6 +241,18 @@ impl Registry {
         self.changed(Some(&name));
     }
 
+    /// Limits what the templates of a library may use. It stays when the library is replaced or
+    /// removed, and applies to a library that is registered later.
+    pub fn set_permissions(&mut self, name: LibraryName, permissions: Permissions) {
+        self.permissions.insert(name, permissions);
+        self.changed(None);
+    }
+
+    /// `None` if the library may use everything.
+    pub(crate) fn permissions(&self, library: &LibraryName) -> Option<&Permissions> {
+        self.permissions.get(library)
+    }
+
     /// False if there was no such library.
     pub fn remove_library(&mut self, name: &LibraryName) -> bool {
         if self.libraries.remove(name).is_none() {
@@ -369,8 +395,13 @@ fn check_dependencies(
 
 // Names.
 impl Registry {
-    fn imports(&self, from: &LibraryName) -> &[LibraryName] {
-        self.library(from).map_or(&[], |l| &l.imports)
+    /// The imports of a library that it may use.
+    fn imports(&self, from: &LibraryName) -> impl Iterator<Item = &LibraryName> + Clone {
+        let permissions = self.permissions(from);
+        let imports = self.library(from).map_or(&[][..], |l| &l.imports);
+        imports
+            .iter()
+            .filter(move |i| permissions.is_none_or(|p| p.imports.contains(&i.0)))
     }
 
     /// The widget `name` stands for in `from`. Inside the body of `excluding`, that name skips the
@@ -399,7 +430,7 @@ impl Registry {
         let is_primitive = matches!(self.libraries.get(from), Some(Entry::Primitive(_)));
         if let Some(qualifier) = qualifier {
             let own_library = qualifier == &*from.0;
-            let import = self.imports(from).iter().find(|i| &*i.0 == qualifier);
+            let import = self.imports(from).find(|i| &*i.0 == qualifier);
             let library = match import {
                 Some(import) => import,
                 None if own_library => from,
@@ -422,15 +453,14 @@ impl Registry {
                 return found;
             }
         }
-        let imports = self.imports(from);
-        if let Some(core) = imports.iter().find(|i| &*i.0 == "core") {
+        let mut imports = self.imports(from);
+        if let Some(core) = imports.clone().find(|i| &*i.0 == "core") {
             if let Some(Ok(found)) = self.look_up(core, bare, from, None) {
                 return Ok(found);
             }
         }
-        let elsewhere = imports
-            .iter()
-            .any(|i| i != from && matches!(self.look_up(i, bare, from, None), Some(Ok(_))));
+        let elsewhere =
+            imports.any(|i| i != from && matches!(self.look_up(i, bare, from, None), Some(Ok(_))));
         Err(if elsewhere { NotQualified } else { NotFound })
     }
 
@@ -495,7 +525,7 @@ impl Registry {
             (Some("core"), bare) if is_excluded_from_qualified_names(bare) => return None,
             (Some("core"), bare) => bare,
             (Some(library), _)
-                if library == &*from.0 || self.imports(from).iter().any(|i| &*i.0 == library) =>
+                if library == &*from.0 || self.imports(from).any(|i| &*i.0 == library) =>
             {
                 name
             }
@@ -520,7 +550,7 @@ impl Registry {
     /// Every widget name that means something in `from`, and what: for editors and tests.
     pub fn visible_names(&self, from: &LibraryName) -> Map<Resolution> {
         let mut names = Map::new();
-        for scope in self.imports(from).iter().chain([from]) {
+        for scope in self.imports(from).chain([from]) {
             let declared: Vec<Str> = match self.libraries.get(scope) {
                 Some(Entry::Template(t)) => {
                     t.library.widgets.iter().map(|d| d.name.clone()).collect()
@@ -805,8 +835,12 @@ impl Registry {
         let mut unmet: Vec<Requirement> = Vec::new();
         for import in &template.library.imports {
             let requirement = Requirement::Import(import.clone());
+            let usable = self.provides(import, state)
+                && self
+                    .permissions(name)
+                    .is_none_or(|p| p.imports.contains(&import.0));
             if !template.dependencies.optional.contains(import)
-                && !self.provides(import, state)
+                && !usable
                 && !unmet.contains(&requirement)
             {
                 unmet.push(requirement);

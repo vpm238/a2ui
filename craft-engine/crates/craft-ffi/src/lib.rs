@@ -167,6 +167,23 @@ pub unsafe extern "C" fn craft_engine_set_building_blocks(
 
 /// # Safety
 /// `engine` must be live, and the texts valid.
+#[no_mangle]
+pub unsafe extern "C" fn craft_engine_limit_library(
+    engine: *mut Engine,
+    library: *const u8,
+    library_length: usize,
+    permissions: *const u8,
+    permissions_length: usize,
+) -> *mut CraftResult {
+    call(|| {
+        let library = text(library, library_length)?;
+        (*engine).limit_library(library, text(permissions, permissions_length)?)?;
+        Ok("")
+    })
+}
+
+/// # Safety
+/// `engine` must be live, and the texts valid.
 #[cfg(feature = "source")]
 #[no_mangle]
 pub unsafe extern "C" fn craft_engine_add_source(

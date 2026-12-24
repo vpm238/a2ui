@@ -65,6 +65,11 @@ CraftResult* craft_engine_set_limits(CraftEngine* engine, const uint8_t* limits,
 CraftResult* craft_engine_set_building_blocks(CraftEngine* engine, const uint8_t* library,
                                               size_t library_length, const uint8_t* widgets,
                                               size_t widgets_length);
+// Limits what a library's templates may use, such as
+// {"data": ["flight"], "events": ["changeFlight"], "imports": ["core"]}.
+CraftResult* craft_engine_limit_library(CraftEngine* engine, const uint8_t* library,
+                                        size_t library_length, const uint8_t* permissions,
+                                        size_t permissions_length);
 CraftResult* craft_engine_add_source(CraftEngine* engine, const uint8_t* library,
                                      size_t library_length, const uint8_t* source,
                                      size_t source_length);

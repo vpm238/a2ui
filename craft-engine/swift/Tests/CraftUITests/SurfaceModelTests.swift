@@ -53,6 +53,20 @@ struct SurfaceModelTests {
     #expect(reports.problems.first?.message.contains("cents is not an integer") == true)
   }
 
+  @Test func aLibraryWithLimitsReadsOnlyItsOwnData() throws {
+    let engine = try engine("import weather;\nwidget root = weather::Card();")
+    try engine.addSource(
+      library: "weather", source: "import core; export widget Card = Text(text: data.account);")
+    try engine.limitLibrary(
+      library: "weather", permissions: #"{"data": ["weather"], "imports": ["core"]}"#)
+    let surface = SurfaceModel(engine: engine, library: "main", widget: "root")
+    let reports = Reports(surface)
+    try surface.setData(#"{"weather": "sunny", "account": "$ 90"}"#)
+    surface.render()
+    #expect(surface.root?.type == "craft::Error")
+    #expect(reports.problems.map(\.kind) == ["notAllowed"])
+  }
+
   @Test func passesWhatAControlReports() throws {
     let engine = try engine(
       """

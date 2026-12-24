@@ -95,6 +95,21 @@ const textOf = view =>
     .map(({props}) => props.text)
     .join('|');
 
+test('a library with limits reads only its own data', () => {
+  const engine = engineWith({
+    weather: `import core; export widget Card =
+      Column(children: [Text(text: data.weather), Text(text: data.account)]);`,
+    main: `import core; import weather;
+      widget root = Column(children: [Text(text: data.account), weather::Card()]);`,
+  });
+  engine.limitLibrary('weather', {data: ['weather'], imports: ['core']});
+  const {host, errors} = show(engine.open('main', 'root'), {
+    data: {weather: 'sunny', account: '$ 90'},
+  });
+  equal(textOf(host.root), '$ 90|sunny');
+  matches(errors[0].message, /weather may not read data.account/);
+});
+
 test('shows the flight card, and runs its handlers', () => {
   const events = [];
   const surface = flightEngine().open('travel', 'FlightCard');

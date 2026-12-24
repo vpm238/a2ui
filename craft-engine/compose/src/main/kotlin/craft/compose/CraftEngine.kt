@@ -18,8 +18,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
 import uniffi.craft.CraftException
 import uniffi.craft.HostFunction
@@ -43,6 +45,21 @@ class CraftEngine(limits: JsonObject = JsonObject(emptyMap())) : AutoCloseable {
   /** Declares the app's building blocks: an object from each name to its metadata, as JSON. */
   fun setBuildingBlocks(library: String, widgets: String) =
     change { native.setBuildingBlocks(library, widgets) }
+
+  /**
+   * Limits what the templates of a library may use, for templates that you don't trust. They may use
+   * nothing that is not listed, except what another component passes them as an argument.
+   */
+  fun limitLibrary(
+    library: String,
+    data: Set<String> = emptySet(),
+    events: Set<String> = emptySet(),
+    imports: Set<String> = emptySet(),
+  ) = change {
+    val permissions = mapOf("data" to data, "events" to events, "imports" to imports)
+    val json = JsonObject(permissions.mapValues { JsonArray(it.value.map(::JsonPrimitive)) })
+    native.limitLibrary(library, json.toString())
+  }
 
   /** Registers the source of a template library, or replaces it. */
   fun addSource(library: String, source: String) = change { native.addSource(library, source) }

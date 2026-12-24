@@ -7,7 +7,7 @@ Flutter, SwiftUI, Jetpack Compose and the web.
 
 _The same template on three platforms. Each draws it with its own controls and fonts._
 
-**This is a prototype.** It passes Craft's conformance tests, and has not run on a phone yet.
+**This is a prototype.** It passes Craft's conformance tests, and has not run on a real phone yet.
 [What isn't done](docs/testing.md#what-isnt-done) has the list.
 
 ## Try it
@@ -50,16 +50,16 @@ forever.
 
 ## Use it in your app
 
-| Platform              | Guide                                       | State                                         |
-| --------------------- | ------------------------------------------- | --------------------------------------------- |
-| Web, DOM              | [web](web/README.md)                        | Works, tested in Chromium                     |
-| React                 | [web](web/README.md#use-it-with-react)      | Works, tested in Chromium                     |
-| Flutter               | [flutter](flutter/README.md)                | Works in widget tests, not run on a phone     |
-| Jetpack Compose       | [compose](compose/README.md)                | Works on the desktop, not run on Android      |
-| SwiftUI               | [swift](swift/README.md)                    | Model tested on Linux, views not compiled yet |
-| React Native          | [react-native](react-native/README.md)      | Binding tested in Hermes, no package yet      |
-| Lynx                  | [plan](docs/react-native-and-lynx.md#lynx)  | Designed, not built                           |
-| Anything that calls C | [craft.h](crates/craft-ffi/include/craft.h) | Works, tested                                 |
+| Platform              | Guide                                       | State                                                              |
+| --------------------- | ------------------------------------------- | ------------------------------------------------------------------ |
+| Web, DOM              | [web](web/README.md)                        | Works, tested in Chromium                                          |
+| React                 | [web](web/README.md#use-it-with-react)      | Works, tested in Chromium                                          |
+| Flutter               | [flutter](flutter/README.md)                | Works in widget tests, not run on a phone                          |
+| Jetpack Compose       | [compose](compose/README.md)                | Works on the desktop, not run on Android                           |
+| SwiftUI               | [swift](swift/README.md)                    | Model tested on Linux, views not compiled yet                      |
+| React Native          | [react-native](react-native/README.md)      | Binding tested in Hermes, no package yet                           |
+| Lynx                  | [lynx](lynx/README.md)                      | Sample app runs in an Android emulator and in Chromium, not on iOS |
+| Anything that calls C | [craft.h](crates/craft-ffi/include/craft.h) | Works, tested                                                      |
 
 ## Why build it this way
 
@@ -69,9 +69,10 @@ forever.
    the same thing everywhere. A2UI's four separate cores show the alternative: 78% of the commits to
    them touched only one.
 3. **Safe with templates from strangers.** The engine is written in safe Rust, and every render has a
-   budget of steps, nodes and depth.
+   budget of steps, nodes and depth. One template can't read another's state, and your app can limit
+   what each one may read and send. [How that works](docs/isolation.md).
 4. **Small and fast.** Expanding five flight cards takes 0.3 ms on a server, about half of the existing
-   Dart engine's time. The engine is 142 KB on the web and under half a megabyte on Android, compressed.
+   Dart engine's time. The engine is 144 KB on the web and about half a megabyte on Android, compressed.
    Updates are still slower than Dart's. See
    [the numbers](docs/why-rust.md#did-the-prototype-keep-the-promise).
 
@@ -84,7 +85,8 @@ where they win.
 1. [How it works](docs/architecture.md): the parts, one update step by step, and the decisions.
 2. [Why one engine, and why Rust](docs/why-rust.md): the reasons and the measurements.
 3. [The patch format](docs/patch-format.md): what to read if you write an adapter.
-4. [Testing, and what isn't done](docs/testing.md).
+4. [Keeping templates apart](docs/isolation.md): what a hostile template can and can't do.
+5. [Testing, and what isn't done](docs/testing.md).
 
 A template can't run code. For screens that need logic written by an AI model or a third party, there
 is a separate study with a working browser version, in `research/craft_sandbox` in the A2UI

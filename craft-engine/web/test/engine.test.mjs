@@ -184,6 +184,19 @@ test('an item can hold a handler, but not forge one', () => {
   assert.equal(find(host.root, 'core::Text')[0].props.text, 'a');
 });
 
+test('a library with limits reads only its own data', () => {
+  const engine = engineWith({
+    weather: `import core; export widget Card =
+      Column(children: [Text(text: data.weather), Text(text: data.account)]);`,
+    main: `import core; import weather;
+      widget root = Column(children: [Text(text: data.account), weather::Card()]);`,
+  });
+  engine.limitLibrary('weather', {data: ['weather'], imports: ['core']});
+  const {host, errors} = show(engine, 'main', 'root', {data: {weather: 'sunny', account: '$ 90'}});
+  assert.equal(textOf(host.root), '$ 90|sunny');
+  assert.match(errors[0].message, /weather may not read data.account/);
+});
+
 test('reports mistakes as errors', () => {
   const engine = engineWith({});
   assert.throws(() => engine.addLibrary('main', 'widget = ;'), /main: .*line 1/);

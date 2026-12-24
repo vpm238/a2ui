@@ -14,11 +14,11 @@
 # limitations under the License.
 
 # Runs every check that this machine has the tools for, and says which ones it skipped.
-# Usage: ./check.sh [rust|web|flutter|compose|swift|react-native]...
+# Usage: ./check.sh [rust|web|flutter|compose|swift|react-native|lynx]...
 set -euo pipefail
 cd "$(dirname "$0")"
 parts=("$@")
-[[ $# -gt 0 ]] || parts=(rust web flutter compose swift react-native)
+[[ $# -gt 0 ]] || parts=(rust web flutter compose swift react-native lynx)
 
 needs() { # tool, part
   command -v "$1" > /dev/null && return
@@ -68,10 +68,17 @@ react-native_() {
   ./react-native/test.sh
 }
 
+lynx() {
+  needs node lynx || return 0
+  # The web runtime loads the engine as WebAssembly.
+  ./web/build.sh
+  (cd lynx && npm install --no-audit --no-fund --silent && npm test)
+}
+
 for part in "${parts[@]}"; do
   echo "== $part"
   case "$part" in
-    rust | web | compose) "$part" ;;
+    rust | web | compose | lynx) "$part" ;;
     flutter | swift | react-native) "${part}_" ;;
     *) echo "Unknown part: $part" >&2; exit 2 ;;
   esac

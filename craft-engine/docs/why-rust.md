@@ -78,10 +78,10 @@ and `node web/bench.mjs`.
 
 | Size                                                 | Compressed                           | Target |
 | ---------------------------------------------------- | ------------------------------------ | ------ |
-| Web, loads compiled templates                        | 142 KB with gzip, 118 KB with Brotli | 150 KB |
-| Web, also reads template source                      | 161 KB with gzip, 133 KB with Brotli | 150 KB |
+| Web, loads compiled templates                        | 144 KB with gzip, 120 KB with Brotli | 150 KB |
+| Web, also reads template source                      | 162 KB with gzip, 135 KB with Brotli | 150 KB |
 | Android arm64, C interface, loads compiled templates | 0.42 MB                              | 1 MB   |
-| Android arm64, with the Kotlin interface             | 0.49 MB                              | 1 MB   |
+| Android arm64, with the Kotlin interface             | 0.50 MB                              | 1 MB   |
 
 The web build that also reads template source is slightly over the target with gzip, and under it with
 Brotli. The one that only loads compiled templates, which is what an app should ship, passes both. The

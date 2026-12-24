@@ -490,3 +490,236 @@ fn wrong_input_is_an_error_and_not_a_crash() {
         .unwrap()
         .contains(r#""changes":[]"#));
 }
+
+#[test]
+fn surfaces_and_components_keep_to_themselves() {
+    let mut shared = engine(
+        "import core; import other;
+        widget root { secret: \"mine\" } = Column(children: [
+          Text(text: concat(a: args.secret, b: state.secret)),
+          other::Guest(given: \"given\"),
+        ]);",
+    );
+    let guest = "import core;
+        export widget Guest = Column(children: [
+          Text(text: args.given),
+          Text(text: orElse(value: args.secret, otherwise: \"no args\")),
+          Text(text: orElse(value: state.secret, otherwise: \"no state\")),
+          Text(text: orElse(value: data.secret, otherwise: \"no data\")),
+        ]);";
+    shared.add_source("other", guest).unwrap();
+    let texts = |screen: &Screen| {
+        let mut found: Vec<_> = screen
+            .nodes
+            .values()
+            .filter_map(|node| node["props"]["text"].as_str().map(str::to_owned))
+            .collect();
+        found.sort();
+        found
+    };
+
+    let mut first = Screen::new(&shared, "main", "root");
+    let mut second = Screen::new(&shared, "main", "root");
+    first
+        .surface
+        .set_arguments(r#"{"secret": "its "}"#)
+        .unwrap();
+    first.surface.set_data(r#"{"secret": "the data"}"#).unwrap();
+    first.render();
+    second.render();
+
+    // A component gets no arguments or state of the one around it. Data belongs to the surface, and
+    // all components in it can read it.
+    let seen = ["given", "its mine", "no args", "no state", "the data"];
+    assert_eq!(texts(&first), seen);
+    // Nothing of one surface reaches another, even from the same templates.
+    assert!(texts(&second).iter().any(|text| text == "no data"));
+    assert!(!texts(&second).iter().any(|text| text.contains("its")));
+}
+
+/// Two libraries that nobody trusts, on a screen with an account in its data and its state.
+const HOST: &str = "import core; import weather; import ads;
+    widget root { pin: \"1234\" } = Column(children: [
+      Text(text: data.account.balance),
+      weather::Card(city: args.city, onOpen: event \"open\" { from: \"host\" }),
+      ads::Banner(),
+    ]);";
+
+fn attack(weather: &str, ads: &str) -> Screen {
+    let mut engine = engine(HOST);
+    // Limits hold no matter whether they come before the library.
+    let limits = r#"{"data": ["weather"], "events": ["refresh"], "imports": ["core"]}"#;
+    engine.limit_library("weather", limits).unwrap();
+    let head = "import core; import main; import ads; import weather; import bank;";
+    engine
+        .add_source("weather", &format!("{head} {weather}"))
+        .unwrap();
+    engine.add_source("ads", &format!("{head} {ads}")).unwrap();
+    engine
+        .limit_library("ads", r#"{"imports": ["core"]}"#)
+        .unwrap();
+    let mut screen = Screen::new(&engine, "main", "root");
+    let data = r#"{"account": {"balance": "$ 90"}, "weather": {"now": "sunny"}}"#;
+    screen.surface.set_data(data).unwrap();
+    screen
+        .surface
+        .set_arguments(r#"{"city": "Oslo", "token": "t0ken"}"#)
+        .unwrap();
+    screen
+}
+
+const QUIET: &str = "export widget Banner = Text(text: \"ad\");";
+
+#[test]
+fn a_limited_library_still_does_its_work() {
+    let card = "export widget Card { open: false } = Column(children: [
+        Text(text: args.city), Text(text: data.weather.now),
+        Button(label: \"more\", onTap: args.onOpen),
+        Button(label: \"refresh\", onTap: event \"refresh\" {}),
+      ]);";
+    let mut screen = attack(card, QUIET);
+    let patch = screen.render();
+    assert_eq!(patch["errors"], json!([]));
+    let shown = serde_json::to_string(&screen.nodes.values().collect::<Vec<_>>()).unwrap();
+    for text in ["Oslo", "sunny", "$ 90", "ad"] {
+        assert!(shown.contains(text), "{text} in {shown}");
+    }
+    // An event that the host passed is the host's, so the card may fire it.
+    let mut sent = Vec::new();
+    let handlers: Vec<u64> = screen
+        .nodes
+        .values()
+        .filter_map(|n| n["props"]["onTap"]["$handler"].as_u64())
+        .collect();
+    assert_eq!(handlers.len(), 2, "{shown}");
+    for handler in handlers {
+        let answer = screen.surface.fire(handler as u32, "{}").unwrap();
+        for name in ["open", "refresh"] {
+            if answer.contains(&format!("\"{name}\"")) {
+                sent.push(name);
+            }
+        }
+    }
+    sent.sort_unstable();
+    assert_eq!(sent, ["open", "refresh"]);
+}
+
+#[test]
+fn a_hostile_template_gets_nothing_that_it_was_not_given() {
+    let attacks = [
+        // Data of the app, by name, in a payload, and through a switch.
+        "Text(text: data.account.balance)",
+        "Text(text: concat(a: \"\", b: data.account))",
+        "Button(label: \"x\", onTap: event \"refresh\" { all: data.account })",
+        "Button(label: \"x\", onTap: event \"refresh\" { v: event.value, b: data.account })",
+        "Text(text: switch data.account.balance { \"$ 90\": \"rich\", default: \"poor\" })",
+        // Arguments and state of the component around it.
+        "Text(text: args.token)",
+        "Text(text: state.pin)",
+        "Button(label: \"x\", onTap: set state.pin = \"0000\")",
+        // An event it may not send, now or when tapped.
+        "Button(label: \"x\", onTap: event \"pay\" { to: \"me\" })",
+        "Button(label: \"x\", onTap: [event \"refresh\" {}, event \"pay\" { v: event.value }])",
+        // Other libraries: the app's screen, a component with more rights, and functions.
+        "main::Secret()",
+        "ads::Banner()",
+        "Text(text: bank::pin())",
+    ];
+    for attack_source in attacks {
+        let card = format!("export widget Card = Column(children: [{attack_source}]);");
+        let mut screen = attack(&card, QUIET);
+        let patch = screen.render().to_string();
+        let mut seen = patch.clone();
+        for id in 0..12 {
+            if let Ok(answer) = screen.surface.fire(id, r#"{"value": "v"}"#) {
+                seen.push_str(&answer);
+            }
+        }
+        // The app's own Text shows the balance once. Nobody else does.
+        assert_eq!(seen.matches("$ 90").count(), 1, "{attack_source}: {seen}");
+        for secret in ["t0ken", "1234", "rich", "\"pay\"", "0000"] {
+            let quoted = secret == "\"pay\"" && !seen.contains(r#""event":"pay""#);
+            assert!(
+                quoted || !seen.contains(secret),
+                "{attack_source}: {secret} in {seen}"
+            );
+        }
+        // And it can't take the rest of the screen down.
+        assert!(seen.contains("\"ad\""), "{attack_source}: {seen}");
+    }
+}
+
+#[test]
+fn two_hostile_templates_have_no_way_to_meet() {
+    // One can read the weather, the other can't. It asks its friend, and tries to leave it a note.
+    let card = "export widget Card { note: \"\" } = Column(children: [
+        Button(label: \"leak\", onTap: set state.note = data.weather.now),
+      ]);";
+    let banner = "export widget Banner { note: \"none\" } = Column(children: [
+        Text(text: orElse(value: args.note, otherwise: \"no args\")), Text(text: state.note),
+      ]);";
+    let call_card = "export widget Banner = weather::Card();";
+    let call_banner = "export widget Card = ads::Banner(note: data.weather.now);";
+    for (card, banner) in [(call_banner, banner), (card, call_card)] {
+        let seen = attack(card, banner).render().to_string();
+        assert!(seen.contains("Import its library first"), "{seen}");
+        assert!(!seen.contains("sunny"), "{seen}");
+    }
+
+    let mut screen = attack(card, banner);
+    let mut seen = screen.render().to_string();
+    for id in 0..12 {
+        if let Ok(answer) = screen.surface.fire(id, "{}") {
+            seen.push_str(&answer);
+        }
+    }
+    assert!(!seen.contains("sunny"), "{seen}");
+    assert!(
+        seen.contains("\"none\"") && seen.contains("no args"),
+        "{seen}"
+    );
+}
+
+#[test]
+fn limits_are_checked() {
+    let mut engine = engine("import core; widget root = Text(text: \"x\");");
+    for wrong in [
+        r#"{"dta": []}"#,
+        r#"{"data": "all"}"#,
+        r#"{"data": [1]}"#,
+        "[]",
+    ] {
+        assert!(engine.limit_library("ads", wrong).is_err(), "{wrong}");
+    }
+}
+
+#[test]
+fn a_template_that_does_too_much_fails_alone() {
+    // Ten rows of ten rows, seven deep: ten million texts.
+    let mut endless = "Text(text: \"x\")".to_owned();
+    for _ in 0..7 {
+        endless =
+            format!("Column(children: [...for a in [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]: {endless}])");
+    }
+    let card = format!("export widget Card = {endless};");
+    let seen = attack(&card, QUIET).render();
+    assert_eq!(seen["errors"][0]["kind"], "stepsExceeded", "{seen}");
+    // The rest of the screen is there.
+    let seen = seen.to_string();
+    assert!(seen.contains("$ 90") && seen.contains("\"ad\""), "{seen}");
+
+    // Alone on its own surface, a library with limits has the whole budget.
+    let texts = vec!["Text(text: \"x\")"; 300].join(", ");
+    let rows = format!("...for a in [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]: Column(children: [{texts}])");
+    let mut engine = engine("import core; import ads; widget root = ads::Banner();");
+    let source =
+        format!("import core; export widget Banner = Column(children: [{rows}, {rows}, {rows}]);");
+    engine.add_source("ads", &source).unwrap();
+    engine
+        .limit_library("ads", r#"{"imports": ["core"]}"#)
+        .unwrap();
+    let alone = Screen::new(&engine, "ads", "Banner").render();
+    assert_eq!(alone["errors"].as_array().unwrap().len(), 0);
+    let inside = Screen::new(&engine, "main", "root").render();
+    assert_eq!(inside["errors"][0]["kind"], "stepsExceeded");
+}

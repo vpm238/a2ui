@@ -263,6 +263,8 @@ pub enum ErrorKind {
     NotAWidget,
     RecursiveWidget,
     InvalidValue,
+    /// The template's library has no permission for it.
+    NotAllowed,
     NoState,
     DepthExceeded,
     StringTooLong,
@@ -284,6 +286,7 @@ impl ErrorKind {
             ErrorKind::NotAWidget => "notAWidget",
             ErrorKind::RecursiveWidget => "recursiveWidget",
             ErrorKind::InvalidValue => "invalidValue",
+            ErrorKind::NotAllowed => "notAllowed",
             ErrorKind::NoState => "noState",
             ErrorKind::DepthExceeded => "depthExceeded",
             ErrorKind::StringTooLong => "stringTooLong",
@@ -898,6 +901,10 @@ struct Pass<'r> {
     depth: usize,
     steps: usize,
     nodes: usize,
+    /// How far `steps` and `nodes` may go: less inside a library with limits.
+    max_steps: usize,
+    max_nodes: usize,
+    is_in_share: bool,
     /// Set while evaluating a single expression, whose budget is for functions only.
     is_expression: bool,
 }
@@ -905,6 +912,8 @@ struct Pass<'r> {
 impl<'r> Pass<'r> {
     fn new(runtime: &'r mut Runtime, data: Value) -> Self {
         let media = runtime.media_value.clone();
+        let limits = runtime.registry.limits();
+        let (max_steps, max_nodes) = (limits.max_steps, limits.max_nodes);
         Pass {
             runtime,
             data,
@@ -917,6 +926,9 @@ impl<'r> Pass<'r> {
             depth: 0,
             steps: 0,
             nodes: 0,
+            max_steps,
+            max_nodes,
+            is_in_share: false,
             is_expression: false,
         }
     }
@@ -954,7 +966,7 @@ impl<'r> Pass<'r> {
 
     fn spend(&mut self, steps: usize) -> Eval<()> {
         self.steps = self.steps.saturating_add(steps);
-        let max = self.runtime.registry.limits().max_steps;
+        let max = self.max_steps;
         if self.steps > max {
             return Err(Raised::Stop(Box::new(FireError {
                 kind: ErrorKind::StepsExceeded,
@@ -966,7 +978,7 @@ impl<'r> Pass<'r> {
 
     fn count_node(&mut self) -> Eval<()> {
         self.nodes += 1;
-        let max = self.runtime.registry.limits().max_nodes;
+        let max = self.max_nodes;
         if self.nodes > max {
             return Err(Raised::Stop(Box::new(FireError {
                 kind: ErrorKind::NodesExceeded,
@@ -1046,8 +1058,45 @@ impl<'r> Pass<'r> {
     fn expand_widget(&mut self, call: &WidgetCall, path: Path) -> Eval<Tree> {
         self.guard(path, |pass| match &call.widget.declaration {
             None => pass.expand_primitive(call, path),
-            Some(declaration) => pass.expand_template(call, declaration, path),
+            // The root, and a library's own components, share the budget they are in.
+            Some(declaration) if call.site.library == call.widget.name.library => {
+                pass.expand_template(call, declaration, path)
+            }
+            Some(declaration) => pass.in_share(&call.widget.name.library, |pass| {
+                pass.expand_template(call, declaration, path)
+            }),
         })
+    }
+
+    /// Runs `expand` for a component of `library`. If the library has limits, the component gets a
+    /// tenth of the budget, so that one that does too much fails alone.
+    fn in_share(
+        &mut self,
+        library: &LibraryName,
+        expand: impl FnOnce(&mut Self) -> Eval<Tree>,
+    ) -> Eval<Tree> {
+        if self.is_in_share || self.runtime.registry.permissions(library).is_none() {
+            return expand(self);
+        }
+        let (max_steps, max_nodes) = (self.max_steps, self.max_nodes);
+        self.max_steps = max_steps.min(self.steps + max_steps / 10);
+        self.max_nodes = max_nodes.min(self.nodes + max_nodes / 10);
+        self.is_in_share = true;
+        let result = expand(self);
+        // What it was stopped at is what it used.
+        self.steps = self.steps.min(self.max_steps);
+        self.nodes = self.nodes.min(self.max_nodes);
+        let is_all = self.steps == max_steps || self.nodes == max_nodes;
+        self.max_steps = max_steps;
+        self.max_nodes = max_nodes;
+        self.is_in_share = false;
+        match result {
+            Err(Raised::Stop(stop)) if !is_all => fail(
+                stop.kind,
+                format!("{library} used more than its share. {}", stop.message),
+            ),
+            result => result,
+        }
     }
 
     fn expand_primitive(&mut self, call: &WidgetCall, path: Path) -> Eval<Tree> {
@@ -1304,7 +1353,7 @@ impl<'r> Pass<'r> {
             }
             Kind::Map(map) => Value::map(map.try_map(|n| self.eval(n, env))?),
             Kind::Args(parts) => self.read_arguments(parts, env)?,
-            Kind::Data(parts) => read_parts(&self.data, parts),
+            Kind::Data(parts) => self.read_data(parts, &env.library)?,
             Kind::Media(parts) => read_parts(&self.media, parts),
             Kind::State(parts) => {
                 let owner = env.owner.as_ref();
@@ -1370,10 +1419,23 @@ impl<'r> Pass<'r> {
                 node: node.clone(),
                 env: env.clone(),
             })),
-            Kind::EventHandler { name, .. } => special(Special::Handler(Handler::Event {
-                name: name.clone(),
-                arguments: self.payload(node, env)?,
-            })),
+            Kind::EventHandler { name, .. } => {
+                let permissions = self.runtime.registry.permissions(&env.library);
+                if permissions.is_some_and(|p| !p.events.contains(name)) {
+                    return fail(
+                        ErrorKind::NotAllowed,
+                        format!(
+                            "{} may not send event \"{}\".",
+                            env.library,
+                            truncated(name)
+                        ),
+                    );
+                }
+                special(Special::Handler(Handler::Event {
+                    name: name.clone(),
+                    arguments: self.payload(node, env)?,
+                }))
+            }
             Kind::SetState { parts, .. } => {
                 let Some(owner) = &env.owner else {
                     return fail(
@@ -1593,9 +1655,10 @@ impl<'r> Pass<'r> {
 
         let limits = self.runtime.registry.limits().clone();
         let steps = Cell::new(self.steps);
+        let max_steps = self.max_steps;
         let mut charge = |more: usize| {
             steps.set(steps.get().saturating_add(more));
-            if steps.get() > limits.max_steps {
+            if steps.get() > max_steps {
                 return Err(FunctionError::OutOfSteps);
             }
             Ok(())
@@ -1621,7 +1684,7 @@ impl<'r> Pass<'r> {
                 )
             }
             Err(FunctionError::OutOfSteps) => {
-                return self.spend(limits.max_steps).map(|()| Value::Missing)
+                return self.spend(max_steps).map(|()| Value::Missing)
             }
         };
         let mut more = 0;
@@ -1668,6 +1731,31 @@ impl<'r> Pass<'r> {
             data: self.data.clone(),
             media: self.media.clone(),
         })))
+    }
+
+    /// Reads `data` for a template of `library`.
+    fn read_data(&self, parts: &[Part], library: &LibraryName) -> Eval<Value> {
+        let Some(permissions) = self.runtime.registry.permissions(library) else {
+            return Ok(read_parts(&self.data, parts));
+        };
+        match (parts.first(), &self.data) {
+            (Some(Part::Key(key)), _) if permissions.data.contains(key) => {
+                Ok(read_parts(&self.data, parts))
+            }
+            (Some(_), _) => fail(
+                ErrorKind::NotAllowed,
+                format!("{library} may not read {}.", written("data", parts)),
+            ),
+            // All of `data`: only what the library may read is in it.
+            (None, Value::Map(data)) => {
+                let mut allowed = Map::new();
+                for (key, value) in data.iter().filter(|(k, _)| permissions.data.contains(*k)) {
+                    allowed.insert(key.clone(), value.clone());
+                }
+                Ok(Value::map(allowed))
+            }
+            (None, _) => Ok(Value::Missing),
+        }
     }
 
     /// Evaluates an argument. If it fails, that matters only once the handler reads it.
