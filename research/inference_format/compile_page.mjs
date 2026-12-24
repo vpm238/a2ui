@@ -20,22 +20,37 @@ const OPTIONS = {ecmaVersion: 2022, allowReturnOutsideFunction: true};
 
 export class PageError extends Error {}
 
-/** Turns a page into plain JavaScript that calls `h` and `open` of runtime.js. */
-export function compilePage(source) {
+/** The parts of a page: its generated iframes, its script, and what people see. */
+function split(source) {
   // The HTML of a generated iframe: `<html name="globe">…</html>` beside the page. It is only text here.
   // It comes out first, because it may hold scripts of its own.
-  const frames = [];
+  const frames = {};
   source = source.replace(/<html name="([A-Za-z_]\w*)">([\s\S]*?)<\/html>/g, (_, name, html) => {
-    frames.push(`const ${name} = ${JSON.stringify(html)};`);
+    frames[name] = html;
     return '';
   });
   const found = source.match(/<script>([\s\S]*?)<\/script>/);
-  const script = found?.[1] ?? '';
   const body = found
     ? source.slice(0, found.index) + source.slice(found.index + found[0].length)
     : source;
+  return {frames, script: found?.[1] ?? '', body};
+}
+
+/** Turns a page into plain JavaScript that calls `h` and `open` of runtime.js. */
+export function compilePage(source) {
+  const {frames, script, body} = split(source);
+  const texts = Object.entries(frames).map(([k, html]) => `const ${k} = ${JSON.stringify(html)};`);
   // Statements in the script see the hooks of the page, as they would inside a React component.
-  return `${frames.join('\n')}\nfunction Page(props) {\n${translate(script)}\nreturn ${markup(body)};\n}\n`;
+  return `${texts.join('\n')}\nfunction Page(props) {\n${translate(script)}\nreturn ${markup(body)};\n}\n`;
+}
+
+/** The same page as syntax trees, for compile_plain.mjs. A line of text is `{type: 'Text line', style, parts}`. */
+export function parsePage(source) {
+  const {frames, script, body} = split(source);
+  const lines = readLines(body).lines.map(
+    line => line.node ?? {type: 'Text line', style: line.style, parts: line.parts},
+  );
+  return {frames, script: parse(script).body, body: lines};
 }
 
 function parse(code) {
@@ -47,42 +62,46 @@ function parse(code) {
   }
 }
 
-/** Everything that people see: Markdown-like lines, components and {values}. */
-function markup(body) {
+/** What people see, line by line: `{style, parts}` for a line with text, `{node}` for anything else. */
+function readLines(body) {
   const code = `(<>${body}</>)`;
-  const parts = parse(code).body[0].expression.children;
-  const out = [];
+  const lines = [];
   let line = [];
   const end = () => {
-    const words = line.some(p => typeof p === 'string' && p.trim());
-    if (!words) out.push(...line.filter(p => typeof p !== 'string').map(p => p.code));
+    if (!line.some(p => typeof p === 'string' && p.trim()))
+      lines.push(...line.filter(p => typeof p !== 'string').map(node => ({node})));
     else {
       const first = typeof line[0] === 'string' ? line[0].trimStart() : line[0];
       const heading = typeof first === 'string' && first.match(/^(#{1,3})\s+/);
       const style = heading ? ['headline', 'title', 'title'][heading[1].length - 1] : null;
-      line[0] = heading ? first.slice(heading[0].length) : first;
-      const texts = line.map(p => (typeof p === 'string' ? JSON.stringify(p) : p.code));
-      out.push(
-        `h('Text', ${style ? `{textStyle: 'sys-typescale-${style}'}` : 'null'}, ${texts.join(', ')})`,
-      );
+      lines.push({
+        style,
+        parts: [heading ? first.slice(heading[0].length) : first, ...line.slice(1)],
+      });
     }
     line = [];
   };
-  for (const part of parts) {
-    if (part.type === 'JSXText') {
-      const lines = part.value.split('\n');
-      lines.forEach((text, i) => {
+  for (const part of parse(code).body[0].expression.children) {
+    if (part.type === 'JSXText')
+      part.value.split('\n').forEach((text, i) => {
         if (i > 0) end();
         if (text !== '') line.push(text);
       });
-    } else if (part.type === 'JSXExpressionContainer') {
-      if (part.expression.type !== 'JSXEmptyExpression')
-        line.push({code: generate(part.expression, code)});
-    } else {
-      line.push({code: generate(part, code)});
-    }
+    else if (part.type !== 'JSXExpressionContainer') line.push(part);
+    else if (part.expression.type !== 'JSXEmptyExpression') line.push(part.expression);
   }
   end();
+  return {code, lines};
+}
+
+/** Everything that people see: Markdown-like lines, components and {values}. */
+function markup(body) {
+  const {code, lines} = readLines(body);
+  const out = lines.map(({node, style, parts}) => {
+    if (node) return generate(node, code);
+    const texts = parts.map(p => (typeof p === 'string' ? JSON.stringify(p) : generate(p, code)));
+    return `h('Text', ${style ? `{textStyle: 'sys-typescale-${style}'}` : 'null'}, ${texts.join(', ')})`;
+  });
   return `[${out.join(',\n')}]`;
 }
 

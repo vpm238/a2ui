@@ -1,0 +1,10 @@
+# Trip balances
+
+<script>
+const [to, setTo] = useState("Cy")
+</script>
+
+<TripBalances people={props.people} />
+<OptionSelector label="Remind" options={["Bo", "Cy"]} value={to} onChange={setTo} />
+<Text>The reminder goes to {to}.</Text>
+<Button onClick={() => send("remind", {to})}>Send reminder</Button>

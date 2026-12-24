@@ -29,11 +29,11 @@ export const ADDED = JSON.parse(read('prototype/components.json'));
 for (const name of Object.keys({...CATALOG.components, ...ADDED.components})) HOST.add(name);
 
 const quickjs = await newQuickJSWASMModuleFromVariant(variant);
-const env = {
+export const ENV = {
   catalogId: CATALOG.catalogId,
   values: ADDED.values,
   runtime: read('runtime.js'),
   scriptRuntime: read('script_runtime.js'),
   sandbox: (code, onMessage) => openInterpreter(quickjs, code, onMessage),
 };
-export const openScreen = (what, options = {}) => neutral.openScreen(what, {env, ...options});
+export const openScreen = (what, options = {}) => neutral.openScreen(what, {env: ENV, ...options});

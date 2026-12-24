@@ -42,17 +42,19 @@ function functionsIn(script) {
  * - `messages`: A2UI, from a template or from Express. Without `script`, no code runs.
  * - `script`: JavaScript beside it, for the events that it has functions for.
  * - `page`: a page in the style of React, which makes the A2UI itself.
+ * - `remote`: such a page that runs on a server (see serve_pages.mjs). Only A2UI messages come from there.
  *
  * `tools` are the functions that the app lends. `onEvent` gets everything else that the screen sends.
  * A tool is a function, or `{run, private, outside}`: `private` if its answer must stay on the device, and
  * `outside` if it passes its arguments to another company. Once a private answer is in the screen, frames
- * close, and `askOutside(name, args)` must agree to each outside call.
+ * close, and `askOutside(name, args)` must agree to each outside call. A `remote` page gets no private answer,
+ * because it would leave the device, unless `trustServer` is true.
  * `parts` are components that others wrote as pages: `{Name: {page, properties, event, value, author}}`. Each one that
  * shows gets a sandbox and a surface of its own. It is given the properties on its list, and gives back
  * the value of one event, which goes to its property `value`. It has no tools, no frames and no parts.
  * `allowUrl` is the app's rule for images and links. `env` gives what differs between a browser and Node.
  */
-export function openScreen({messages, script, page}, options) {
+export function openScreen({messages, script, page, remote}, options) {
   const {
     env,
     tools = {},
@@ -64,7 +66,8 @@ export function openScreen({messages, script, page}, options) {
     functions,
     later = setTimeout,
   } = options;
-  const {parts = {}, properties, askOutside = () => false} = options;
+  const {parts = {}, properties, askOutside = () => false, trustServer = false} = options;
+  const live = page || remote;
   const surfaceId =
     messages?.find(m => m.createSurface)?.createSurface.surfaceId ?? `page${++made}`;
   let sandbox;
@@ -89,12 +92,12 @@ export function openScreen({messages, script, page}, options) {
     inputs: values,
     onAction: (message, dataModel) => {
       const {name, context} = message.action;
-      if (page) attempt(() => sandbox.receive(message));
+      if (live) attempt(() => sandbox.receive(message));
       else if (handled.has(name)) attempt(() => sandbox.receive({...message, dataModel}));
       else onEvent?.(name, context);
     },
     onData: dataModel => {
-      if (sandbox && !page) attempt(() => sandbox.receive({dataModel}));
+      if (sandbox && !live) attempt(() => sandbox.receive({dataModel}));
       changed();
     },
   });
@@ -109,6 +112,8 @@ export function openScreen({messages, script, page}, options) {
           throw new Error(
             `${name} passes data to another company, and this screen holds private data`,
           );
+        if (tool.private && remote && !trustServer)
+          throw new Error(`${name} gives private data, and this page runs on a server`);
         // Before the answer goes in, so that nothing outside is open when it does.
         if (tool.private) secret = true;
         result = {value: (await tool.run(args)) ?? null};
@@ -148,7 +153,7 @@ export function openScreen({messages, script, page}, options) {
       if (!nodes.some(n => n.key === key && n.type === part.type))
         (part.screen.close(), open.delete(key));
     for (const node of nodes) {
-      const {page, properties: names, event, author} = parts[node.type];
+      const {page, remote, properties: names, event, author} = parts[node.type];
       const given = Object.fromEntries(
         names.filter(n => n in node.props).map(n => [n, node.props[n]]),
       );
@@ -158,12 +163,13 @@ export function openScreen({messages, script, page}, options) {
       if (!part.screen) {
         open.set(node.key, part);
         part.text = text;
-        part.screen = openScreen({page}, {
+        part.screen = openScreen({page, remote}, {
           env,
           later,
           properties: given,
           // An address must be among its properties, and pass the app's rule too.
           allowUrl: url => part.text.includes(JSON.stringify(url)) && Boolean(allowUrl?.(url)),
+          trustServer,
           onEvent: (name, value) => name === event && part.change?.(value),
           onError: error => fail(new Error(`${author}: ${error.message}`)),
           onMessage: message => options.onPartMessage?.(author, message),
@@ -188,7 +194,8 @@ export function openScreen({messages, script, page}, options) {
     properties,
   });
   attempt(() => {
-    if (page)
+    if (remote) sandbox = remote({surfaceId, properties}, fromSandbox, fail);
+    else if (page)
       sandbox = env.sandbox(
         `${env.runtime}\n${compilePage(page)}\nstart(Page, ${start});`,
         fromSandbox,

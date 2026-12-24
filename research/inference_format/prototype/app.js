@@ -126,6 +126,15 @@ function show(request) {
     $('bridge').textContent = calls.length
       ? `Called so far: ${[...new Set(calls)].map(name => `${name}()`).join(', ')}. The sandbox asks for a function by name, and the app runs it only if it is on the list.`
       : 'This screen has called none so far. A button can also send an event to the app, which asks before it acts.';
+    $('safe').textContent = [
+      request.page
+        ? 'The code has no network, and can only call functions on the app’s list.'
+        : 'This screen has no code.',
+      'The app checks the address of each image and link.',
+      drawn.has('Frame') && 'The iframe is cut off from the network, and closes if private data comes in.',
+      craft.length > 0 && 'The Craft component can read only what it is given, and has no way to send it.',
+      Object.keys(PARTS).some(name => drawn.has(name)) && 'The components of the two companies run apart, so neither can read the other.',
+    ].filter(Boolean).join(' '); // prettier-ignore
     $('drawn').replaceChildren(
       make('li', '', `${plain} from the foundation catalog, drawn as native HTML elements`),
       ...craft.map(name => make('li', 'craftItem', `${name}, a Craft component, run by the Rust engine${times.craft.length ? ` in ${ms(times.craft)}` : ''}`)), // prettier-ignore
@@ -172,7 +181,7 @@ function made(request, drawn) {
     items.push(
       request.level === 'template'
         ? make('li', '', mark('Build'), make('b', '', 'Generated iframe'), ', for a globe that no component can draw. A model wrote its HTML once, and it was saved with the template. Only the data is new.') // prettier-ignore
-        : make('li', '', make('span', 'made now', 'Configure'), make('b', '', 'Generated iframe'), ', for a globe that no component can draw. The model writes its HTML together with the screen.'), // prettier-ignore
+        : make('li', '', make('span', 'made now', 'Run'), make('b', '', 'Generated iframe'), ', for a globe that no component can draw. The model writes its HTML together with the screen.'), // prettier-ignore
     );
   return items;
 }
@@ -248,7 +257,11 @@ function sees({page, level}, screen, drawn) {
   return rows;
 }
 
-const NAMES = {template: 'Decision model', express: 'A2UI Express', code: 'Code mode'};
+const NAMES = {
+  template: 'Pick: decision model',
+  express: 'Write, without logic: A2UI Express',
+  code: 'Write, with logic: code mode',
+};
 function levels({level, odds, pick}) {
   const rows = Object.entries(NAMES).map(([key, name]) => {
     const share = odds?.[key] ?? (key === level ? 1 : 0);

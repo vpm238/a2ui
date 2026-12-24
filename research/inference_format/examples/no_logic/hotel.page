@@ -1,0 +1,15 @@
+# Hotel cost
+
+<script>
+const [nights, setNights] = useState(4)
+const [people, setPeople] = useState(3)
+</script>
+
+<Text textStyle="sys-typescale-caption">$180 a night</Text>
+<Slider leadingText={`Nights: ${nights}`} value={nights} onChange={setNights} min={1} max={10} step={1} variant="discrete" />
+<Slider leadingText={`People: ${people}`} value={people} onChange={setPeople} min={1} max={6} step={1} variant="discrete" />
+<Text textStyle="sys-typescale-label">Total</Text>
+<Text textStyle="sys-typescale-title">{currency(nights * 180)}</Text>
+<Text textStyle="sys-typescale-label">Each person pays</Text>
+<Text textStyle="sys-typescale-headline">{currency(nights * 180 / people)}</Text>
+<Button onClick={() => send("book", {nights, people})}>Book it</Button>

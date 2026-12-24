@@ -724,79 +724,17 @@ limitations under the License.
   <body>
     <main>
       <header>
-        <h1>Build, configure, run</h1>
+        <h1>Build, configure, run, learn</h1>
         <p>
-          A trip app gets eleven requests. Its components were built before. For each request, a
-          model configures a screen in one of three ways, and the device runs the result. Everything
-          here runs in this browser tab. The answers of the models are recorded, and the names,
-          prices and cards are made up.
+          A trip app gets eleven requests. For each one, a model picks a ready screen or writes a
+          new one, and the device shows it. Everything here runs in this browser tab. The answers of
+          the models are recorded, and the names, prices and cards are made up.
+        </p>
+        <p>
+          <a href="#prototype">Use the screens</a> ·
+          <a href="#leaks">Try to steal the card number</a>
         </p>
       </header>
-      <section>
-        <h2>Why each piece exists</h2>
-        <p>
-          Most screens need only A2UI and the components that come with the app. Each other piece is
-          there for one thing that is missing.
-        </p>
-        <table class="pieces">
-          <thead>
-            <tr>
-              <th>Step</th>
-              <th>When this is missing</th>
-              <th>Use this</th>
-              <th>What it is</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td data-h="Step">Build</td>
-              <td data-h="When this is missing">A component, to use again</td>
-              <td data-h="Use this"><b>Craft</b></td>
-              <td data-h="What it is">
-                A language for making new components. A2UI’s JSON can place a component, but can’t
-                describe how a new one looks.
-              </td>
-            </tr>
-            <tr>
-              <td data-h="Step">Configure</td>
-              <td data-h="When this is missing">Nothing: a ready screen fits</td>
-              <td data-h="Use this"><b>Decision model</b></td>
-              <td data-h="What it is">A small model picks the ready screen. The fastest way.</td>
-            </tr>
-            <tr>
-              <td data-h="Step">Configure</td>
-              <td data-h="When this is missing">A layout</td>
-              <td data-h="Use this"><b>A2UI Express</b></td>
-              <td data-h="What it is">
-                A short way to write A2UI. It arranges the catalog’s components and functions.
-              </td>
-            </tr>
-            <tr>
-              <td data-h="Step">Configure</td>
-              <td data-h="When this is missing">Business logic</td>
-              <td data-h="Use this"><b>Code mode</b></td>
-              <td data-h="What it is">
-                JavaScript, for logic that the catalog’s functions can’t express. The most freedom.
-              </td>
-            </tr>
-            <tr>
-              <td data-h="Step">Configure</td>
-              <td data-h="When this is missing">A drawing that can’t be made as a component</td>
-              <td data-h="Use this"><b>Generated iframe</b></td>
-              <td data-h="What it is">A small HTML page inside the screen. The last resort.</td>
-            </tr>
-            <tr>
-              <td data-h="Step">Run</td>
-              <td data-h="When this is missing">Something only the app can do</td>
-              <td data-h="Use this"><b>The bridge</b></td>
-              <td data-h="What it is">
-                The app’s list of native functions: its data, a payment, the camera. All three ways
-                use it, and nothing off the list can be called.
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </section>
       <section class="alt" id="prototype">
         <h2>Pick a request, then use the screen</h2>
         <table id="asks">
@@ -834,13 +772,13 @@ limitations under the License.
             <p id="why"></p>
             <ol class="flow">
               <li>
-                <span class="phase">Build: once, before any request</span>
+                <span class="phase">Build: before any request</span>
                 <h3>Where the components come from</h3>
                 <ul id="before"></ul>
               </li>
               <li>
-                <span class="phase">Configure: for this request</span>
-                <h3>A small model picks the way</h3>
+                <span class="phase">Run: a screen is picked or written</span>
+                <h3>A small model chooses the way</h3>
                 <div id="level"></div>
               </li>
               <li>
@@ -849,7 +787,7 @@ limitations under the License.
                 <pre id="written" tabindex="0"></pre>
               </li>
               <li id="sandboxStep">
-                <span class="phase">Run: on the device</span>
+                <span class="phase">Run: the screen is shown</span>
                 <h3 id="sandboxTitle"></h3>
                 <p id="sandboxText"></p>
               </li>
@@ -870,7 +808,8 @@ limitations under the License.
                 <p id="bridge"></p>
               </li>
               <li>
-                <h3>Who can see what</h3>
+                <h3>How this screen is kept from leaking data</h3>
+                <p id="safe"></p>
                 <table class="t">
                   <thead>
                     <tr>
@@ -887,7 +826,64 @@ limitations under the License.
           </div>
         </div>
       </section>
-      <section>
+      <section id="leaks">
+        <h2>How code is kept from leaking data</h2>
+        <p>
+          The app treats every page, component and iframe as if an attacker wrote it. These are the
+          ways out for data, and what closes each one.
+        </p>
+        <table class="pieces">
+          <thead>
+            <tr>
+              <th>A way out for data</th>
+              <th>What closes it</th>
+              <th>Which screens</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-h="A way out for data">Code sends it over the network</td>
+              <td data-h="What closes it">The interpreter has no network functions</td>
+              <td data-h="Which screens">With business logic</td>
+            </tr>
+            <tr>
+              <td data-h="A way out for data">An image or link address carries it</td>
+              <td data-h="What closes it">The app checks each finished address against its list</td>
+              <td data-h="Which screens">All</td>
+            </tr>
+            <tr>
+              <td data-h="A way out for data">A call passes it to a company</td>
+              <td data-h="What closes it">
+                Only functions on the list can be called. Once private data is on the screen, a call
+                to another company needs a yes
+              </td>
+              <td data-h="Which screens">All</td>
+            </tr>
+            <tr>
+              <td data-h="A way out for data">A generated iframe sends it</td>
+              <td data-h="What closes it">
+                It is cut off from the network, and it closes before private data comes in
+              </td>
+              <td data-h="Which screens">With a generated iframe</td>
+            </tr>
+            <tr>
+              <td data-h="A way out for data">Another component reads it</td>
+              <td data-h="What closes it">
+                Each company’s component has its own interpreter and surface, and gets only the
+                properties on its list
+              </td>
+              <td data-h="Which screens">With components of companies</td>
+            </tr>
+            <tr>
+              <td data-h="A way out for data">A Craft component sends it</td>
+              <td data-h="What closes it">
+                Craft has no network, images, links or functions. Its engine refuses to read what it
+                wasn’t given
+              </td>
+              <td data-h="Which screens">With a Craft component</td>
+            </tr>
+          </tbody>
+        </table>
         <h2>Try to steal the card number</h2>
         <p>
           Each attack runs twice in this tab. With the protection off, you see that the attack
@@ -907,6 +903,71 @@ limitations under the License.
         </table>
       </section>
       <section class="alt">
+        <h2>Why each piece exists</h2>
+        <p>
+          Most screens need only A2UI and the components that come with the app. Each other piece is
+          there for one thing that is missing.
+        </p>
+        <table class="pieces">
+          <thead>
+            <tr>
+              <th>Step</th>
+              <th>When this is missing</th>
+              <th>Use this</th>
+              <th>What it is</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-h="Step">Build</td>
+              <td data-h="When this is missing">A component, to use again</td>
+              <td data-h="Use this"><b>Craft</b></td>
+              <td data-h="What it is">
+                A language for making new components. A2UI’s JSON can place a component, but can’t
+                describe how a new one looks.
+              </td>
+            </tr>
+            <tr>
+              <td data-h="Step">Run</td>
+              <td data-h="When this is missing">Nothing: a ready screen fits</td>
+              <td data-h="Use this"><b>Decision model</b></td>
+              <td data-h="What it is">A small model picks the ready screen. The fastest way.</td>
+            </tr>
+            <tr>
+              <td data-h="Step">Run</td>
+              <td data-h="When this is missing">A layout</td>
+              <td data-h="Use this"><b>A2UI Express</b></td>
+              <td data-h="What it is">
+                A short way to write A2UI. It arranges the catalog’s components and functions.
+              </td>
+            </tr>
+            <tr>
+              <td data-h="Step">Run</td>
+              <td data-h="When this is missing">Business logic</td>
+              <td data-h="Use this"><b>Code mode</b></td>
+              <td data-h="What it is">
+                JavaScript, for logic that the catalog’s functions can’t express. The most freedom.
+              </td>
+            </tr>
+            <tr>
+              <td data-h="Step">Run</td>
+              <td data-h="When this is missing">A drawing that can’t be made as a component</td>
+              <td data-h="Use this"><b>Generated iframe</b></td>
+              <td data-h="What it is">A small HTML page inside the screen. The last resort.</td>
+            </tr>
+            <tr>
+              <td data-h="Step">Run</td>
+              <td data-h="When this is missing">Something only the app can do</td>
+              <td data-h="Use this"><b>The bridge</b></td>
+              <td data-h="What it is">
+                The app’s list of native functions: its data, a payment, the camera. Every screen
+                can use it, and nothing off the list can be called.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+      <section>
         <h2>What is real here, and what is not</h2>
         <p>
           Real: QuickJS in a worker, the Craft engine in Rust, both compiled to WebAssembly, the
