@@ -2659,7 +2659,7 @@ class ExpressCompiler:
             "function", fn_name, call_cat_id, ctx, f"Call '{fn_name}'", "function"
         )
         compiled_args = self._compile_call_args(
-            call_helper, fn_name, fn_args, raw_kwargs, raw_symbols, ctx, is_action
+            call_helper, fn_name, fn_args, raw_kwargs, raw_symbols, ctx
         )
 
         res_expr: dict[str, Any] = {ctx.call_key: fn_name}
@@ -2694,7 +2694,7 @@ class ExpressCompiler:
         """
         helper = self._system_function_helper(fn_name, raw_kwargs, ctx)
         compiled_args = self._compile_call_args(
-            helper, fn_name, fn_args, raw_kwargs, raw_symbols, ctx, is_action
+            helper, fn_name, fn_args, raw_kwargs, raw_symbols, ctx
         )
         res_expr: dict[str, Any] = {ctx.call_key: fn_name}
         if compiled_args:
@@ -2743,9 +2743,13 @@ class ExpressCompiler:
         raw_kwargs: dict[str, Any],
         raw_symbols: dict[str, Any],
         ctx: _CompileContext,
-        is_action: bool,
     ) -> dict[str, Any]:
-        """Maps a function call's positional and keyword arguments to its parameters."""
+        """Maps a function call's positional and keyword arguments to its parameters.
+
+        Whether an argument is an action depends on its own parameter's schema,
+        not on where the call is: an argument of an action's function is a plain
+        value.
+        """
         fn_props = helper.get_function_properties(fn_name)
         compiled_args: dict[str, Any] = {}
         for idx, arg in enumerate(fn_args):
@@ -2753,7 +2757,10 @@ class ExpressCompiler:
                 continue
             if isinstance(arg, SkippedNode):
                 continue
-            val_item = self._compile_value(arg, raw_symbols, ctx, is_action)
+            param_schema = helper.get_function_property_schema(fn_name, fn_props[idx])
+            val_item = self._compile_value(
+                arg, raw_symbols, ctx, is_action=is_action_slot(param_schema)
+            )
             if val_item is not None:
                 compiled_args[fn_props[idx]] = val_item
 
@@ -2764,7 +2771,10 @@ class ExpressCompiler:
                 raise ExpressDuplicateParamError(fn_name, k)
             if isinstance(v, SkippedNode):
                 continue
-            val_item = self._compile_value(v, raw_symbols, ctx, is_action)
+            param_schema = helper.get_function_property_schema(fn_name, k)
+            val_item = self._compile_value(
+                v, raw_symbols, ctx, is_action=is_action_slot(param_schema)
+            )
             if val_item is not None:
                 compiled_args[k] = val_item
         return compiled_args

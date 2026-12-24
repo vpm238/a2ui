@@ -1697,7 +1697,6 @@ export class ExpressCompiler {
       new Map(),
       ctx,
       targetMajorMinor,
-      false,
       true,
     );
     const callFunction: Record<string, unknown> = {
@@ -2347,7 +2346,7 @@ export class ExpressCompiler {
       for (const rc of rawChecks) {
         if (isExpressNode(rc, 'check')) {
           compiledChecks.push(
-            this.compileCheckCall(rc, rawSymbols, compIds, ctx, targetMajorMinor, false),
+            this.compileCheckCall(rc, rawSymbols, compIds, ctx, targetMajorMinor),
           );
         }
       }
@@ -2379,7 +2378,6 @@ export class ExpressCompiler {
     compIds: Map<string, string>,
     ctx: CompileContext,
     targetMajorMinor: [number, number],
-    isAction = false,
   ): {condition: Record<string, unknown>; message: string} {
     const checkName = rc.name;
     const rawArgs = rc.args;
@@ -2483,8 +2481,6 @@ export class ExpressCompiler {
       compIds,
       ctx,
       targetMajorMinor,
-      isAction,
-      false,
     );
 
     return {condition, message: messageVal};
@@ -2499,7 +2495,6 @@ export class ExpressCompiler {
     compIds: Map<string, string>,
     ctx: CompileContext,
     targetMajorMinor: [number, number],
-    isAction = false,
     allowCallId = false,
   ): [Record<string, unknown>, string | undefined] {
     const fnName = callVal.name;
@@ -2522,7 +2517,6 @@ export class ExpressCompiler {
           compIds,
           ctx,
           targetMajorMinor,
-          isAction,
         ),
         undefined,
       ];
@@ -2559,7 +2553,6 @@ export class ExpressCompiler {
       compIds,
       ctx,
       targetMajorMinor,
-      isAction,
     );
 
     const res: Record<string, unknown> = {
@@ -2592,7 +2585,6 @@ export class ExpressCompiler {
     compIds: Map<string, string>,
     ctx: CompileContext,
     targetMajorMinor: [number, number],
-    isAction: boolean,
   ): Record<string, unknown> {
     const helper = this.systemFunctionHelper(fnName, fnKwargs, ctx.version);
     const compiledArgs = this.compileCallArgs(
@@ -2604,7 +2596,6 @@ export class ExpressCompiler {
       compIds,
       ctx,
       targetMajorMinor,
-      isAction,
     );
     const res: Record<string, unknown> = {[ctx.keys.call]: fnName};
     if (Object.keys(compiledArgs).length > 0) {
@@ -2655,6 +2646,9 @@ export class ExpressCompiler {
 
   /**
    * Maps a function call's positional and keyword arguments to its parameters.
+   *
+   * Whether an argument is an action depends on its own parameter's schema, not on where the call is:
+   * an argument of an action's function is a plain value.
    */
   private compileCallArgs(
     fnHelper: CatalogSchemaHelper,
@@ -2665,7 +2659,6 @@ export class ExpressCompiler {
     compIds: Map<string, string>,
     ctx: CompileContext,
     targetMajorMinor: [number, number],
-    isAction: boolean,
   ): Record<string, unknown> {
     const fnProps = fnHelper.getFunctionProperties(fnName);
     const compiledArgs: Record<string, unknown> = {};
@@ -2681,7 +2674,7 @@ export class ExpressCompiler {
           compIds,
           ctx,
           targetMajorMinor,
-          isAction,
+          isActionSlot(fnHelper.getFunctionPropertySchema(fnName, fnProps[idx]), fnHelper),
         );
         if (valItem !== undefined && valItem !== null) {
           compiledArgs[fnProps[idx]] = valItem;
@@ -2699,7 +2692,14 @@ export class ExpressCompiler {
       if (isExpressNode(v, 'skipped')) {
         continue;
       }
-      const valItem = this._compileValue(v, rawSymbols, compIds, ctx, targetMajorMinor, isAction);
+      const valItem = this._compileValue(
+        v,
+        rawSymbols,
+        compIds,
+        ctx,
+        targetMajorMinor,
+        isActionSlot(fnHelper.getFunctionPropertySchema(fnName, k), fnHelper),
+      );
       if (valItem !== undefined && valItem !== null) {
         compiledArgs[k] = valItem;
       }
@@ -2889,14 +2889,7 @@ export class ExpressCompiler {
     }
 
     if (isExpressNode(val, 'check')) {
-      const {condition} = this.compileCheckCall(
-        val,
-        rawSymbols,
-        compIds,
-        ctx,
-        targetMajorMinor,
-        isAction,
-      );
+      const {condition} = this.compileCheckCall(val, rawSymbols, compIds, ctx, targetMajorMinor);
       return condition;
     }
 
@@ -3049,8 +3042,6 @@ export class ExpressCompiler {
       compIds,
       ctx,
       targetMajorMinor,
-      false,
-      false,
     );
     if (isAction) {
       return {functionCall: compiledFn};
