@@ -206,7 +206,12 @@ We couldn't test DNS lookups made ahead of time, because the test browser doesn'
 | Express with nine more functions             | 13       | 2 of 13                                                          |
 | Express alone                                | 9        | 1 of 9. The tenth screen, `loan`, is too large for the validator |
 
-All three invalid screens have the same cause, in the repository's Express compiler. When an action's function has another function as an argument, the compiler wraps the inner one in `functionCall`, as if it were an action too. The schema wants a plain call there. The renderer in this folder accepts both forms, so the screens work here, but another renderer could use the wrapped object as the value. The compiler needs a fix.
+Two faults explain them:
+
+1. **The Express compiler wraps inner functions.** When an action's function has another function as an argument, the compiler of this repository wraps the inner one in `functionCall`, as if it were an action too. The schema wants a plain call there. This makes two screens of the set with nine more functions invalid. The compiler needs a fix.
+2. **Our guide left out allowed values.** It lists `compare(a, b, op)` without saying that `op` is `gt` or `lt`. The model wrote `">"` in `cart` and `">="` in `loan`. A guide must list such values.
+
+The renderer in this folder accepts both, so these screens work here and count as working in the results above. A strict renderer could fail on them.
 
 ## Where the code runs
 
