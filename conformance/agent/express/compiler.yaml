@@ -914,6 +914,67 @@
   expect_error:
     category: "ValidationError"
 
+- name: test_compile_express_nested_function_call_in_action
+  description: Only the function an action runs is wrapped in functionCall. A function call among its arguments is a value, so it stays a plain call.
+  action: compile
+  args:
+    format: express
+    catalog: "test_data/catalogs/simplified_catalog_v1_0.json"
+  input: |-
+    root = Button(label, openUrl(formatString("https://a2ui.org/${/page}")))
+    label = Text("Open")
+  expect:
+    - version: "1.0"
+      createSurface:
+        surfaceId: "default_surface"
+        catalogId: "conformance/simplified"
+        components:
+          - id: "root"
+            component: "Button"
+            child: "label"
+            action:
+              functionCall:
+                "@call": "openUrl"
+                args:
+                  url:
+                    "@call": "formatString"
+                    args:
+                      value: "https://a2ui.org/${/page}"
+          - id: "label"
+            component: "Text"
+            text: "Open"
+
+- name: test_compile_express_nested_function_call_in_action_through_keyword_and_variable
+  description: A nested function call stays a plain call when it is passed by keyword and through a variable.
+  action: compile
+  args:
+    format: express
+    catalog: "test_data/catalogs/simplified_catalog_v1_0.json"
+  input: |-
+    address = formatString("https://a2ui.org/${/page}")
+    root = Button(label, openUrl(url=address))
+    label = Text("Open")
+  expect:
+    - version: "1.0"
+      createSurface:
+        surfaceId: "default_surface"
+        catalogId: "conformance/simplified"
+        components:
+          - id: "root"
+            component: "Button"
+            child: "label"
+            action:
+              functionCall:
+                "@call": "openUrl"
+                args:
+                  url:
+                    "@call": "formatString"
+                    args:
+                      value: "https://a2ui.org/${/page}"
+          - id: "label"
+            component: "Text"
+            text: "Open"
+
 - name: test_compile_express_function_call_in_list_item_action_slot
   description: A function call in an action slot nested inside a list item compiles to a functionCall action, the same as in a top-level action property, rather than to a bare function call the processor rejects.
   action: compile
