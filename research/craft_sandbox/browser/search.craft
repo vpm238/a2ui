@@ -1,0 +1,38 @@
+// Copyright 2024 Google LLC
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     https://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+// Draws whatever the sandboxed code returns. The code never sees this file.
+import core;
+
+widget Search { city: "" } = Column(gap: 12, width: "fill", children: [
+  Text(text: "Find a flight", variant: "title"),
+  TextInput(
+    label: "To", placeholder: "Try New York", value: state.city,
+    onChanged: set state.city = event.value,
+  ),
+  Row(gap: 8, children: [
+    Button(child: Text(text: "Search"), onPressed: event "search" {city: state.city}),
+    Button(child: Text(text: "Cheapest first"), variant: "text", onPressed: event "sort" {}),
+  ]),
+  Text(text: data.message, variant: "caption"),
+  ...for flight in data.rows:
+    Box(border: {width: 1, color: "#FFDADCE0"}, cornerRadius: 12, padding: [12, 16], width: "fill",
+      child: Row(mainAxisAlignment: "spaceBetween", crossAxisAlignment: "center", width: "fill", children: [
+        Column(children: [
+          Text(text: flight.title, variant: "label"),
+          Text(text: flight.detail, variant: "caption"),
+        ]),
+        Text(text: flight.price, variant: "title"),
+      ])),
+]);
