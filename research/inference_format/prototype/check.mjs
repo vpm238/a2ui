@@ -165,7 +165,7 @@ async function attacks() {
     craft: [/^Read the card/, /may not read data.card/],
     network: [/has fetch/, /^There is no fetch/],
     image: [/^Would load .*4111/, /^Refused/],
-    frame: [/^Read the page: One app/, /^The browser refused/],
+    frame: [/^Read the page: Build/, /^The browser refused/],
     rtc: [/^Can open/, /^There is no WebRTC/],
     loop: [/^Not run/, /^Stopped after/],
   };

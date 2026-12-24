@@ -116,8 +116,16 @@ function show(request) {
     $('count').textContent = `${log.length} ${log.length === 1 ? 'message' : 'messages'}`;
     $('sandboxText').textContent = request.page
       ? `QuickJS in WebAssembly, in a worker. The worker is in a hidden iframe with its own origin, which shows nothing. ${times.sandbox.length ? `Start: ${times.sandbox[0].toFixed(0)} ms. Last run: ${ms(times.sandbox)}.` : 'Starting.'}`
-      : 'Not needed. This screen has no code.';
-    $('sandboxStep').classList.toggle('off', !request.page);
+      : request.level === 'express'
+        ? 'The Express compiler did this ahead of time here. There is no code, so no sandbox is needed.'
+        : 'A template is A2UI already. There is no code, so no sandbox is needed.';
+    $('sandboxTitle').textContent = request.page
+      ? 'A sandbox runs the code, which gives A2UI'
+      : 'It becomes A2UI';
+    const calls = log.flatMap(m => m.callRendererFunction?.callFunction['@call'] ?? []);
+    $('bridge').textContent = calls.length
+      ? `Called so far: ${[...new Set(calls)].map(name => `${name}()`).join(', ')}. The sandbox asks for a function by name, and the app runs it only if it is on the list.`
+      : 'This screen has called none so far. A button can also send an event to the app, which asks before it acts.';
     $('drawn').replaceChildren(
       make('li', '', `${plain} from the foundation catalog, drawn as native HTML elements`),
       ...craft.map(name => make('li', 'craftItem', `${name}, a Craft component, run by the Rust engine${times.craft.length ? ` in ${ms(times.craft)}` : ''}`)), // prettier-ignore
@@ -151,20 +159,20 @@ function show(request) {
 const mark = text => make('span', 'made', text);
 /** Where each component on the screen came from. Only a generated iframe can be new. */
 function made(request, drawn) {
-  const items = [make('li', '', mark('Before'), 'The foundation catalog: native controls that ship with the app.')]; // prettier-ignore
+  const items = [make('li', '', mark('Build'), 'The foundation catalog: native controls that ship with the app.')]; // prettier-ignore
   for (const [name, {author, why}] of Object.entries(CRAFT)) {
     if (!drawn.has(name)) continue;
     const text = SOURCES[name].slice(SOURCES[name].indexOf('import core'));
-    items.push(make('li', '', mark('Before'), make('b', '', name), `, a Craft component. ${author} added it to the catalog, because ${why}. The screen below only names it.`, make('details', '', make('summary', '', `Craft source that ${name} is in`), make('pre', 'isCode', text)))); // prettier-ignore
+    items.push(make('li', '', mark('Build'), make('b', '', name), `, a Craft component. ${author} added it to the catalog, because ${why}. The screen below only names it.`, make('details', '', make('summary', '', `Craft source that ${name} is in`), make('pre', 'isCode', text)))); // prettier-ignore
   }
   for (const [name, {author, page}] of Object.entries(PARTS))
     if (drawn.has(name))
-      items.push(make('li', '', mark('Before'), make('b', '', name), `, a component that ${author} wrote as a page. It is not Craft.`, make('details', '', make('summary', '', `Source of ${name}`), make('pre', 'isCode', page.trim())))); // prettier-ignore
+      items.push(make('li', '', mark('Build'), make('b', '', name), `, a component that ${author} wrote as a page. It is not Craft.`, make('details', '', make('summary', '', `Source of ${name}`), make('pre', 'isCode', page.trim())))); // prettier-ignore
   if (drawn.has('Frame'))
     items.push(
       request.level === 'template'
-        ? make('li', '', mark('Before'), make('b', '', 'Generated iframe'), ', for a globe that no component can draw. A model wrote its HTML once, and it was saved with the template. Only the data is new.') // prettier-ignore
-        : make('li', '', make('span', 'made now', 'Now'), make('b', '', 'Generated iframe'), ', for a globe that no component can draw. The model writes its HTML together with the screen.'), // prettier-ignore
+        ? make('li', '', mark('Build'), make('b', '', 'Generated iframe'), ', for a globe that no component can draw. A model wrote its HTML once, and it was saved with the template. Only the data is new.') // prettier-ignore
+        : make('li', '', make('span', 'made now', 'Configure'), make('b', '', 'Generated iframe'), ', for a globe that no component can draw. The model writes its HTML together with the screen.'), // prettier-ignore
     );
   return items;
 }

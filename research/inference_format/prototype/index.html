@@ -152,6 +152,13 @@ limitations under the License.
         font-weight: 600;
         margin-bottom: 26px;
       }
+      .phase {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--accent);
+        margin-bottom: 2px;
+      }
       #before li {
         margin-bottom: 8px;
       }
@@ -717,12 +724,12 @@ limitations under the License.
   <body>
     <main>
       <header>
-        <h1>One app, three ways to make a screen</h1>
+        <h1>Build, configure, run</h1>
         <p>
-          A trip app gets eleven requests. A ready template, A2UI Express or code mode answers each
-          one. All three give the same A2UI messages, and the same code draws them. Everything here
-          runs in this browser tab. The answers of the models are recorded, and the names, prices
-          and cards are made up.
+          A trip app gets eleven requests. Its components were built before. For each request, a
+          model configures a screen in one of three ways, and the device runs the result. Everything
+          here runs in this browser tab. The answers of the models are recorded, and the names,
+          prices and cards are made up.
         </p>
       </header>
       <section>
@@ -734,6 +741,7 @@ limitations under the License.
         <table class="pieces">
           <thead>
             <tr>
+              <th>Step</th>
               <th>When this is missing</th>
               <th>Use this</th>
               <th>What it is</th>
@@ -741,35 +749,7 @@ limitations under the License.
           </thead>
           <tbody>
             <tr>
-              <td data-h="When this is missing">Nothing: a ready screen fits</td>
-              <td data-h="Use this"><b>Decision model</b></td>
-              <td data-h="What it is">
-                A small model picks the ready screen. Nothing new is written.
-              </td>
-            </tr>
-            <tr>
-              <td data-h="When this is missing">A layout</td>
-              <td data-h="Use this"><b>A2UI Express</b></td>
-              <td data-h="What it is">
-                A short way to write A2UI. It arranges the catalog’s components and functions.
-              </td>
-            </tr>
-            <tr>
-              <td data-h="When this is missing">Business logic</td>
-              <td data-h="Use this"><b>Code mode</b></td>
-              <td data-h="What it is">
-                JavaScript in a sandbox, for logic that the catalog’s functions can’t express.
-              </td>
-            </tr>
-            <tr>
-              <td data-h="When this is missing">Something only the app can do</td>
-              <td data-h="Use this"><b>The bridge</b></td>
-              <td data-h="What it is">
-                The app’s list of functions: its data, a payment, the camera. All three ways can
-                name one, and the app runs it. Nothing off the list can be called.
-              </td>
-            </tr>
-            <tr>
+              <td data-h="Step">Build</td>
               <td data-h="When this is missing">A component, to use again</td>
               <td data-h="Use this"><b>Craft</b></td>
               <td data-h="What it is">
@@ -778,9 +758,41 @@ limitations under the License.
               </td>
             </tr>
             <tr>
+              <td data-h="Step">Configure</td>
+              <td data-h="When this is missing">Nothing: a ready screen fits</td>
+              <td data-h="Use this"><b>Decision model</b></td>
+              <td data-h="What it is">A small model picks the ready screen. The fastest way.</td>
+            </tr>
+            <tr>
+              <td data-h="Step">Configure</td>
+              <td data-h="When this is missing">A layout</td>
+              <td data-h="Use this"><b>A2UI Express</b></td>
+              <td data-h="What it is">
+                A short way to write A2UI. It arranges the catalog’s components and functions.
+              </td>
+            </tr>
+            <tr>
+              <td data-h="Step">Configure</td>
+              <td data-h="When this is missing">Business logic</td>
+              <td data-h="Use this"><b>Code mode</b></td>
+              <td data-h="What it is">
+                JavaScript, for logic that the catalog’s functions can’t express. The most freedom.
+              </td>
+            </tr>
+            <tr>
+              <td data-h="Step">Configure</td>
               <td data-h="When this is missing">A drawing that can’t be made as a component</td>
               <td data-h="Use this"><b>Generated iframe</b></td>
               <td data-h="What it is">A small HTML page inside the screen. The last resort.</td>
+            </tr>
+            <tr>
+              <td data-h="Step">Run</td>
+              <td data-h="When this is missing">Something only the app can do</td>
+              <td data-h="Use this"><b>The bridge</b></td>
+              <td data-h="What it is">
+                The app’s list of native functions: its data, a payment, the camera. All three ways
+                use it, and nothing off the list can be called.
+              </td>
             </tr>
           </tbody>
         </table>
@@ -822,10 +834,12 @@ limitations under the License.
             <p id="why"></p>
             <ol class="flow">
               <li>
+                <span class="phase">Build: once, before any request</span>
                 <h3>Where the components come from</h3>
                 <ul id="before"></ul>
               </li>
               <li>
+                <span class="phase">Configure: for this request</span>
                 <h3>A small model picks the way</h3>
                 <div id="level"></div>
               </li>
@@ -835,11 +849,12 @@ limitations under the License.
                 <pre id="written" tabindex="0"></pre>
               </li>
               <li id="sandboxStep">
-                <h3>The code runs in a sandbox</h3>
+                <span class="phase">Run: on the device</span>
+                <h3 id="sandboxTitle"></h3>
                 <p id="sandboxText"></p>
               </li>
               <li>
-                <h3>A2UI messages come out</h3>
+                <h3>The A2UI renderer gets messages</h3>
                 <div class="head">
                   <span>Open one to read it. Use the screen to see more.</span
                   ><span id="count"></span>
@@ -849,6 +864,10 @@ limitations under the License.
               <li>
                 <h3>Each component is drawn</h3>
                 <ul id="drawn"></ul>
+              </li>
+              <li>
+                <h3>Native functions go through the bridge</h3>
+                <p id="bridge"></p>
               </li>
               <li>
                 <h3>Who can see what</h3>

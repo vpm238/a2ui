@@ -5,34 +5,49 @@ A model can answer a request with a screen in three ways: pick a ready template,
 - [Try the prototype](prototype/): eleven requests in a trip app, with what was written, the A2UI messages, and eight attacks.
 - `npm install && npm test` runs the tests. `npm run build` and `npm run check` build the prototype and use it in a browser. The build needs `craft-engine/web/dist/craft.wasm`.
 
-## Why each piece exists
+## Build, configure, run
+
+1. **Build**, once, before any request. The app's team has the foundation catalog, adds Craft components to it, and decides which native functions a screen may call.
+2. **Configure**, for each request. A model makes a screen from what was built, in one of three ways. A decision model is the fastest and allows the least. Code mode allows the most. A2UI Express is in between.
+3. **Run**, on the device. Everything becomes A2UI, and one renderer shows it.
+
+| What was made    | What runs it                                                       | What comes out                          |
+| ---------------- | ------------------------------------------------------------------ | --------------------------------------- |
+| Ready template   | Nothing extra. It is A2UI already                                  | A2UI, for the renderer                  |
+| A2UI Express     | A compiler turns it into A2UI                                      | A2UI, for the renderer                  |
+| Code mode        | QuickJS, in a sandbox, again after each tap                        | A2UI, for the renderer                  |
+| Craft component  | The Craft engine, in Rust, when the renderer reaches the component | Boxes, text and buttons, drawn natively |
+| Generated iframe | An isolated iframe or web view                                     | Its own drawing, and one value back     |
+| Native function  | The bridge, which checks the call. The app's own code runs it      | An answer, for the screen               |
+
+### Why each piece exists
 
 Most screens need only A2UI and the foundation catalog. Each other piece is there for one thing that is missing.
 
-| When this is missing                        | Use this         | What it is                                                                                                       |
-| ------------------------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Nothing: a ready screen fits                | Decision model   | A small model picks the ready screen. Nothing new is written.                                                    |
-| A layout                                    | A2UI Express     | A short way to write A2UI. It arranges the catalog's components and functions.                                   |
-| Business logic                              | Code mode        | JavaScript in a sandbox, for logic that the catalog's functions can't express.                                   |
-| Something only the app can do               | The bridge       | The app's list of functions: its data, a payment, the camera. All three ways can name one, and the app runs it.  |
-| A component, to use again                   | Craft            | A language for making new components. A2UI's JSON can place a component, but can't describe how a new one looks. |
-| A drawing that can't be made as a component | Generated iframe | A small HTML page inside the screen. The last resort.                                                            |
+| Step      | When this is missing                        | Use this         | What it is                                                                                                                          |
+| --------- | ------------------------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Build     | A component, to use again                   | Craft            | A language for making new components. A2UI's JSON can place a component, but can't describe how a new one looks.                    |
+| Configure | Nothing: a ready screen fits                | Decision model   | A small model picks the ready screen. The fastest way.                                                                              |
+| Configure | A layout                                    | A2UI Express     | A short way to write A2UI. It arranges the catalog's components and functions.                                                      |
+| Configure | Business logic                              | Code mode        | JavaScript, for logic that the catalog's functions can't express. The most freedom.                                                 |
+| Configure | A drawing that can't be made as a component | Generated iframe | A small HTML page inside the screen. The last resort.                                                                               |
+| Run       | Something only the app can do               | The bridge       | The app's list of native functions: its data, a payment, the camera. All three ways use it, and nothing off the list can be called. |
 
 Craft builds from basic blocks such as boxes, text and buttons. A new device ability, such as a camera or a map, still needs a native component that ships with the app.
 
 ### The bridge to native capabilities
 
-There is one list of functions, the function catalog, and one rule: only a function on the list can be called, and the app's own native code runs it.
+Every native capability goes through one bridge, whichever way the screen was configured. Only a function on the app's list can be called, and the app's own code runs it. Functions that only calculate, such as `formatCurrency`, run in the renderer.
 
 | Called from                       | How                                                                                | Example                                 |
 | --------------------------------- | ---------------------------------------------------------------------------------- | --------------------------------------- |
-| Ready template, A2UI Express      | A property or an action names a function                                           | `openUrl(...)`, `formatCurrency(...)`   |
+| Ready template, A2UI Express      | An action on the screen names a function                                           | `openUrl(...)`                          |
 | Code mode                         | `await tools.name({...})`, sent out of the sandbox as `callRendererFunction`       | `tools.getSeats()`, `tools.takePhoto()` |
 | Craft component, generated iframe | Not at all. They give a tap or a value back to the screen, which may then call one | a tapped seat                           |
 
 An action can also send an event to the app or the agent, such as "book". The app asks the person before it does anything that matters.
 
-## Which way for which request
+## Three ways to configure a screen
 
 | Way            | Use it when                                                     | Example                                           | Runs code    |
 | -------------- | --------------------------------------------------------------- | ------------------------------------------------- | ------------ |
