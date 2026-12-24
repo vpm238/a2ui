@@ -1,0 +1,24 @@
+<a2ui>
+$/bagels = 7
+$/flour = 0
+$/water = 0
+$/salt = 0
+root = Column([slider, flourRow, waterRow, saltRow], spacing="medium")
+slider = Slider(leadingText="Bagels", value=$/bagels, min=1, max=12, step=1, trailingText=formatString("${/bagels}"))
+flourRow = Row([flourName, flourAmt], justify="spaceBetween")
+flourName = Text("Bread flour")
+flourAmt = Text(formatString("${/flour} g"), textStyle="sys-typescale-title")
+waterRow = Row([waterName, waterAmt], justify="spaceBetween")
+waterName = Text("Water")
+waterAmt = Text(formatString("${/water} g"), textStyle="sys-typescale-title")
+saltRow = Row([saltName, saltAmt], justify="spaceBetween")
+saltName = Text("Salt")
+saltAmt = Text(formatString("${/salt} g"), textStyle="sys-typescale-title")
+</a2ui>
+<script>
+function derive(data) {
+  data.flour = Math.round(225 * data.bagels / 3)
+  data.water = Math.round(135 * data.bagels / 3)
+  data.salt = Math.round(6 * data.bagels / 3)
+}
+</script>

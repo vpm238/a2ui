@@ -1,0 +1,137 @@
+{
+  "script": "\nasync function load(data) {\n  data.loaded = false\n  const rows = await tools.getSpending({month: data.month})\n  const total = rows.reduce((s, r) => s + r.amount, 0)\n  data.total = total\n  data.lines = [...rows]\n    .sort((a, b) => b.amount - a.amount)\n    .map(r => ({category: r.category, amount: r.amount, share: total ? Math.round(100 * r.amount / total) : 0}))\n  data.loaded = true\n}\nasync function open(data) {\n  await load(data)\n}\n",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["title", "month", "loading", "content"],
+            "spacing": "medium"
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": "Spending",
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "month",
+            "component": "RadioButton",
+            "label": "Month",
+            "options": [
+              {
+                "label": "November",
+                "value": "November"
+              },
+              {
+                "label": "December",
+                "value": "December"
+              }
+            ],
+            "value": {
+              "@path": "/month"
+            },
+            "action": {
+              "event": {
+                "name": "load"
+              }
+            }
+          },
+          {
+            "id": "loading",
+            "component": "Text",
+            "text": "Loading",
+            "visible": {
+              "@call": "not",
+              "args": {
+                "value": {
+                  "@path": "/loaded"
+                }
+              }
+            }
+          },
+          {
+            "id": "content",
+            "component": "Column",
+            "children": ["totalText", "lineList"],
+            "spacing": "small",
+            "visible": {
+              "@path": "/loaded"
+            }
+          },
+          {
+            "id": "totalText",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {
+                "value": {
+                  "@path": "/total"
+                },
+                "currency": "USD"
+              }
+            },
+            "textStyle": "sys-typescale-title"
+          },
+          {
+            "id": "lineList",
+            "component": "Column",
+            "children": {
+              "path": "/lines",
+              "componentId": "line"
+            },
+            "spacing": "small"
+          },
+          {
+            "id": "line",
+            "component": "Row",
+            "children": ["lineName", "lineAmount", "lineShare"],
+            "justify": "spaceBetween",
+            "align": "center"
+          },
+          {
+            "id": "lineName",
+            "component": "Text",
+            "text": {
+              "@path": "category"
+            }
+          },
+          {
+            "id": "lineAmount",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {
+                "value": {
+                  "@path": "amount"
+                },
+                "currency": "USD"
+              }
+            }
+          },
+          {
+            "id": "lineShare",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "${share}%"
+              }
+            }
+          }
+        ],
+        "dataModel": {
+          "month": "December",
+          "loaded": false,
+          "total": 0,
+          "lines": []
+        }
+      }
+    }
+  ]
+}

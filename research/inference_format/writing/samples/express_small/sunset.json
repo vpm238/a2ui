@@ -1,0 +1,67 @@
+{
+  "script": "\nfunction derive(data) {\n  const x = 270 + 34 * Math.sin(2 * Math.PI * (data.month - 3) / 12)\n  const d = x - 270\n  data.bearing = Math.round(x)\n  data.season = Math.abs(d) < 1e-9 ? \"Due west\" : d > 0 ? \"North of west\" : \"South of west\"\n}\n",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["title", "slider", "bearing", "season"],
+            "spacing": "medium"
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": "Sunset bearing",
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "slider",
+            "component": "Slider",
+            "leadingText": "Month",
+            "value": {
+              "@path": "/month"
+            },
+            "min": 1,
+            "max": 12,
+            "step": 1,
+            "trailingText": {
+              "@call": "formatString",
+              "args": {
+                "value": "${/month}"
+              }
+            }
+          },
+          {
+            "id": "bearing",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "${/bearing}\u00b0"
+              }
+            },
+            "textStyle": "sys-typescale-title"
+          },
+          {
+            "id": "season",
+            "component": "Text",
+            "text": {
+              "@path": "/season"
+            },
+            "textStyle": "sys-typescale-body"
+          }
+        ],
+        "dataModel": {
+          "month": 6,
+          "bearing": 304,
+          "season": "North of west"
+        }
+      }
+    }
+  ]
+}

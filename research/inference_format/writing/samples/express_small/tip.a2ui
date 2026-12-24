@@ -1,0 +1,15 @@
+<a2ui>
+$/bill = 80
+$/tip = 20
+$/people = 4
+root = Column([title, billSlider, tipSlider, peopleRow, eachLabel, perPerson], spacing="medium", padding="roomy")
+title = Text("Tip splitter", textStyle="sys-typescale-headline")
+billSlider = Slider(leadingText="Bill", value=$/bill, min=10, max=500, step=1, trailingText=formatCurrency($/bill, "USD"))
+tipSlider = Slider(leadingText="Tip", value=$/tip, min=0, max=30, step=1, trailingText=formatString("${/tip}%"))
+peopleRow = Row([minus, peopleCount, plus], spacing="small", align="center")
+minus = Button(labelText="-", action=adjustValue("/people", -1, 1))
+peopleCount = Text(select(equals($/people, 1), "1 person", formatString("${/people} people")), textStyle="sys-typescale-title")
+plus = Button(labelText="+", action=adjustValue("/people", 1))
+eachLabel = Text("Each person pays", textStyle="sys-typescale-label")
+perPerson = Text(formatCurrency(divide(multiply($/bill, add(1, divide($/tip, 100))), $/people), "USD"), textStyle="sys-typescale-title")
+</a2ui>

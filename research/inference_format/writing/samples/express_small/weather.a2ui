@@ -1,0 +1,16 @@
+<a2ui>
+root = Column([cities, verdictTitle, verdict], spacing="large")
+cities = Row([seattle, portland], spacing="medium", align="stretch")
+seattle = Card(title="Seattle", children=[sTemp, sDesc, sLow, sRain])
+sTemp = Text("53°F", textStyle="sys-typescale-headline")
+sDesc = Text("Fog, then sun", textStyle="sys-typescale-body")
+sLow = Text("Low 38°F", textStyle="sys-typescale-label")
+sRain = Text("Rain 2%", textStyle="sys-typescale-label")
+portland = Card(title="Portland", children=[pTemp, pDesc, pLow, pRain])
+pTemp = Text("56°F", textStyle="sys-typescale-headline")
+pDesc = Text("Mostly sunny", textStyle="sys-typescale-body")
+pLow = Text("Low 39°F", textStyle="sys-typescale-label")
+pRain = Text("Rain 3%", textStyle="sys-typescale-label")
+verdictTitle = Text("Which city wins?", textStyle="sys-typescale-title")
+verdict = Text("Portland, by three degrees and more sun", textStyle="sys-typescale-body")
+</a2ui>

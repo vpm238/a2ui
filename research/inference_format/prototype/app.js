@@ -1,0 +1,334 @@
+// Copyright 2024 Google LLC
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     https://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+import {HOST} from '../compile_page.mjs';
+import {openScreen} from '../open_screen.mjs';
+import {urlPolicy} from '../policy.mjs';
+import runtime from '../runtime.js?raw';
+import scriptRuntime from '../script_runtime.js?raw';
+import guide from '../writing/page_guide.md?raw';
+import {attacks} from './attacks.js';
+import added from './components.json';
+import craftSource from './craft/acme.craft?raw';
+import {craftComponent, craftEngine} from './craft_components.js';
+import {mountSurface, partComponent} from './dom_surface.js';
+import {frame} from './frame.js';
+import {CONFIRM, PARTS, REQUESTS, TOOLS} from './requests.js';
+import {workerSandbox} from './worker_sandbox.js';
+
+const FOUNDATION = 'Column Row Icon Image Text Badge Banner Button ButtonGroup IconButton SegmentedButton Card Checkbox Chips Datepicker Timepicker Dialog Divider List OptionSelector ProgressIndicator RadioButton Search Slider Switch TextField'; // prettier-ignore
+for (const name of [
+  ...FOUNDATION.split(' '),
+  ...Object.keys(added.components),
+  ...Object.keys(PARTS),
+])
+  HOST.add(name);
+const CRAFT = {TripBalances: ['trip', 'TripBalances'], AcmeSeatMap: ['acme', 'AcmeSeatMap']};
+const $ = id => document.getElementById(id);
+const make = (tag, className, ...inside) => {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  element.append(...inside);
+  return element;
+};
+const get = async name => {
+  const response = await fetch(name);
+  if (!response.ok) throw new Error(`${name}: ${response.status}`);
+  return response;
+};
+
+const [source, wasm, craftWasm] = await Promise.all([
+  get('worker.js').then(r => r.text()),
+  get('quickjs.wasm').then(r => r.arrayBuffer()),
+  get('craft.wasm').then(r => r.arrayBuffer()),
+]);
+const {craft, engine, blocks} = await craftEngine(craftWasm);
+let onSandboxTime = () => {};
+const env = {
+  catalogId: 'https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json',
+  values: added.values,
+  runtime,
+  scriptRuntime,
+  sandbox: workerSandbox({source, wasm, onTime: ms => onSandboxTime(ms)}),
+};
+
+let current;
+function show(request) {
+  current?.view.dispose();
+  current?.screen.close();
+  const log = [];
+  const drawn = new Map();
+  const times = {sandbox: [], craft: []};
+  $('confirm').hidden = true;
+  $('problem').textContent = '';
+  const policy = urlPolicy();
+  let view;
+  let screen; // openScreen already calls onChange
+  screen = openScreen(
+    {page: request.page, messages: request.messages},
+    {
+      env,
+      parts: PARTS,
+      tools: policy.tools(TOOLS),
+      allowUrl: policy.allowUrl,
+      onMessage: message => log.push(message),
+      onChange: () => (view?.update(), trace()),
+      onEvent: (name, data) => confirm(name, data),
+      onError: error => ($('problem').textContent = error.message),
+    },
+  );
+  // A tap may change the data without a message, for example with setValue.
+  const act = screen.surface.onData;
+  screen.surface.onData = data => (act?.(data), view?.update());
+  onSandboxTime = ms => (times.sandbox.push(ms), trace());
+  const components = {Frame: frame};
+  for (const [name, [library, widget]] of Object.entries(CRAFT))
+    components[name] = craftComponent(engine, library, widget, {
+      onError: error => ($('problem').textContent = error.message),
+      onTime: (_, ms) => (times.craft.push(ms), trace()),
+    });
+  for (const [name, {author}] of Object.entries(PARTS))
+    components[name] = partComponent(author, key => screen.parts.get(key));
+  $('bubble').textContent = request.ask;
+  view = mountSurface($('screen'), screen.surface, components);
+  current = {request, screen, view};
+
+  function trace() {
+    if (!screen || current?.screen !== screen) return;
+    drawn.clear();
+    for (const {component} of screen.surface.components.values())
+      drawn.set(component, (drawn.get(component) ?? 0) + 1);
+    const craft = Object.keys(CRAFT).filter(name => drawn.has(name));
+    const plain = [...drawn]
+      .filter(([name]) => !added.components[name] && !PARTS[name])
+      .reduce((n, [, c]) => n + c, 0);
+    const ms = list => (list.length ? `${list.at(-1).toFixed(1)} ms` : '');
+    $('messages').replaceChildren(...log.slice(-40).map(entry));
+    $('count').textContent = `${log.length} ${log.length === 1 ? 'message' : 'messages'}`;
+    $('sandboxText').textContent = request.page
+      ? `QuickJS in WebAssembly, in a worker, in a hidden frame with its own origin. ${times.sandbox.length ? `Start: ${times.sandbox[0].toFixed(0)} ms. Last run: ${ms(times.sandbox)}.` : 'Starting.'}`
+      : 'Not needed. This screen has no code.';
+    $('sandboxStep').classList.toggle('off', !request.page);
+    $('drawn').replaceChildren(
+      make('li', '', `${plain} from the foundation catalog, drawn as native HTML elements`),
+      ...craft.map(name => make('li', 'craftItem', `${name}, a Craft template, run by the Rust engine${times.craft.length ? ` in ${ms(times.craft)}` : ''}`)), // prettier-ignore
+      ...Object.keys(PARTS).filter(name => drawn.has(name)).map(name => make('li', 'partItem', `${name}, from ${PARTS[name].author}: its own worker, interpreter and A2UI surface`)), // prettier-ignore
+      ...(drawn.has('Frame')
+        ? [make('li', 'frameItem', 'Frame, an iframe with its own origin and no network')]
+        : []),
+    );
+    $('acme').hidden = !drawn.has('AcmeSeatMap');
+    $('who').replaceChildren(...sees(request, screen, drawn));
+  }
+  $('level').replaceChildren(...levels(request));
+  $('writtenLabel').textContent = request.label;
+  $('size').textContent = TOKENS[request.id]
+    ? `${TOKENS[request.id].toLocaleString('en-US')} tokens`
+    : '';
+  $('written').textContent = request.source.trim();
+  $('written').className = request.level === 'code' ? 'isCode' : 'isData';
+  for (const button of document.querySelectorAll('#asks button'))
+    button.setAttribute('aria-pressed', button.dataset.id === request.id);
+  trace();
+}
+
+/** On a narrow screen, each cell shows its column's name. */
+function labelled(names, row) {
+  names.forEach((name, i) => name && row.cells[i].setAttribute('data-h', name));
+  return row;
+}
+
+/** For each piece of the screen: who wrote it, what it was given, and what it can reach. */
+function sees({page, level}, screen, drawn) {
+  const row = (...cells) => labelled(['', 'Written by', 'Is given', 'Can reach'], make('tr', '', ...cells.map(text => make('td', '', text)))); // prettier-ignore
+  const rows = [];
+  if (page)
+    rows.push(
+      row(
+        'The page',
+        'The model',
+        'Answers of the tools it calls',
+        'Tools on the app’s list. No network',
+      ),
+    );
+  else
+    rows.push(
+      row(
+        'The screen',
+        level === 'template' ? 'The app’s team' : 'The model',
+        'Its own data model',
+        'No code, so nothing',
+      ),
+    );
+  const seen = new Set();
+  for (const {type, author, text} of screen.parts.values()) {
+    seen.add(type);
+    rows.push(
+      row(
+        type,
+        author,
+        `Only: ${Object.keys(JSON.parse(text)).join(', ')}`,
+        'Nothing. One value goes back to the page',
+      ),
+    );
+  }
+  if (drawn.has('AcmeSeatMap'))
+    rows.push(
+      row('AcmeSeatMap', 'Acme', 'Only: seats, picked', 'Nothing. One value goes back to the page'),
+    );
+  if (drawn.has('TripBalances'))
+    rows.push(row('TripBalances', 'The app’s team', 'Only: people', 'Nothing'));
+  if (drawn.has('Frame'))
+    rows.push(
+      row('Frame', 'The model', 'Only: data', 'Nothing. It closes if private data comes in'),
+    );
+  return rows;
+}
+
+const NAMES = {template: 'Template', express: 'A2UI Express', code: 'Code mode'};
+function levels({level, odds, pick}) {
+  const rows = Object.entries(NAMES).map(([key, name]) => {
+    const share = odds?.[key] ?? (key === level ? 1 : 0);
+    const bar = make('i');
+    bar.style.width = `${share * 100}%`;
+    const row = make('div', key === level ? 'odds on' : 'odds', make('span', '', name), make('div', '', bar), make('span', '', odds ? `${Math.round(share * 100)}%` : '')); // prettier-ignore
+    return row;
+  });
+  const note = pick ? `Then: which template? ${pick}.` : '';
+  if (!odds)
+    return [
+      make(
+        'p',
+        '',
+        'This request was not in the recorded routing test. The level was set by hand.',
+      ),
+    ];
+  return [...rows, ...(note ? [make('p', '', note)] : [])];
+}
+function entry(message) {
+  const kind = Object.keys(message).find(k => k !== 'version');
+  const body = message[kind];
+  const about =
+    kind === 'updateDataModel' ? body.path
+    : kind === 'callRendererFunction' ? `${body.callFunction['@call']}()`
+    : `${body.components.length} ${body.components.length === 1 ? 'component' : 'components'}`; // prettier-ignore
+  return make('details', '', make('summary', '', make('b', '', kind), ` ${about}`), make('pre', 'isData', JSON.stringify(message, null, 1).slice(0, 6000))); // prettier-ignore
+}
+
+/** The app draws this itself, above the screen, and works out the amounts from its own data. */
+function confirm(name, data) {
+  const [title, text] = Object.hasOwn(CONFIRM, name) ? CONFIRM[name](data) : [`The screen sent “${name}”`, JSON.stringify(data)]; // prettier-ignore
+  $('confirmTitle').textContent = title;
+  $('confirmText').textContent = text;
+  $('confirm').hidden = false;
+  $('yes').focus();
+}
+$('yes').onclick = $('no').onclick = () => ($('confirm').hidden = true);
+
+$('asks').replaceChildren(
+  ...REQUESTS.map(request => {
+    const button = make('button', '', make('b', '', NAMES[request.level] + ({route: ' + Frame', checkout: ' + two companies', split: ' + Craft', seats: ' + Craft'}[request.id] ?? '')), request.ask); // prettier-ignore
+    button.dataset.id = request.id;
+    button.onclick = () => show(request);
+    return button;
+  }),
+);
+$('acmeSource').textContent = craftSource.slice(craftSource.indexOf('import core'));
+show(REQUESTS[2]);
+
+const list = attacks({
+  open: (what, options) => openScreen(what, {env, ...options}),
+  engine: () => {
+    const own = craft.createEngine();
+    own.setBuildingBlocks('core', blocks);
+    return own;
+  },
+  parts: PARTS,
+});
+$('attacks').replaceChildren(
+  ...list.map(({id, what, how}) => {
+    const row = make(
+      'tr',
+      '',
+      make('td', '', what),
+      make('td', '', how),
+      make('td', 'result', '–'),
+      make('td', 'result', '–'),
+    );
+    row.id = `attack-${id}`;
+    return labelled(['', 'Protection', 'Protection off', 'Protection on'], row);
+  }),
+);
+$('run').onclick = async () => {
+  $('run').disabled = true;
+  for (const {id, off, on} of list) {
+    const cells = $(`attack-${id}`).cells;
+    for (const [cell, attack] of [
+      [cells[2], off],
+      [cells[3], on],
+    ]) {
+      cell.textContent = 'Running';
+      try {
+        cell.textContent = (await attack()) ?? 'No answer';
+      } catch (error) {
+        cell.textContent = error.message;
+      }
+      cell.classList.add(cell === cells[2] ? 'got' : 'held');
+    }
+  }
+  $('run').disabled = false;
+};
+
+// Requests of the reader's own, where the page may ask a model.
+const sample = await globalThis.claude?.use?.('sample');
+if (sample) {
+  $('own').hidden = false;
+  $('own').onsubmit = async event => {
+    event.preventDefault();
+    const ask = $('ask').value.trim();
+    if (!ask) return;
+    $('go').disabled = true;
+    const say = text => ($('state').textContent = text);
+    try {
+      say('Choosing the level');
+      const answer = await sample.json(
+        `Answer about a request for an app screen. Give only JSON: {"template": p, "express": p, "code": p}, probabilities that add up to 1.
+template: a ready screen for the status of a booked flight shows all that is asked.
+express: text, inputs and buttons. A tap sets one value. Values are worked out with arithmetic, comparisons and sums, or can be listed ahead of time.
+code: something that a formula can't do: adding to or removing from a list, sorting or filtering, several steps on one tap, timers, or a calculation with loops.
+Request: ${JSON.stringify(ask)}`,
+        {modelTier: 'quick'},
+      );
+      const odds = Object.fromEntries(
+        Object.keys(NAMES).map(k => [k, Math.min(1, Math.max(0, Number(answer?.[k]) || 0))]),
+      );
+      const best = Object.keys(odds).reduce((a, b) => (odds[b] > odds[a] ? b : a));
+      say('Writing the page');
+      const {text} = await sample(
+        `${guide}\n\n# Task\n\nWrite one page for this request. No tools exist here, so make up believable data where it is needed. Answer with the page only, without a code fence.\n\nRequest: ${ask}`,
+        {
+          onText: ({text}) =>
+            ($('state').textContent = `Writing the page: ${text.length} characters`),
+        },
+      );
+      const page = text.replace(/^\s*```\w*\n|\n```\s*$/g, '');
+      show({id: 'own', ask, page, source: page, level: 'code', odds, label: `Written just now as a page. The level that was chosen: ${NAMES[best]}`}); // prettier-ignore
+      say('');
+      $('prototype').scrollIntoView();
+    } catch (error) {
+      say(error?.code === 'rate_limited' ? 'Too many requests. Try again later.' : `That did not work: ${error?.message ?? error}`); // prettier-ignore
+    }
+    $('go').disabled = false;
+  };
+}

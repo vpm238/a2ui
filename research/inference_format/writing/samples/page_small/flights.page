@@ -1,0 +1,36 @@
+# Flights
+
+<script>
+const [to, setTo] = useState("Oslo")
+const [flights, setFlights] = useState([])
+const [direct, setDirect] = useState(false)
+const [loading, setLoading] = useState(false)
+const [searched, setSearched] = useState(false)
+const shown = [...flights]
+  .filter(f => !direct || f.stops === 0)
+  .sort((a, b) => a.price - b.price)
+
+async function search() {
+  setLoading(true)
+  setFlights(await tools.searchFlights({to}))
+  setSearched(true)
+  setLoading(false)
+}
+
+const stopsText = f => f.stops === 0 ? "Direct" : f.stops === 1 ? "1 stop" : `${f.stops} stops`
+
+const Flight = ({flight}) => (
+  <Card title={flight.airline} onClick={() => send("book", {id: flight.id})}>
+    <Text textStyle="sys-typescale-title">{currency(flight.price, "USD")}</Text>
+    <Text>{stopsText(flight)}</Text>
+  </Card>
+)
+</script>
+
+<Column spacing="medium">
+<TextField label="To" value={to} onChange={setTo} />
+<Button onClick={search} disabled={loading}>{loading ? "Searching" : "Search"}</Button>
+<Checkbox label="Direct only" checked={direct} onChange={setDirect} />
+{searched && flights.length === 0 && <Text>No flights found</Text>}
+{shown.map(f => <Flight key={f.id} flight={f} />)}
+</Column>

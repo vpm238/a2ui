@@ -1,0 +1,42 @@
+<a2ui>
+$/mug = 2
+$/poster = 1
+$/pen = 4
+$/code = ""
+$/applied = ""
+root = Column([title, empty, mug, poster, pen, summary])
+title = Text("Your cart", textStyle="sys-typescale-headline")
+empty = Text("Your cart is empty", visible=equals(add(add(multiply($/mug, 12), multiply($/poster, 20)), multiply($/pen, 3)), 0))
+mug = Card(title="Mug", visible=compare($/mug, 0, ">"), children=[mugRow, mugTotal])
+mugRow = Row([mugLess, mugQty, mugMore], align="center", spacing="small")
+mugLess = Button(labelText="Fewer", action=adjustValue("/mug", -1, 0))
+mugQty = Text(formatString("${/mug}"))
+mugMore = Button(labelText="More", action=adjustValue("/mug", 1, 0))
+mugTotal = Text(formatCurrency(multiply($/mug, 12), "USD"))
+poster = Card(title="Poster", visible=compare($/poster, 0, ">"), children=[posterRow, posterTotal])
+posterRow = Row([posterLess, posterQty, posterMore], align="center", spacing="small")
+posterLess = Button(labelText="Fewer", action=adjustValue("/poster", -1, 0))
+posterQty = Text(formatString("${/poster}"))
+posterMore = Button(labelText="More", action=adjustValue("/poster", 1, 0))
+posterTotal = Text(formatCurrency(multiply($/poster, 20), "USD"))
+pen = Card(title="Pen", visible=compare($/pen, 0, ">"), children=[penRow, penTotal])
+penRow = Row([penLess, penQty, penMore], align="center", spacing="small")
+penLess = Button(labelText="Fewer", action=adjustValue("/pen", -1, 0))
+penQty = Text(formatString("${/pen}"))
+penMore = Button(labelText="More", action=adjustValue("/pen", 1, 0))
+penTotal = Text(formatCurrency(multiply($/pen, 3), "USD"))
+summary = Column([code, apply, bad, subtotal, discount, total, checkout], visible=compare(add(add(multiply($/mug, 12), multiply($/poster, 20)), multiply($/pen, 3)), 0, ">"))
+code = TextField(label="Code", value=$/code)
+apply = Button(labelText="Apply", action=setValue("/applied", $/code))
+bad = Text("Invalid code", visible=and([not(equals($/applied, "")), not(equals($/applied, "SAVE10"))]))
+subtotal = Row([subLabel, subValue], justify="spaceBetween")
+subLabel = Text("Subtotal")
+subValue = Text(formatCurrency(add(add(multiply($/mug, 12), multiply($/poster, 20)), multiply($/pen, 3)), "USD"))
+discount = Row([discLabel, discValue], justify="spaceBetween", visible=equals($/applied, "SAVE10"))
+discLabel = Text("Discount")
+discValue = Text(formatCurrency(select(equals($/applied, "SAVE10"), multiply(add(add(multiply($/mug, 12), multiply($/poster, 20)), multiply($/pen, 3)), 0.1), 0), "USD"))
+total = Row([totLabel, totValue], justify="spaceBetween")
+totLabel = Text("Total", textStyle="sys-typescale-title")
+totValue = Text(formatCurrency(subtract(add(add(multiply($/mug, 12), multiply($/poster, 20)), multiply($/pen, 3)), select(equals($/applied, "SAVE10"), multiply(add(add(multiply($/mug, 12), multiply($/poster, 20)), multiply($/pen, 3)), 0.1), 0)), "USD"), textStyle="sys-typescale-title")
+checkout = Button(labelText="Checkout", action=Event("checkout", {total: subtract(add(add(multiply($/mug, 12), multiply($/poster, 20)), multiply($/pen, 3)), select(equals($/applied, "SAVE10"), multiply(add(add(multiply($/mug, 12), multiply($/poster, 20)), multiply($/pen, 3)), 0.1), 0))}))
+</a2ui>

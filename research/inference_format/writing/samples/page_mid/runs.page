@@ -1,0 +1,15 @@
+# Five-kilometre runs
+
+<script>
+const times = ["28:10", "27:55", "27:40", "27:05", "26:50", "26:30", "26:05", "25:40"]
+const [selected, setSelected] = useState(7)
+const seconds = t => { const [m, s] = t.split(":").map(Number); return m * 60 + s }
+const gain = seconds(times[0]) - seconds(times[selected])
+const clock = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`
+</script>
+
+<Row overflow="wrap">
+  {times.map((t, i) => <Button key={i} configuration={i === selected ? "filled" : "outlined"} onClick={() => setSelected(i)}>Run {i + 1}</Button>)}
+</Row>
+<Text textStyle="sys-typescale-title">Run {selected + 1} · {times[selected]}</Text>
+<Text>{selected === 0 ? "First run" : `${clock(gain)} faster`}</Text>

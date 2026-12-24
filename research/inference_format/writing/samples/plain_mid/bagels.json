@@ -1,0 +1,79 @@
+{
+  "script": null,
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["title", "bagels", "count", "flour", "water", "salt"]
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": "Bagel recipe",
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "bagels",
+            "component": "Slider",
+            "leadingText": "Bagels",
+            "min": 1,
+            "max": 12,
+            "step": 1,
+            "value": {
+              "@path": "/n"
+            }
+          },
+          {
+            "id": "count",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "${/n} bagels"
+              }
+            }
+          },
+          {
+            "id": "flour",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "Bread flour: ${round(value: multiply(a: ${/n}, b: 75))} g"
+              }
+            }
+          },
+          {
+            "id": "water",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "Water: ${round(value: multiply(a: ${/n}, b: 45))} g"
+              }
+            }
+          },
+          {
+            "id": "salt",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "Salt: ${round(value: multiply(a: ${/n}, b: 2))} g"
+              }
+            }
+          }
+        ],
+        "dataModel": {
+          "n": 7
+        }
+      }
+    }
+  ]
+}

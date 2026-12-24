@@ -1,0 +1,34 @@
+<a2ui>
+$/step = 1
+$/cue = "Both"
+$/playing = false
+root = Column([title, step, cue, next, play])
+title = Text("3 against 2", textStyle="sys-typescale-headline")
+step = Text(formatString("Step ${/step} of 6"))
+cue = Text($/cue, textStyle="sys-typescale-headline")
+next = Button(labelText="Next pulse", action=Event("next"))
+play = Button(labelText=select($/playing, "Stop", "Play"), configuration="filled", action=Event("play"))
+</a2ui>
+<script>
+let timer = null
+function next(data) {
+  data.step = data.step % 6 + 1
+}
+function play(data) {
+  if (data.playing) {
+    clearInterval(timer)
+    data.playing = false
+    return
+  }
+  data.playing = true
+  timer = setInterval(() => {
+    next(data)
+    update()
+  }, 500)
+}
+function derive(data) {
+  const left = [1, 4].includes(data.step)
+  const right = [1, 3, 5].includes(data.step)
+  data.cue = left && right ? "Both" : left ? "Left" : right ? "Right" : "Rest"
+}
+</script>

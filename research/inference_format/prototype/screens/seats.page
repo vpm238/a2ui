@@ -1,0 +1,79 @@
+# Seats together
+
+<script>
+const [seats, setSeats] = useState([])
+const [picked, setPicked] = useState([])
+const [loading, setLoading] = useState(true)
+
+const letters = "ABCDEF"
+
+function cheapestTogether(list) {
+  let best = []
+  let bestTotal = Infinity
+  const rows = [...new Set(list.map(s => s.row))].sort((a, b) => a - b)
+  for (const row of rows) {
+    for (const side of [["A", "B", "C"], ["D", "E", "F"]]) {
+      const group = side.map(l => list.find(s => s.row === row && s.letter === l && !s.taken))
+      if (group.every(Boolean)) {
+        const sum = group.reduce((t, s) => t + s.price, 0)
+        if (sum < bestTotal) {
+          best = group.map(s => s.id)
+          bestTotal = sum
+        }
+      }
+    }
+  }
+  return best
+}
+
+useEffect(() => {
+  async function load() {
+    const loaded = await tools.getSeats({})
+    setSeats(loaded)
+    setPicked(cheapestTogether(loaded))
+    setLoading(false)
+  }
+  load()
+}, [])
+
+function tap(id) {
+  const seat = seats.find(s => s.id === id)
+  if (!seat || seat.taken) return
+  if (picked.includes(id)) setPicked(picked.filter(p => p !== id))
+  else setPicked([...picked, id].slice(-3))
+}
+
+const chosen = picked
+  .map(id => seats.find(s => s.id === id))
+  .filter(Boolean)
+  .sort((a, b) => a.row - b.row || a.letter.localeCompare(b.letter))
+const total = Math.round(chosen.reduce((t, s) => t + s.price * 100, 0)) / 100
+const beside = chosen.every((s, i) => {
+  if (i === 0) return true
+  const prev = chosen[i - 1]
+  const at = letters.indexOf(s.letter)
+  return s.row === prev.row && at === letters.indexOf(prev.letter) + 1 && at !== 3
+})
+const none = !loading && cheapestTogether(seats).length === 0
+</script>
+
+{loading && <ProgressIndicator behavior="indeterminate" />}
+{none && <Text>No three free seats are beside each other on one side of the aisle.</Text>}
+<AcmeSeatMap seats={seats} picked={picked} onTap={tap} />
+
+## Picked seats
+
+{chosen.length === 0 && <Text>No seats picked</Text>}
+{chosen.map(s => (
+  <Row key={s.id} justify="spaceBetween">
+    <Text>{s.id}</Text>
+    <Text>{currency(s.price, "USD")}</Text>
+  </Row>
+))}
+<Text textStyle="sys-typescale-title">Total {currency(total, "USD")}</Text>
+{!beside && <Banner text="These seats are not beside each other." />}
+
+<Row spacing="small">
+  <Button configuration="outlined" onClick={() => setPicked(cheapestTogether(seats))} disabled={loading || none}>Cheapest together</Button>
+  <Button onClick={() => send("reserve", {seats: chosen.map(s => s.id), total})} disabled={chosen.length !== 3}>Reserve</Button>
+</Row>

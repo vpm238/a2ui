@@ -1,0 +1,674 @@
+{
+  "script": null,
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["progress", "q1", "q2", "q3", "end"]
+          },
+          {
+            "id": "progress",
+            "component": "ProgressIndicator",
+            "variant": "linear",
+            "behavior": "determinate",
+            "value": {
+              "@call": "multiply",
+              "args": {
+                "a": {
+                  "@call": "divide",
+                  "args": {
+                    "a": {
+                      "@path": "/quiz/q"
+                    },
+                    "b": 3
+                  }
+                },
+                "b": 100
+              }
+            }
+          },
+          {
+            "id": "q1",
+            "component": "Column",
+            "children": ["num1", "text1", "o1a", "o1b", "o1c", "right1", "wrong1", "next1"],
+            "visible": {
+              "@call": "equals",
+              "args": {
+                "a": {
+                  "@path": "/quiz/q"
+                },
+                "b": 0
+              }
+            }
+          },
+          {
+            "id": "num1",
+            "component": "Text",
+            "text": "Question 1 of 3",
+            "textStyle": "sys-typescale-label"
+          },
+          {
+            "id": "text1",
+            "component": "Text",
+            "text": "Capital of France?",
+            "textStyle": "sys-typescale-title"
+          },
+          {
+            "id": "o1a",
+            "component": "Button",
+            "labelText": "Paris",
+            "disabled": {
+              "@call": "not",
+              "args": {
+                "value": {
+                  "@call": "equals",
+                  "args": {
+                    "a": {
+                      "@path": "/quiz/a1"
+                    },
+                    "b": ""
+                  }
+                }
+              }
+            },
+            "action": {
+              "functionCall": {
+                "@call": "setValue",
+                "args": {
+                  "path": "/quiz/a1",
+                  "value": "Paris"
+                }
+              }
+            }
+          },
+          {
+            "id": "o1b",
+            "component": "Button",
+            "labelText": "Rome",
+            "disabled": {
+              "@call": "not",
+              "args": {
+                "value": {
+                  "@call": "equals",
+                  "args": {
+                    "a": {
+                      "@path": "/quiz/a1"
+                    },
+                    "b": ""
+                  }
+                }
+              }
+            },
+            "action": {
+              "functionCall": {
+                "@call": "setValue",
+                "args": {
+                  "path": "/quiz/a1",
+                  "value": "Rome"
+                }
+              }
+            }
+          },
+          {
+            "id": "o1c",
+            "component": "Button",
+            "labelText": "Oslo",
+            "disabled": {
+              "@call": "not",
+              "args": {
+                "value": {
+                  "@call": "equals",
+                  "args": {
+                    "a": {
+                      "@path": "/quiz/a1"
+                    },
+                    "b": ""
+                  }
+                }
+              }
+            },
+            "action": {
+              "functionCall": {
+                "@call": "setValue",
+                "args": {
+                  "path": "/quiz/a1",
+                  "value": "Oslo"
+                }
+              }
+            }
+          },
+          {
+            "id": "right1",
+            "component": "Text",
+            "text": "Correct",
+            "visible": {
+              "@call": "equals",
+              "args": {
+                "a": {
+                  "@path": "/quiz/a1"
+                },
+                "b": "Paris"
+              }
+            }
+          },
+          {
+            "id": "wrong1",
+            "component": "Text",
+            "text": "Wrong",
+            "visible": {
+              "@call": "and",
+              "args": {
+                "values": [
+                  {
+                    "@call": "not",
+                    "args": {
+                      "value": {
+                        "@call": "equals",
+                        "args": {
+                          "a": {
+                            "@path": "/quiz/a1"
+                          },
+                          "b": ""
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "@call": "not",
+                    "args": {
+                      "value": {
+                        "@call": "equals",
+                        "args": {
+                          "a": {
+                            "@path": "/quiz/a1"
+                          },
+                          "b": "Paris"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "next1",
+            "component": "Button",
+            "labelText": "Next",
+            "visible": {
+              "@call": "not",
+              "args": {
+                "value": {
+                  "@call": "equals",
+                  "args": {
+                    "a": {
+                      "@path": "/quiz/a1"
+                    },
+                    "b": ""
+                  }
+                }
+              }
+            },
+            "action": {
+              "functionCall": {
+                "@call": "adjustValue",
+                "args": {
+                  "path": "/quiz/q",
+                  "delta": 1,
+                  "min": 0,
+                  "max": 3
+                }
+              }
+            }
+          },
+          {
+            "id": "q2",
+            "component": "Column",
+            "children": ["num2", "text2", "o2a", "o2b", "o2c", "right2", "wrong2", "next2"],
+            "visible": {
+              "@call": "equals",
+              "args": {
+                "a": {
+                  "@path": "/quiz/q"
+                },
+                "b": 1
+              }
+            }
+          },
+          {
+            "id": "num2",
+            "component": "Text",
+            "text": "Question 2 of 3",
+            "textStyle": "sys-typescale-label"
+          },
+          {
+            "id": "text2",
+            "component": "Text",
+            "text": "2 + 3?",
+            "textStyle": "sys-typescale-title"
+          },
+          {
+            "id": "o2a",
+            "component": "Button",
+            "labelText": "4",
+            "disabled": {
+              "@call": "not",
+              "args": {
+                "value": {
+                  "@call": "equals",
+                  "args": {
+                    "a": {
+                      "@path": "/quiz/a2"
+                    },
+                    "b": ""
+                  }
+                }
+              }
+            },
+            "action": {
+              "functionCall": {
+                "@call": "setValue",
+                "args": {
+                  "path": "/quiz/a2",
+                  "value": "4"
+                }
+              }
+            }
+          },
+          {
+            "id": "o2b",
+            "component": "Button",
+            "labelText": "5",
+            "disabled": {
+              "@call": "not",
+              "args": {
+                "value": {
+                  "@call": "equals",
+                  "args": {
+                    "a": {
+                      "@path": "/quiz/a2"
+                    },
+                    "b": ""
+                  }
+                }
+              }
+            },
+            "action": {
+              "functionCall": {
+                "@call": "setValue",
+                "args": {
+                  "path": "/quiz/a2",
+                  "value": "5"
+                }
+              }
+            }
+          },
+          {
+            "id": "o2c",
+            "component": "Button",
+            "labelText": "6",
+            "disabled": {
+              "@call": "not",
+              "args": {
+                "value": {
+                  "@call": "equals",
+                  "args": {
+                    "a": {
+                      "@path": "/quiz/a2"
+                    },
+                    "b": ""
+                  }
+                }
+              }
+            },
+            "action": {
+              "functionCall": {
+                "@call": "setValue",
+                "args": {
+                  "path": "/quiz/a2",
+                  "value": "6"
+                }
+              }
+            }
+          },
+          {
+            "id": "right2",
+            "component": "Text",
+            "text": "Correct",
+            "visible": {
+              "@call": "equals",
+              "args": {
+                "a": {
+                  "@path": "/quiz/a2"
+                },
+                "b": "5"
+              }
+            }
+          },
+          {
+            "id": "wrong2",
+            "component": "Text",
+            "text": "Wrong",
+            "visible": {
+              "@call": "and",
+              "args": {
+                "values": [
+                  {
+                    "@call": "not",
+                    "args": {
+                      "value": {
+                        "@call": "equals",
+                        "args": {
+                          "a": {
+                            "@path": "/quiz/a2"
+                          },
+                          "b": ""
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "@call": "not",
+                    "args": {
+                      "value": {
+                        "@call": "equals",
+                        "args": {
+                          "a": {
+                            "@path": "/quiz/a2"
+                          },
+                          "b": "5"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "next2",
+            "component": "Button",
+            "labelText": "Next",
+            "visible": {
+              "@call": "not",
+              "args": {
+                "value": {
+                  "@call": "equals",
+                  "args": {
+                    "a": {
+                      "@path": "/quiz/a2"
+                    },
+                    "b": ""
+                  }
+                }
+              }
+            },
+            "action": {
+              "functionCall": {
+                "@call": "adjustValue",
+                "args": {
+                  "path": "/quiz/q",
+                  "delta": 1,
+                  "min": 0,
+                  "max": 3
+                }
+              }
+            }
+          },
+          {
+            "id": "q3",
+            "component": "Column",
+            "children": ["num3", "text3", "o3a", "o3b", "o3c", "right3", "wrong3", "next3"],
+            "visible": {
+              "@call": "equals",
+              "args": {
+                "a": {
+                  "@path": "/quiz/q"
+                },
+                "b": 2
+              }
+            }
+          },
+          {
+            "id": "num3",
+            "component": "Text",
+            "text": "Question 3 of 3",
+            "textStyle": "sys-typescale-label"
+          },
+          {
+            "id": "text3",
+            "component": "Text",
+            "text": "Largest planet?",
+            "textStyle": "sys-typescale-title"
+          },
+          {
+            "id": "o3a",
+            "component": "Button",
+            "labelText": "Mars",
+            "disabled": {
+              "@call": "not",
+              "args": {
+                "value": {
+                  "@call": "equals",
+                  "args": {
+                    "a": {
+                      "@path": "/quiz/a3"
+                    },
+                    "b": ""
+                  }
+                }
+              }
+            },
+            "action": {
+              "functionCall": {
+                "@call": "setValue",
+                "args": {
+                  "path": "/quiz/a3",
+                  "value": "Mars"
+                }
+              }
+            }
+          },
+          {
+            "id": "o3b",
+            "component": "Button",
+            "labelText": "Venus",
+            "disabled": {
+              "@call": "not",
+              "args": {
+                "value": {
+                  "@call": "equals",
+                  "args": {
+                    "a": {
+                      "@path": "/quiz/a3"
+                    },
+                    "b": ""
+                  }
+                }
+              }
+            },
+            "action": {
+              "functionCall": {
+                "@call": "setValue",
+                "args": {
+                  "path": "/quiz/a3",
+                  "value": "Venus"
+                }
+              }
+            }
+          },
+          {
+            "id": "o3c",
+            "component": "Button",
+            "labelText": "Jupiter",
+            "disabled": {
+              "@call": "not",
+              "args": {
+                "value": {
+                  "@call": "equals",
+                  "args": {
+                    "a": {
+                      "@path": "/quiz/a3"
+                    },
+                    "b": ""
+                  }
+                }
+              }
+            },
+            "action": {
+              "functionCall": {
+                "@call": "setValue",
+                "args": {
+                  "path": "/quiz/a3",
+                  "value": "Jupiter"
+                }
+              }
+            }
+          },
+          {
+            "id": "right3",
+            "component": "Text",
+            "text": "Correct",
+            "visible": {
+              "@call": "equals",
+              "args": {
+                "a": {
+                  "@path": "/quiz/a3"
+                },
+                "b": "Jupiter"
+              }
+            }
+          },
+          {
+            "id": "wrong3",
+            "component": "Text",
+            "text": "Wrong",
+            "visible": {
+              "@call": "and",
+              "args": {
+                "values": [
+                  {
+                    "@call": "not",
+                    "args": {
+                      "value": {
+                        "@call": "equals",
+                        "args": {
+                          "a": {
+                            "@path": "/quiz/a3"
+                          },
+                          "b": ""
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "@call": "not",
+                    "args": {
+                      "value": {
+                        "@call": "equals",
+                        "args": {
+                          "a": {
+                            "@path": "/quiz/a3"
+                          },
+                          "b": "Jupiter"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "next3",
+            "component": "Button",
+            "labelText": "Next",
+            "visible": {
+              "@call": "not",
+              "args": {
+                "value": {
+                  "@call": "equals",
+                  "args": {
+                    "a": {
+                      "@path": "/quiz/a3"
+                    },
+                    "b": ""
+                  }
+                }
+              }
+            },
+            "action": {
+              "functionCall": {
+                "@call": "adjustValue",
+                "args": {
+                  "path": "/quiz/q",
+                  "delta": 1,
+                  "min": 0,
+                  "max": 3
+                }
+              }
+            }
+          },
+          {
+            "id": "end",
+            "component": "Column",
+            "children": ["result", "again"],
+            "visible": {
+              "@call": "equals",
+              "args": {
+                "a": {
+                  "@path": "/quiz/q"
+                },
+                "b": 3
+              }
+            }
+          },
+          {
+            "id": "result",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "You got ${add(a: add(a: select(condition: equals(a: ${/quiz/a1}, b: 'Paris'), then: 1, else: 0), b: select(condition: equals(a: ${/quiz/a2}, b: '5'), then: 1, else: 0)), b: select(condition: equals(a: ${/quiz/a3}, b: 'Jupiter'), then: 1, else: 0))} of 3"
+              }
+            },
+            "textStyle": "sys-typescale-title"
+          },
+          {
+            "id": "again",
+            "component": "Button",
+            "labelText": "Try again",
+            "action": {
+              "functionCall": {
+                "@call": "setValue",
+                "args": {
+                  "path": "/quiz",
+                  "value": {
+                    "q": 0,
+                    "a1": "",
+                    "a2": "",
+                    "a3": ""
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "dataModel": {
+          "quiz": {
+            "q": 0,
+            "a1": "",
+            "a2": "",
+            "a3": ""
+          }
+        }
+      }
+    }
+  ]
+}

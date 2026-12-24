@@ -1,0 +1,27 @@
+<a2ui>
+$/selected = 8
+$/time = "25:40"
+$/gain = "2:30"
+$/runs = [{time: "28:10", secs: 1690}, {time: "27:55", secs: 1675}, {time: "27:40", secs: 1660}, {time: "27:05", secs: 1625}, {time: "26:50", secs: 1610}, {time: "26:30", secs: 1590}, {time: "26:05", secs: 1565}, {time: "25:40", secs: 1540}]
+root = Column([buttons, selectedText, firstText, gainText], spacing="medium")
+buttons = ButtonGroup(variant="connected", children=[r1, r2, r3, r4, r5, r6, r7, r8])
+r1 = Button(labelText="Run 1", variant="toggle", selected=equals($/selected, 1), action=setValue("/selected", 1))
+r2 = Button(labelText="Run 2", variant="toggle", selected=equals($/selected, 2), action=setValue("/selected", 2))
+r3 = Button(labelText="Run 3", variant="toggle", selected=equals($/selected, 3), action=setValue("/selected", 3))
+r4 = Button(labelText="Run 4", variant="toggle", selected=equals($/selected, 4), action=setValue("/selected", 4))
+r5 = Button(labelText="Run 5", variant="toggle", selected=equals($/selected, 5), action=setValue("/selected", 5))
+r6 = Button(labelText="Run 6", variant="toggle", selected=equals($/selected, 6), action=setValue("/selected", 6))
+r7 = Button(labelText="Run 7", variant="toggle", selected=equals($/selected, 7), action=setValue("/selected", 7))
+r8 = Button(labelText="Run 8", variant="toggle", selected=equals($/selected, 8), action=setValue("/selected", 8))
+selectedText = Text(formatString("Run ${/selected} · ${/time}"), textStyle="sys-typescale-title")
+firstText = Text("First run", visible=equals($/selected, 1))
+gainText = Text(formatString("${/gain} faster"), visible=not(equals($/selected, 1)))
+</a2ui>
+<script>
+function derive(data) {
+  const run = data.runs[data.selected - 1]
+  const d = data.runs[0].secs - run.secs
+  data.time = run.time
+  data.gain = Math.floor(d / 60) + ":" + String(d % 60).padStart(2, "0")
+}
+</script>

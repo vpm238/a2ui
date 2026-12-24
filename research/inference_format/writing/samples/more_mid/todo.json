@@ -1,0 +1,146 @@
+{
+  "script": null,
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["field", "addButton", "list", "left", "clear"]
+          },
+          {
+            "id": "field",
+            "component": "TextField",
+            "label": "New task",
+            "value": {
+              "@path": "/new"
+            }
+          },
+          {
+            "id": "addButton",
+            "component": "Button",
+            "labelText": "Add",
+            "action": {
+              "functionCall": {
+                "@call": "doAll",
+                "args": {
+                  "steps": [
+                    {
+                      "functionCall": {
+                        "@call": "doIf",
+                        "args": {
+                          "condition": {
+                            "functionCall": {
+                              "@call": "not",
+                              "args": {
+                                "value": {
+                                  "functionCall": {
+                                    "@call": "equals",
+                                    "args": {
+                                      "a": {
+                                        "@path": "/new"
+                                      },
+                                      "b": ""
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "then": {
+                            "functionCall": {
+                              "@call": "append",
+                              "args": {
+                                "path": "/tasks",
+                                "value": {
+                                  "text": {
+                                    "@path": "/new"
+                                  },
+                                  "done": false
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "functionCall": {
+                        "@call": "setValue",
+                        "args": {
+                          "path": "/new",
+                          "value": ""
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "id": "list",
+            "component": "Column",
+            "children": {
+              "path": "/tasks",
+              "componentId": "task"
+            }
+          },
+          {
+            "id": "task",
+            "component": "Checkbox",
+            "label": {
+              "@path": "text"
+            },
+            "checked": {
+              "@path": "done"
+            }
+          },
+          {
+            "id": "left",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "${aggregate(items: filter(items: ${/tasks}, field: 'done', op: 'eq', value: false), op: 'count')} left"
+              }
+            }
+          },
+          {
+            "id": "clear",
+            "component": "Button",
+            "labelText": "Clear done",
+            "configuration": "text",
+            "action": {
+              "functionCall": {
+                "@call": "removeWhere",
+                "args": {
+                  "path": "/tasks",
+                  "field": "done",
+                  "value": true
+                }
+              }
+            }
+          }
+        ],
+        "dataModel": {
+          "tasks": [
+            {
+              "text": "Buy milk",
+              "done": true
+            },
+            {
+              "text": "Call Sam",
+              "done": false
+            }
+          ],
+          "new": ""
+        }
+      }
+    }
+  ]
+}

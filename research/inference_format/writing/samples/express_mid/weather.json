@@ -1,0 +1,97 @@
+{
+  "script": null,
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["title", "cities", "question", "answer"]
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": "Weather today",
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "cities",
+            "component": "Row",
+            "children": ["seattle", "portland"],
+            "spacing": "medium",
+            "align": "stretch"
+          },
+          {
+            "id": "seattle",
+            "component": "Card",
+            "title": "Seattle",
+            "children": ["st", "sc", "sl", "sr"]
+          },
+          {
+            "id": "st",
+            "component": "Text",
+            "text": "53\u00b0F",
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "sc",
+            "component": "Text",
+            "text": "Fog, then sun"
+          },
+          {
+            "id": "sl",
+            "component": "Text",
+            "text": "Low 38\u00b0F"
+          },
+          {
+            "id": "sr",
+            "component": "Text",
+            "text": "Rain 2%"
+          },
+          {
+            "id": "portland",
+            "component": "Card",
+            "title": "Portland",
+            "children": ["pt", "pc", "pl", "pr"]
+          },
+          {
+            "id": "pt",
+            "component": "Text",
+            "text": "56\u00b0F",
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "pc",
+            "component": "Text",
+            "text": "Mostly sunny"
+          },
+          {
+            "id": "pl",
+            "component": "Text",
+            "text": "Low 39\u00b0F"
+          },
+          {
+            "id": "pr",
+            "component": "Text",
+            "text": "Rain 3%"
+          },
+          {
+            "id": "question",
+            "component": "Text",
+            "text": "Which city wins?",
+            "textStyle": "sys-typescale-title"
+          },
+          {
+            "id": "answer",
+            "component": "Text",
+            "text": "Portland, by three degrees and more sun"
+          }
+        ]
+      }
+    }
+  ]
+}

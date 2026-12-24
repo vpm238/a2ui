@@ -1,0 +1,219 @@
+{
+  "script": "\nfunction submit(data) {\n  data.sent = true\n  send(\"signup\", {email: data.email})\n}\n",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["form", "done"],
+            "spacing": "medium"
+          },
+          {
+            "id": "form",
+            "component": "Column",
+            "children": ["title", "emailField", "passwordField", "agree", "submit"],
+            "spacing": "medium",
+            "visible": {
+              "@call": "not",
+              "args": {
+                "value": {
+                  "@path": "/sent"
+                }
+              }
+            }
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": "Create your account",
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "emailField",
+            "component": "TextField",
+            "label": "Email",
+            "type": "email",
+            "value": {
+              "@path": "/email"
+            },
+            "errorText": {
+              "@call": "select",
+              "args": {
+                "condition": {
+                  "@call": "and",
+                  "args": {
+                    "values": [
+                      {
+                        "@call": "not",
+                        "args": {
+                          "value": {
+                            "@call": "equals",
+                            "args": {
+                              "a": {
+                                "@path": "/email"
+                              },
+                              "b": ""
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "@call": "not",
+                        "args": {
+                          "value": {
+                            "@call": "email",
+                            "args": {
+                              "value": {
+                                "@path": "/email"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                "then": "Enter a valid email",
+                "else": ""
+              }
+            }
+          },
+          {
+            "id": "passwordField",
+            "component": "TextField",
+            "label": "Password",
+            "value": {
+              "@path": "/password"
+            },
+            "errorText": {
+              "@call": "select",
+              "args": {
+                "condition": {
+                  "@call": "and",
+                  "args": {
+                    "values": [
+                      {
+                        "@call": "not",
+                        "args": {
+                          "value": {
+                            "@call": "equals",
+                            "args": {
+                              "a": {
+                                "@path": "/password"
+                              },
+                              "b": ""
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "@call": "not",
+                        "args": {
+                          "value": {
+                            "@call": "length",
+                            "args": {
+                              "value": {
+                                "@path": "/password"
+                              },
+                              "min": 8
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                "then": "Use at least 8 characters",
+                "else": ""
+              }
+            }
+          },
+          {
+            "id": "agree",
+            "component": "Checkbox",
+            "label": "I agree to the terms",
+            "checked": {
+              "@path": "/agreed"
+            }
+          },
+          {
+            "id": "submit",
+            "component": "Button",
+            "labelText": "Create account",
+            "disabled": {
+              "@call": "not",
+              "args": {
+                "value": {
+                  "@call": "and",
+                  "args": {
+                    "values": [
+                      {
+                        "@call": "email",
+                        "args": {
+                          "value": {
+                            "@path": "/email"
+                          }
+                        }
+                      },
+                      {
+                        "@call": "length",
+                        "args": {
+                          "value": {
+                            "@path": "/password"
+                          },
+                          "min": 8
+                        }
+                      },
+                      {
+                        "@path": "/agreed"
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "action": {
+              "event": {
+                "name": "submit"
+              }
+            }
+          },
+          {
+            "id": "done",
+            "component": "Column",
+            "children": ["doneTitle", "doneEmail"],
+            "spacing": "small",
+            "visible": {
+              "@path": "/sent"
+            }
+          },
+          {
+            "id": "doneTitle",
+            "component": "Text",
+            "text": "Check your inbox",
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "doneEmail",
+            "component": "Text",
+            "text": {
+              "@path": "/email"
+            },
+            "textStyle": "sys-typescale-body"
+          }
+        ],
+        "dataModel": {
+          "email": "",
+          "password": "",
+          "agreed": false,
+          "sent": false
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,293 @@
+{
+  "sort": {
+    "type": "object",
+    "description": "The items in the order of a field.",
+    "properties": {
+      "@call": {
+        "const": "sort"
+      },
+      "args": {
+        "type": "object",
+        "properties": {
+          "items": {},
+          "field": {
+            "type": "string"
+          },
+          "descending": {
+            "$ref": "common_types.json#/$defs/DynamicBoolean"
+          }
+        },
+        "required": ["items", "field"],
+        "additionalProperties": false
+      }
+    },
+    "required": ["@call", "args"],
+    "returnType": "array"
+  },
+  "filter": {
+    "type": "object",
+    "description": "The items whose field compares with a value. `op` is eq, neq, gt, gte, lt or lte.",
+    "properties": {
+      "@call": {
+        "const": "filter"
+      },
+      "args": {
+        "type": "object",
+        "properties": {
+          "items": {},
+          "field": {
+            "type": "string"
+          },
+          "op": {
+            "type": "string"
+          },
+          "value": {
+            "$ref": "common_types.json#/$defs/DynamicValue"
+          }
+        },
+        "required": ["items", "field", "op", "value"],
+        "additionalProperties": false
+      }
+    },
+    "required": ["@call", "args"],
+    "returnType": "array"
+  },
+  "append": {
+    "type": "object",
+    "description": "Adds a value to the end of the list at a path.",
+    "properties": {
+      "@call": {
+        "const": "append"
+      },
+      "args": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "value": {}
+        },
+        "required": ["path", "value"],
+        "additionalProperties": false
+      }
+    },
+    "required": ["@call", "args"],
+    "returnType": "any"
+  },
+  "prepend": {
+    "type": "object",
+    "description": "Adds a value to the start of the list at a path.",
+    "properties": {
+      "@call": {
+        "const": "prepend"
+      },
+      "args": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "value": {}
+        },
+        "required": ["path", "value"],
+        "additionalProperties": false
+      }
+    },
+    "required": ["@call", "args"],
+    "returnType": "any"
+  },
+  "removeWhere": {
+    "type": "object",
+    "description": "Removes the items whose field has a value from the list at a path.",
+    "properties": {
+      "@call": {
+        "const": "removeWhere"
+      },
+      "args": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "field": {
+            "type": "string"
+          },
+          "value": {
+            "$ref": "common_types.json#/$defs/DynamicValue"
+          }
+        },
+        "required": ["path", "field", "value"],
+        "additionalProperties": false
+      }
+    },
+    "required": ["@call", "args"],
+    "returnType": "any"
+  },
+  "doAll": {
+    "type": "object",
+    "description": "Runs several functions that change data, one after another.",
+    "properties": {
+      "@call": {
+        "const": "doAll"
+      },
+      "args": {
+        "type": "object",
+        "properties": {
+          "steps": {}
+        },
+        "required": ["steps"],
+        "additionalProperties": false
+      }
+    },
+    "required": ["@call", "args"],
+    "returnType": "any"
+  },
+  "doIf": {
+    "type": "object",
+    "description": "Runs `then` if the condition holds, and otherwise `else`.",
+    "properties": {
+      "@call": {
+        "const": "doIf"
+      },
+      "args": {
+        "type": "object",
+        "properties": {
+          "condition": {
+            "$ref": "common_types.json#/$defs/DynamicBoolean"
+          },
+          "then": {},
+          "else": {}
+        },
+        "required": ["condition", "then"],
+        "additionalProperties": false
+      }
+    },
+    "required": ["@call", "args"],
+    "returnType": "any"
+  },
+  "power": {
+    "type": "object",
+    "description": "A number to a power.",
+    "properties": {
+      "@call": {
+        "const": "power"
+      },
+      "args": {
+        "type": "object",
+        "properties": {
+          "base": {
+            "$ref": "common_types.json#/$defs/DynamicNumber"
+          },
+          "exponent": {
+            "$ref": "common_types.json#/$defs/DynamicNumber"
+          }
+        },
+        "required": ["base", "exponent"],
+        "additionalProperties": false
+      }
+    },
+    "required": ["@call", "args"],
+    "returnType": "number"
+  },
+  "sine": {
+    "type": "object",
+    "description": "The sine of an angle in radians.",
+    "properties": {
+      "@call": {
+        "const": "sine"
+      },
+      "args": {
+        "type": "object",
+        "properties": {
+          "angle": {
+            "$ref": "common_types.json#/$defs/DynamicNumber"
+          }
+        },
+        "required": ["angle"],
+        "additionalProperties": false
+      }
+    },
+    "required": ["@call", "args"],
+    "returnType": "number"
+  },
+  "searchFlights": {
+    "type": "object",
+    "description": "From the app.",
+    "properties": {
+      "@call": {
+        "const": "searchFlights"
+      },
+      "args": {
+        "type": "object",
+        "properties": {
+          "to": {
+            "$ref": "common_types.json#/$defs/DynamicValue"
+          }
+        },
+        "required": ["to"],
+        "additionalProperties": false
+      }
+    },
+    "required": ["@call", "args"],
+    "returnType": "array"
+  },
+  "getSpending": {
+    "type": "object",
+    "description": "From the app.",
+    "properties": {
+      "@call": {
+        "const": "getSpending"
+      },
+      "args": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "$ref": "common_types.json#/$defs/DynamicValue"
+          }
+        },
+        "required": ["month"],
+        "additionalProperties": false
+      }
+    },
+    "required": ["@call", "args"],
+    "returnType": "array"
+  },
+  "getComments": {
+    "type": "object",
+    "description": "From the app.",
+    "properties": {
+      "@call": {
+        "const": "getComments"
+      },
+      "args": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    "required": ["@call", "args"],
+    "returnType": "array"
+  },
+  "postComment": {
+    "type": "object",
+    "description": "From the app.",
+    "properties": {
+      "@call": {
+        "const": "postComment"
+      },
+      "args": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "$ref": "common_types.json#/$defs/DynamicValue"
+          }
+        },
+        "required": ["text"],
+        "additionalProperties": false
+      }
+    },
+    "required": ["@call", "args"],
+    "returnType": "any"
+  }
+}

@@ -1,0 +1,21 @@
+<a2ui>
+$/sort = ["price"]
+$/phones = [{name: "Nova", price: 499, storage: 256, rating: 4.1, best: false}, {name: "Pixel", price: 699, storage: 128, rating: 4.5, best: false}, {name: "Edge", price: 899, storage: 512, rating: 4.7, best: true}]
+root = Column([title, sort, list])
+title = Text("Compare phones", textStyle="sys-typescale-headline")
+sort = OptionSelector(label="Sort by", options=[{label: "Price", value: "price"}, {label: "Storage", value: "storage"}, {label: "Rating", value: "rating"}], selectedValues=$/sort)
+list = Column(_template($/phones, phone))
+phone = Card(title=$name, children=[best, price, storage, rating])
+best = Badge(variant="label", text="Best value", visible=$best)
+price = Text(formatCurrency($price, "USD"), textStyle="sys-typescale-title")
+storage = Text(formatString("${storage} GB"))
+rating = Text(formatString("Rating ${rating}"))
+</a2ui>
+<script>
+function derive(data) {
+  const key = data.sort[0] || "price"
+  data.phones.sort((a, b) => key === "price" ? a.price - b.price : b[key] - a[key])
+  const top = Math.max(...data.phones.map(p => p.storage / p.price))
+  for (const p of data.phones) p.best = p.storage / p.price === top
+}
+</script>

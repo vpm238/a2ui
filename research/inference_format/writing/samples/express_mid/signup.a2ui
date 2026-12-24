@@ -1,0 +1,33 @@
+<a2ui>
+$/email = ""
+$/password = ""
+$/agree = false
+$/emailError = ""
+$/passwordError = ""
+$/ready = false
+$/done = false
+root = Column([form, sent])
+form = Column([title, email, password, agree, create], visible=not($/done))
+title = Text("Sign up", textStyle="sys-typescale-headline")
+email = TextField(label="Email", type="email", value=$/email, errorText=$/emailError)
+password = TextField(label="Password", value=$/password, errorText=$/passwordError)
+agree = Checkbox(label="I agree to the terms", checked=$/agree)
+create = Button(labelText="Create account", disabled=not($/ready), action=Event("signup", {email: $/email}))
+sent = Column([inbox, address], visible=$/done)
+inbox = Text("Check your inbox", textStyle="sys-typescale-headline")
+address = Text($/email)
+</a2ui>
+<script>
+function derive(data) {
+  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)
+  const passwordOk = data.password.length >= 8
+  data.emailError = data.email && !emailOk ? "Enter a valid email" : ""
+  data.passwordError = data.password && !passwordOk ? "Use at least 8 characters" : ""
+  data.ready = emailOk && passwordOk && data.agree
+}
+function signup(data) {
+  if (!data.ready) return
+  send("signup", {email: data.email})
+  data.done = true
+}
+</script>

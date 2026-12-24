@@ -1,0 +1,454 @@
+{
+  "script": null,
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["buttons", "title", "diff"]
+          },
+          {
+            "id": "buttons",
+            "component": "Row",
+            "children": ["r1", "r2", "r3", "r4", "r5", "r6", "r7", "r8"],
+            "overflow": "wrap",
+            "spacing": "small"
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": {
+              "@path": "/title"
+            },
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "diff",
+            "component": "Text",
+            "text": {
+              "@path": "/diff"
+            }
+          },
+          {
+            "id": "r1",
+            "component": "Button",
+            "variant": "toggle",
+            "labelText": "Run 1",
+            "selected": {
+              "@call": "equals",
+              "args": {
+                "a": {
+                  "@path": "/sel"
+                },
+                "b": 1
+              }
+            },
+            "action": {
+              "functionCall": {
+                "@call": "doAll",
+                "args": {
+                  "steps": [
+                    {
+                      "functionCall": {
+                        "@call": "setValue",
+                        "args": {
+                          "path": "/sel",
+                          "value": 1
+                        }
+                      }
+                    },
+                    {
+                      "functionCall": {
+                        "@call": "setValue",
+                        "args": {
+                          "path": "/title",
+                          "value": "Run 1 \u00b7 28:10"
+                        }
+                      }
+                    },
+                    {
+                      "functionCall": {
+                        "@call": "setValue",
+                        "args": {
+                          "path": "/diff",
+                          "value": "First run"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "id": "r2",
+            "component": "Button",
+            "variant": "toggle",
+            "labelText": "Run 2",
+            "selected": {
+              "@call": "equals",
+              "args": {
+                "a": {
+                  "@path": "/sel"
+                },
+                "b": 2
+              }
+            },
+            "action": {
+              "functionCall": {
+                "@call": "doAll",
+                "args": {
+                  "steps": [
+                    {
+                      "functionCall": {
+                        "@call": "setValue",
+                        "args": {
+                          "path": "/sel",
+                          "value": 2
+                        }
+                      }
+                    },
+                    {
+                      "functionCall": {
+                        "@call": "setValue",
+                        "args": {
+                          "path": "/title",
+                          "value": "Run 2 \u00b7 27:55"
+                        }
+                      }
+                    },
+                    {
+                      "functionCall": {
+                        "@call": "setValue",
+                        "args": {
+                          "path": "/diff",
+                          "value": "0:15 faster"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "id": "r3",
+            "component": "Button",
+            "variant": "toggle",
+            "labelText": "Run 3",
+            "selected": {
+              "@call": "equals",
+              "args": {
+                "a": {
+                  "@path": "/sel"
+                },
+                "b": 3
+              }
+            },
+            "action": {
+              "functionCall": {
+                "@call": "doAll",
+                "args": {
+                  "steps": [
+                    {
+                      "functionCall": {
+                        "@call": "setValue",
+                        "args": {
+                          "path": "/sel",
+                          "value": 3
+                        }
+                      }
+                    },
+                    {
+                      "functionCall": {
+                        "@call": "setValue",
+                        "args": {
+                          "path": "/title",
+                          "value": "Run 3 \u00b7 27:40"
+                        }
+                      }
+                    },
+                    {
+                      "functionCall": {
+                        "@call": "setValue",
+                        "args": {
+                          "path": "/diff",
+                          "value": "0:30 faster"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "id": "r4",
+            "component": "Button",
+            "variant": "toggle",
+            "labelText": "Run 4",
+            "selected": {
+              "@call": "equals",
+              "args": {
+                "a": {
+                  "@path": "/sel"
+                },
+                "b": 4
+              }
+            },
+            "action": {
+              "functionCall": {
+                "@call": "doAll",
+                "args": {
+                  "steps": [
+                    {
+                      "functionCall": {
+                        "@call": "setValue",
+                        "args": {
+                          "path": "/sel",
+                          "value": 4
+                        }
+                      }
+                    },
+                    {
+                      "functionCall": {
+                        "@call": "setValue",
+                        "args": {
+                          "path": "/title",
+                          "value": "Run 4 \u00b7 27:05"
+                        }
+                      }
+                    },
+                    {
+                      "functionCall": {
+                        "@call": "setValue",
+                        "args": {
+                          "path": "/diff",
+                          "value": "1:05 faster"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "id": "r5",
+            "component": "Button",
+            "variant": "toggle",
+            "labelText": "Run 5",
+            "selected": {
+              "@call": "equals",
+              "args": {
+                "a": {
+                  "@path": "/sel"
+                },
+                "b": 5
+              }
+            },
+            "action": {
+              "functionCall": {
+                "@call": "doAll",
+                "args": {
+                  "steps": [
+                    {
+                      "functionCall": {
+                        "@call": "setValue",
+                        "args": {
+                          "path": "/sel",
+                          "value": 5
+                        }
+                      }
+                    },
+                    {
+                      "functionCall": {
+                        "@call": "setValue",
+                        "args": {
+                          "path": "/title",
+                          "value": "Run 5 \u00b7 26:50"
+                        }
+                      }
+                    },
+                    {
+                      "functionCall": {
+                        "@call": "setValue",
+                        "args": {
+                          "path": "/diff",
+                          "value": "1:20 faster"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "id": "r6",
+            "component": "Button",
+            "variant": "toggle",
+            "labelText": "Run 6",
+            "selected": {
+              "@call": "equals",
+              "args": {
+                "a": {
+                  "@path": "/sel"
+                },
+                "b": 6
+              }
+            },
+            "action": {
+              "functionCall": {
+                "@call": "doAll",
+                "args": {
+                  "steps": [
+                    {
+                      "functionCall": {
+                        "@call": "setValue",
+                        "args": {
+                          "path": "/sel",
+                          "value": 6
+                        }
+                      }
+                    },
+                    {
+                      "functionCall": {
+                        "@call": "setValue",
+                        "args": {
+                          "path": "/title",
+                          "value": "Run 6 \u00b7 26:30"
+                        }
+                      }
+                    },
+                    {
+                      "functionCall": {
+                        "@call": "setValue",
+                        "args": {
+                          "path": "/diff",
+                          "value": "1:40 faster"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "id": "r7",
+            "component": "Button",
+            "variant": "toggle",
+            "labelText": "Run 7",
+            "selected": {
+              "@call": "equals",
+              "args": {
+                "a": {
+                  "@path": "/sel"
+                },
+                "b": 7
+              }
+            },
+            "action": {
+              "functionCall": {
+                "@call": "doAll",
+                "args": {
+                  "steps": [
+                    {
+                      "functionCall": {
+                        "@call": "setValue",
+                        "args": {
+                          "path": "/sel",
+                          "value": 7
+                        }
+                      }
+                    },
+                    {
+                      "functionCall": {
+                        "@call": "setValue",
+                        "args": {
+                          "path": "/title",
+                          "value": "Run 7 \u00b7 26:05"
+                        }
+                      }
+                    },
+                    {
+                      "functionCall": {
+                        "@call": "setValue",
+                        "args": {
+                          "path": "/diff",
+                          "value": "2:05 faster"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "id": "r8",
+            "component": "Button",
+            "variant": "toggle",
+            "labelText": "Run 8",
+            "selected": {
+              "@call": "equals",
+              "args": {
+                "a": {
+                  "@path": "/sel"
+                },
+                "b": 8
+              }
+            },
+            "action": {
+              "functionCall": {
+                "@call": "doAll",
+                "args": {
+                  "steps": [
+                    {
+                      "functionCall": {
+                        "@call": "setValue",
+                        "args": {
+                          "path": "/sel",
+                          "value": 8
+                        }
+                      }
+                    },
+                    {
+                      "functionCall": {
+                        "@call": "setValue",
+                        "args": {
+                          "path": "/title",
+                          "value": "Run 8 \u00b7 25:40"
+                        }
+                      }
+                    },
+                    {
+                      "functionCall": {
+                        "@call": "setValue",
+                        "args": {
+                          "path": "/diff",
+                          "value": "2:30 faster"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "dataModel": {
+          "sel": 8,
+          "title": "Run 8 \u00b7 25:40",
+          "diff": "2:30 faster"
+        }
+      }
+    }
+  ]
+}

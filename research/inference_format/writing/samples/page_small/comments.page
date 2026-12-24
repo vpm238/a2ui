@@ -1,0 +1,37 @@
+# Comments
+
+<script>
+const [comments, setComments] = useState([])
+const [text, setText] = useState("")
+const [liked, setLiked] = useState({})
+
+useEffect(() => {
+  async function load() {
+    setComments(await tools.getComments({}))
+  }
+  load()
+}, [])
+
+async function post() {
+  const created = await tools.postComment({text})
+  setComments([created, ...comments])
+  setText("")
+}
+
+function like(id) {
+  if (liked[id]) return
+  setLiked({...liked, [id]: true})
+  setComments(comments.map(c => c.id === id ? {...c, likes: c.likes + 1} : c))
+}
+</script>
+
+<Column spacing="medium">
+<TextField label="Comment" value={text} onChange={setText} />
+<Button onClick={post} disabled={text === ""}>Post</Button>
+{comments.map(c => (
+  <Card key={c.id} title={c.author}>
+    <Text>{c.text}</Text>
+    <Button configuration="text" disabled={!!liked[c.id]} onClick={() => like(c.id)}>{`Like (${c.likes})`}</Button>
+  </Card>
+))}
+</Column>

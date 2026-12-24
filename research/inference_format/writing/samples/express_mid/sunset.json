@@ -1,0 +1,69 @@
+{
+  "script": "\nfunction derive(data) {\n  const exact = 270 + 34 * Math.sin(2 * Math.PI * (data.month - 3) / 12)\n  data.bearing = Math.round(exact)\n  data.season = Math.abs(exact - 270) < 1e-9 ? \"Due west\" : exact > 270 ? \"North of west\" : \"South of west\"\n}\n",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["title", "slider", "month", "bearing", "season"]
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": "Where the sun sets",
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "slider",
+            "component": "Slider",
+            "leadingText": "Month",
+            "value": {
+              "@path": "/month"
+            },
+            "min": 1,
+            "max": 12,
+            "step": 1
+          },
+          {
+            "id": "month",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "Month ${/month}"
+              }
+            }
+          },
+          {
+            "id": "bearing",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "${/bearing}\u00b0"
+              }
+            },
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "season",
+            "component": "Text",
+            "text": {
+              "@path": "/season"
+            }
+          }
+        ],
+        "dataModel": {
+          "month": 6,
+          "bearing": 304,
+          "season": "North of west"
+        }
+      }
+    }
+  ]
+}

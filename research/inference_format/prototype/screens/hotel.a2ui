@@ -1,0 +1,14 @@
+<a2ui>
+$/nights = 4
+$/people = 3
+root = Column([title, rate, nights, people, totalLabel, total, eachLabel, each, book], spacing="medium", padding="compact")
+title = Text("Hotel cost", textStyle="sys-typescale-headline")
+rate = Text("$180 a night", textStyle="sys-typescale-caption")
+nights = Slider(leadingText=formatString("Nights: ${/nights}"), value=$/nights, min=1, max=10, step=1, variant="discrete")
+people = Slider(leadingText=formatString("People: ${/people}"), value=$/people, min=1, max=6, step=1, variant="discrete")
+totalLabel = Text("Total", textStyle="sys-typescale-label")
+total = Text(formatCurrency(multiply($/nights, 180), "USD"), textStyle="sys-typescale-title")
+eachLabel = Text("Each person pays", textStyle="sys-typescale-label")
+each = Text(formatCurrency(divide(multiply($/nights, 180), $/people), "USD"), textStyle="sys-typescale-headline")
+book = Button(labelText="Book it", action=Event("book", {nights: $/nights, people: $/people}))
+</a2ui>

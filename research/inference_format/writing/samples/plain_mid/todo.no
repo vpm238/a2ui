@@ -1,0 +1,1 @@
+No function adds an item to a list or removes items from one, so "Add" and "Clear done" cannot work.

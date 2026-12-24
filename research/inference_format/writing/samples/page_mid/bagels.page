@@ -1,0 +1,12 @@
+# Bagel recipe
+
+<script>
+const [bagels, setBagels] = useState(7)
+const grams = base => Math.round(base * bagels / 3)
+</script>
+
+<Slider leadingText="Bagels" min={1} max={12} step={1} value={bagels} onChange={setBagels} />
+<Text textStyle="sys-typescale-title">{bagels} {bagels === 1 ? "bagel" : "bagels"}</Text>
+<Row justify="spaceBetween"><Text>Bread flour</Text><Text>{grams(225)} g</Text></Row>
+<Row justify="spaceBetween"><Text>Water</Text><Text>{grams(135)} g</Text></Row>
+<Row justify="spaceBetween"><Text>Salt</Text><Text>{grams(6)} g</Text></Row>

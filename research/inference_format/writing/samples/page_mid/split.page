@@ -1,0 +1,66 @@
+# Trip costs
+
+<script>
+const people = ["Ana", "Bo", "Cy"]
+const [costs, setCosts] = useState([
+  {id: 1, name: "Hotel", amount: 300, payer: "Ana"},
+  {id: 2, name: "Dinner", amount: 90, payer: "Bo"},
+])
+const [nextId, setNextId] = useState(3)
+const [what, setWhat] = useState("")
+const [amount, setAmount] = useState("")
+const [payer, setPayer] = useState("Ana")
+const value = Number(amount)
+const valid = what.trim() !== "" && Number.isFinite(value) && Math.round(value * 100) > 0
+
+function add() {
+  if (!valid) return
+  setCosts([...costs, {id: nextId, name: what.trim(), amount: Math.round(value * 100) / 100, payer}])
+  setNextId(nextId + 1)
+  setWhat("")
+  setAmount("")
+}
+
+// Work in cents; leftover cents go to the first people in the list.
+function settle() {
+  const total = costs.reduce((s, c) => s + Math.round(c.amount * 100), 0)
+  const share = Math.floor(total / 3)
+  const extra = total - share * 3
+  const balances = people.map((name, i) => ({
+    name,
+    cents: costs.filter(c => c.payer === name).reduce((s, c) => s + Math.round(c.amount * 100), 0) - share - (i < extra ? 1 : 0),
+  }))
+  const payments = []
+  const debtors = balances.filter(b => b.cents < 0).sort((a, b) => a.cents - b.cents)
+  const creditors = balances.filter(b => b.cents > 0).sort((a, b) => b.cents - a.cents)
+  let i = 0
+  let j = 0
+  while (i < debtors.length && j < creditors.length) {
+    const pay = Math.min(-debtors[i].cents, creditors[j].cents)
+    payments.push({from: debtors[i].name, to: creditors[j].name, cents: pay})
+    debtors[i].cents += pay
+    creditors[j].cents -= pay
+    if (debtors[i].cents === 0) i++
+    if (creditors[j].cents === 0) j++
+  }
+  return payments.filter(p => p.cents > 1)
+}
+
+const payments = settle()
+</script>
+
+{costs.map(c => (
+  <Card key={c.id} title={c.name}>
+    <Text>{currency(c.amount, "USD")} paid by {c.payer}</Text>
+    <Button onClick={() => setCosts(costs.filter(x => x.id !== c.id))}>Remove</Button>
+  </Card>
+))}
+<TextField label="What" value={what} onChange={setWhat} />
+<TextField label="Amount" type="number" prefixText="$" value={amount} onChange={setAmount} />
+<OptionSelector label="Paid by" options={people} value={payer} onChange={setPayer} />
+<Button onClick={add} disabled={!valid}>Add</Button>
+
+## Settle up
+
+{payments.length === 0 && <Text>All settled</Text>}
+{payments.map(p => <Text key={p.from + p.to}>{p.from} pays {p.to} {currency(p.cents / 100, "USD")}</Text>)}

@@ -1,0 +1,184 @@
+{
+  "script": "\nasync function search(data) {\n  data.loading = true\n  data.searched = true\n  data.flights = await tools.searchFlights({to: data.to})\n  data.loading = false\n}\nfunction derive(data) {\n  const list = data.directOnly ? data.flights.filter(f => f.stops === 0) : data.flights\n  data.shown = [...list].sort((a, b) => a.price - b.price)\n}\n",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["title", "toField", "search", "direct", "none", "flightList"],
+            "spacing": "medium"
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": "Flights",
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "toField",
+            "component": "TextField",
+            "label": "To",
+            "value": {
+              "@path": "/to"
+            }
+          },
+          {
+            "id": "search",
+            "component": "Button",
+            "labelText": {
+              "@call": "select",
+              "args": {
+                "condition": {
+                  "@path": "/loading"
+                },
+                "then": "Searching",
+                "else": "Search"
+              }
+            },
+            "disabled": {
+              "@path": "/loading"
+            },
+            "action": {
+              "event": {
+                "name": "search"
+              }
+            }
+          },
+          {
+            "id": "direct",
+            "component": "Checkbox",
+            "label": "Direct only",
+            "checked": {
+              "@path": "/directOnly"
+            }
+          },
+          {
+            "id": "none",
+            "component": "Text",
+            "text": "No flights found",
+            "visible": {
+              "@call": "and",
+              "args": {
+                "values": [
+                  {
+                    "@path": "/searched"
+                  },
+                  {
+                    "@call": "equals",
+                    "args": {
+                      "a": {
+                        "@call": "aggregate",
+                        "args": {
+                          "items": {
+                            "@path": "/flights"
+                          },
+                          "op": "count"
+                        }
+                      },
+                      "b": 0
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "flightList",
+            "component": "Column",
+            "children": {
+              "path": "/shown",
+              "componentId": "flight"
+            },
+            "spacing": "small"
+          },
+          {
+            "id": "flight",
+            "component": "Card",
+            "title": {
+              "@path": "airline"
+            },
+            "action": {
+              "event": {
+                "name": "book",
+                "context": {
+                  "id": {
+                    "@path": "id"
+                  }
+                }
+              }
+            },
+            "children": ["fprice", "fstops"]
+          },
+          {
+            "id": "fprice",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {
+                "value": {
+                  "@path": "price"
+                },
+                "currency": "USD"
+              }
+            },
+            "textStyle": "sys-typescale-title"
+          },
+          {
+            "id": "fstops",
+            "component": "Text",
+            "text": {
+              "@call": "select",
+              "args": {
+                "condition": {
+                  "@call": "equals",
+                  "args": {
+                    "a": {
+                      "@path": "stops"
+                    },
+                    "b": 0
+                  }
+                },
+                "then": "Direct",
+                "else": {
+                  "@call": "select",
+                  "args": {
+                    "condition": {
+                      "@call": "equals",
+                      "args": {
+                        "a": {
+                          "@path": "stops"
+                        },
+                        "b": 1
+                      }
+                    },
+                    "then": "1 stop",
+                    "else": {
+                      "@call": "formatString",
+                      "args": {
+                        "value": "${stops} stops"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "textStyle": "sys-typescale-label"
+          }
+        ],
+        "dataModel": {
+          "to": "Oslo",
+          "flights": [],
+          "shown": [],
+          "loading": false,
+          "searched": false,
+          "directOnly": false
+        }
+      }
+    }
+  ]
+}

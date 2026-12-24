@@ -1,0 +1,29 @@
+# Spending
+
+<script>
+const [month, setMonth] = useState("December")
+const [rows, setRows] = useState(null)
+const total = (rows || []).reduce((s, r) => s + r.amount, 0)
+const sorted = [...(rows || [])].sort((a, b) => b.amount - a.amount)
+
+useEffect(() => {
+  let current = true
+  setRows(null)
+  tools.getSpending({month}).then(r => { if (current) setRows(r) })
+  return () => { current = false }
+}, [month])
+</script>
+
+<OptionSelector label="Month" options={["November", "December"]} value={month} onChange={setMonth} />
+{rows === null ? <Text>Loading</Text> : (
+  <Column>
+    <Text textStyle="sys-typescale-headline">{currency(total, "USD")}</Text>
+    {sorted.map(r => (
+      <Row key={r.category} justify="spaceBetween">
+        <Text>{r.category}</Text>
+        <Text>{currency(r.amount, "USD")}</Text>
+        <Text>{total ? Math.round(r.amount / total * 100) : 0}%</Text>
+      </Row>
+    ))}
+  </Column>
+)}

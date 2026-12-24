@@ -1,0 +1,37 @@
+<a2ui>
+$/to = "Oslo"
+$/direct = false
+$/flights = []
+$/shown = []
+$/loading = false
+$/searched = false
+$/none = false
+root = Column([title, to, search, direct, none, list])
+title = Text("Flights", textStyle="sys-typescale-headline")
+to = TextField(label="To", value=$/to)
+search = Button(labelText=select($/loading, "Searching", "Search"), disabled=$/loading, action=Event("search"))
+direct = Checkbox(label="Direct only", checked=$/direct)
+none = Text("No flights found", visible=$/none)
+list = Column(_template($/shown, flight))
+flight = Card(title=$airline, action=Event("book", {id: $id}), children=[price, stops])
+price = Text(formatCurrency($price, "USD"), textStyle="sys-typescale-title")
+stops = Text($stopsText)
+</a2ui>
+<script>
+async function search(data) {
+  data.loading = true
+  data.searched = false
+  data.flights = []
+  const found = await tools.searchFlights({to: data.to})
+  data.flights = found
+  data.searched = true
+  data.loading = false
+}
+function derive(data) {
+  data.shown = data.flights
+    .filter(f => !data.direct || f.stops === 0)
+    .sort((a, b) => a.price - b.price)
+    .map(f => ({...f, stopsText: f.stops === 0 ? "Direct" : f.stops === 1 ? "1 stop" : f.stops + " stops"}))
+  data.none = data.searched && data.shown.length === 0
+}
+</script>

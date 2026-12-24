@@ -1,0 +1,18 @@
+# Weather today
+
+<Row align="stretch" spacing="medium">
+  <Card title="Seattle">
+    <Text textStyle="sys-typescale-headline">53°F</Text>
+    <Text>Fog, then sun</Text>
+    <Text textStyle="sys-typescale-caption">Low 38°F · Rain 2%</Text>
+  </Card>
+  <Card title="Portland">
+    <Text textStyle="sys-typescale-headline">56°F</Text>
+    <Text>Mostly sunny</Text>
+    <Text textStyle="sys-typescale-caption">Low 39°F · Rain 3%</Text>
+  </Card>
+</Row>
+
+## Which city wins?
+
+<Text>Portland, by three degrees and more sun</Text>

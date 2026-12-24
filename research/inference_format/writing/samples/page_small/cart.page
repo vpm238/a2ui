@@ -1,0 +1,75 @@
+# Cart
+
+<script>
+const [items, setItems] = useState([
+  {id: 1, name: "Mug", price: 12, qty: 2},
+  {id: 2, name: "Poster", price: 20, qty: 1},
+  {id: 3, name: "Pen", price: 3, qty: 4}
+])
+const [code, setCode] = useState("")
+const [rate, setRate] = useState(0)
+const [error, setError] = useState("")
+
+const subtotal = items.reduce((sum, i) => sum + i.price * i.qty, 0)
+const discount = subtotal * rate
+const total = subtotal - discount
+
+function change(id, delta) {
+  setItems(items
+    .map(i => i.id === id ? {...i, qty: i.qty + delta} : i)
+    .filter(i => i.qty > 0))
+}
+
+function apply() {
+  if (code === "SAVE10") {
+    setRate(0.1)
+    setError("")
+  } else {
+    setRate(0)
+    setError("Invalid code")
+  }
+}
+
+const Item = ({item}) => (
+  <Card title={item.name}>
+    <Row justify="spaceBetween" align="center">
+      <Row spacing="small">
+        <Button configuration="outlined" size="small" onClick={() => change(item.id, -1)}>Fewer</Button>
+        <Button configuration="outlined" size="small" onClick={() => change(item.id, 1)}>More</Button>
+      </Row>
+      <Text>{currency(item.price * item.qty, "USD")}</Text>
+    </Row>
+  </Card>
+)
+</script>
+
+<Column spacing="medium">
+{items.length === 0 && <Text>Your cart is empty</Text>}
+{items.map(i => <Item key={i.id} item={i} />)}
+
+{items.length > 0 && (
+  <Column spacing="small">
+    <Row spacing="small" align="end">
+      <TextField label="Code" value={code} onChange={setCode} />
+      <Button onClick={apply}>Apply</Button>
+    </Row>
+    {error !== "" && <Text>{error}</Text>}
+
+    <Row justify="spaceBetween">
+      <Text>Subtotal</Text>
+      <Text>{currency(subtotal, "USD")}</Text>
+    </Row>
+    {rate > 0 && (
+      <Row justify="spaceBetween">
+        <Text>Discount</Text>
+        <Text>{currency(discount, "USD")}</Text>
+      </Row>
+    )}
+    <Row justify="spaceBetween">
+      <Text textStyle="sys-typescale-title">Total</Text>
+      <Text textStyle="sys-typescale-title">{currency(total, "USD")}</Text>
+    </Row>
+    <Button onClick={() => send("checkout", {total})}>Checkout</Button>
+  </Column>
+)}
+</Column>

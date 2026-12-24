@@ -1,0 +1,820 @@
+{
+  "script": null,
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["title", "empty", "mug", "poster", "pen", "summary"]
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": "Your cart",
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "empty",
+            "component": "Text",
+            "text": "Your cart is empty",
+            "visible": {
+              "@call": "equals",
+              "args": {
+                "a": {
+                  "@call": "add",
+                  "args": {
+                    "a": {
+                      "@call": "add",
+                      "args": {
+                        "a": {
+                          "@call": "multiply",
+                          "args": {
+                            "a": {
+                              "@path": "/mug"
+                            },
+                            "b": 12
+                          }
+                        },
+                        "b": {
+                          "@call": "multiply",
+                          "args": {
+                            "a": {
+                              "@path": "/poster"
+                            },
+                            "b": 20
+                          }
+                        }
+                      }
+                    },
+                    "b": {
+                      "@call": "multiply",
+                      "args": {
+                        "a": {
+                          "@path": "/pen"
+                        },
+                        "b": 3
+                      }
+                    }
+                  }
+                },
+                "b": 0
+              }
+            }
+          },
+          {
+            "id": "mug",
+            "component": "Card",
+            "title": "Mug",
+            "visible": {
+              "@call": "compare",
+              "args": {
+                "a": {
+                  "@path": "/mug"
+                },
+                "b": 0,
+                "op": ">"
+              }
+            },
+            "children": ["mugRow", "mugTotal"]
+          },
+          {
+            "id": "mugRow",
+            "component": "Row",
+            "children": ["mugLess", "mugQty", "mugMore"],
+            "align": "center",
+            "spacing": "small"
+          },
+          {
+            "id": "mugLess",
+            "component": "Button",
+            "labelText": "Fewer",
+            "action": {
+              "functionCall": {
+                "@call": "adjustValue",
+                "args": {
+                  "path": "/mug",
+                  "delta": -1,
+                  "min": 0
+                }
+              }
+            }
+          },
+          {
+            "id": "mugQty",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "${/mug}"
+              }
+            }
+          },
+          {
+            "id": "mugMore",
+            "component": "Button",
+            "labelText": "More",
+            "action": {
+              "functionCall": {
+                "@call": "adjustValue",
+                "args": {
+                  "path": "/mug",
+                  "delta": 1,
+                  "min": 0
+                }
+              }
+            }
+          },
+          {
+            "id": "mugTotal",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {
+                "value": {
+                  "@call": "multiply",
+                  "args": {
+                    "a": {
+                      "@path": "/mug"
+                    },
+                    "b": 12
+                  }
+                },
+                "currency": "USD"
+              }
+            }
+          },
+          {
+            "id": "poster",
+            "component": "Card",
+            "title": "Poster",
+            "visible": {
+              "@call": "compare",
+              "args": {
+                "a": {
+                  "@path": "/poster"
+                },
+                "b": 0,
+                "op": ">"
+              }
+            },
+            "children": ["posterRow", "posterTotal"]
+          },
+          {
+            "id": "posterRow",
+            "component": "Row",
+            "children": ["posterLess", "posterQty", "posterMore"],
+            "align": "center",
+            "spacing": "small"
+          },
+          {
+            "id": "posterLess",
+            "component": "Button",
+            "labelText": "Fewer",
+            "action": {
+              "functionCall": {
+                "@call": "adjustValue",
+                "args": {
+                  "path": "/poster",
+                  "delta": -1,
+                  "min": 0
+                }
+              }
+            }
+          },
+          {
+            "id": "posterQty",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "${/poster}"
+              }
+            }
+          },
+          {
+            "id": "posterMore",
+            "component": "Button",
+            "labelText": "More",
+            "action": {
+              "functionCall": {
+                "@call": "adjustValue",
+                "args": {
+                  "path": "/poster",
+                  "delta": 1,
+                  "min": 0
+                }
+              }
+            }
+          },
+          {
+            "id": "posterTotal",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {
+                "value": {
+                  "@call": "multiply",
+                  "args": {
+                    "a": {
+                      "@path": "/poster"
+                    },
+                    "b": 20
+                  }
+                },
+                "currency": "USD"
+              }
+            }
+          },
+          {
+            "id": "pen",
+            "component": "Card",
+            "title": "Pen",
+            "visible": {
+              "@call": "compare",
+              "args": {
+                "a": {
+                  "@path": "/pen"
+                },
+                "b": 0,
+                "op": ">"
+              }
+            },
+            "children": ["penRow", "penTotal"]
+          },
+          {
+            "id": "penRow",
+            "component": "Row",
+            "children": ["penLess", "penQty", "penMore"],
+            "align": "center",
+            "spacing": "small"
+          },
+          {
+            "id": "penLess",
+            "component": "Button",
+            "labelText": "Fewer",
+            "action": {
+              "functionCall": {
+                "@call": "adjustValue",
+                "args": {
+                  "path": "/pen",
+                  "delta": -1,
+                  "min": 0
+                }
+              }
+            }
+          },
+          {
+            "id": "penQty",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "${/pen}"
+              }
+            }
+          },
+          {
+            "id": "penMore",
+            "component": "Button",
+            "labelText": "More",
+            "action": {
+              "functionCall": {
+                "@call": "adjustValue",
+                "args": {
+                  "path": "/pen",
+                  "delta": 1,
+                  "min": 0
+                }
+              }
+            }
+          },
+          {
+            "id": "penTotal",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {
+                "value": {
+                  "@call": "multiply",
+                  "args": {
+                    "a": {
+                      "@path": "/pen"
+                    },
+                    "b": 3
+                  }
+                },
+                "currency": "USD"
+              }
+            }
+          },
+          {
+            "id": "summary",
+            "component": "Column",
+            "children": ["code", "apply", "bad", "subtotal", "discount", "total", "checkout"],
+            "visible": {
+              "@call": "compare",
+              "args": {
+                "a": {
+                  "@call": "add",
+                  "args": {
+                    "a": {
+                      "@call": "add",
+                      "args": {
+                        "a": {
+                          "@call": "multiply",
+                          "args": {
+                            "a": {
+                              "@path": "/mug"
+                            },
+                            "b": 12
+                          }
+                        },
+                        "b": {
+                          "@call": "multiply",
+                          "args": {
+                            "a": {
+                              "@path": "/poster"
+                            },
+                            "b": 20
+                          }
+                        }
+                      }
+                    },
+                    "b": {
+                      "@call": "multiply",
+                      "args": {
+                        "a": {
+                          "@path": "/pen"
+                        },
+                        "b": 3
+                      }
+                    }
+                  }
+                },
+                "b": 0,
+                "op": ">"
+              }
+            }
+          },
+          {
+            "id": "code",
+            "component": "TextField",
+            "label": "Code",
+            "value": {
+              "@path": "/code"
+            }
+          },
+          {
+            "id": "apply",
+            "component": "Button",
+            "labelText": "Apply",
+            "action": {
+              "functionCall": {
+                "@call": "setValue",
+                "args": {
+                  "path": "/applied",
+                  "value": {
+                    "@path": "/code"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "bad",
+            "component": "Text",
+            "text": "Invalid code",
+            "visible": {
+              "@call": "and",
+              "args": {
+                "values": [
+                  {
+                    "@call": "not",
+                    "args": {
+                      "value": {
+                        "@call": "equals",
+                        "args": {
+                          "a": {
+                            "@path": "/applied"
+                          },
+                          "b": ""
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "@call": "not",
+                    "args": {
+                      "value": {
+                        "@call": "equals",
+                        "args": {
+                          "a": {
+                            "@path": "/applied"
+                          },
+                          "b": "SAVE10"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "subtotal",
+            "component": "Row",
+            "children": ["subLabel", "subValue"],
+            "justify": "spaceBetween"
+          },
+          {
+            "id": "subLabel",
+            "component": "Text",
+            "text": "Subtotal"
+          },
+          {
+            "id": "subValue",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {
+                "value": {
+                  "@call": "add",
+                  "args": {
+                    "a": {
+                      "@call": "add",
+                      "args": {
+                        "a": {
+                          "@call": "multiply",
+                          "args": {
+                            "a": {
+                              "@path": "/mug"
+                            },
+                            "b": 12
+                          }
+                        },
+                        "b": {
+                          "@call": "multiply",
+                          "args": {
+                            "a": {
+                              "@path": "/poster"
+                            },
+                            "b": 20
+                          }
+                        }
+                      }
+                    },
+                    "b": {
+                      "@call": "multiply",
+                      "args": {
+                        "a": {
+                          "@path": "/pen"
+                        },
+                        "b": 3
+                      }
+                    }
+                  }
+                },
+                "currency": "USD"
+              }
+            }
+          },
+          {
+            "id": "discount",
+            "component": "Row",
+            "children": ["discLabel", "discValue"],
+            "justify": "spaceBetween",
+            "visible": {
+              "@call": "equals",
+              "args": {
+                "a": {
+                  "@path": "/applied"
+                },
+                "b": "SAVE10"
+              }
+            }
+          },
+          {
+            "id": "discLabel",
+            "component": "Text",
+            "text": "Discount"
+          },
+          {
+            "id": "discValue",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {
+                "value": {
+                  "@call": "select",
+                  "args": {
+                    "condition": {
+                      "@call": "equals",
+                      "args": {
+                        "a": {
+                          "@path": "/applied"
+                        },
+                        "b": "SAVE10"
+                      }
+                    },
+                    "then": {
+                      "@call": "multiply",
+                      "args": {
+                        "a": {
+                          "@call": "add",
+                          "args": {
+                            "a": {
+                              "@call": "add",
+                              "args": {
+                                "a": {
+                                  "@call": "multiply",
+                                  "args": {
+                                    "a": {
+                                      "@path": "/mug"
+                                    },
+                                    "b": 12
+                                  }
+                                },
+                                "b": {
+                                  "@call": "multiply",
+                                  "args": {
+                                    "a": {
+                                      "@path": "/poster"
+                                    },
+                                    "b": 20
+                                  }
+                                }
+                              }
+                            },
+                            "b": {
+                              "@call": "multiply",
+                              "args": {
+                                "a": {
+                                  "@path": "/pen"
+                                },
+                                "b": 3
+                              }
+                            }
+                          }
+                        },
+                        "b": 0.1
+                      }
+                    },
+                    "else": 0
+                  }
+                },
+                "currency": "USD"
+              }
+            }
+          },
+          {
+            "id": "total",
+            "component": "Row",
+            "children": ["totLabel", "totValue"],
+            "justify": "spaceBetween"
+          },
+          {
+            "id": "totLabel",
+            "component": "Text",
+            "text": "Total",
+            "textStyle": "sys-typescale-title"
+          },
+          {
+            "id": "totValue",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {
+                "value": {
+                  "@call": "subtract",
+                  "args": {
+                    "a": {
+                      "@call": "add",
+                      "args": {
+                        "a": {
+                          "@call": "add",
+                          "args": {
+                            "a": {
+                              "@call": "multiply",
+                              "args": {
+                                "a": {
+                                  "@path": "/mug"
+                                },
+                                "b": 12
+                              }
+                            },
+                            "b": {
+                              "@call": "multiply",
+                              "args": {
+                                "a": {
+                                  "@path": "/poster"
+                                },
+                                "b": 20
+                              }
+                            }
+                          }
+                        },
+                        "b": {
+                          "@call": "multiply",
+                          "args": {
+                            "a": {
+                              "@path": "/pen"
+                            },
+                            "b": 3
+                          }
+                        }
+                      }
+                    },
+                    "b": {
+                      "@call": "select",
+                      "args": {
+                        "condition": {
+                          "@call": "equals",
+                          "args": {
+                            "a": {
+                              "@path": "/applied"
+                            },
+                            "b": "SAVE10"
+                          }
+                        },
+                        "then": {
+                          "@call": "multiply",
+                          "args": {
+                            "a": {
+                              "@call": "add",
+                              "args": {
+                                "a": {
+                                  "@call": "add",
+                                  "args": {
+                                    "a": {
+                                      "@call": "multiply",
+                                      "args": {
+                                        "a": {
+                                          "@path": "/mug"
+                                        },
+                                        "b": 12
+                                      }
+                                    },
+                                    "b": {
+                                      "@call": "multiply",
+                                      "args": {
+                                        "a": {
+                                          "@path": "/poster"
+                                        },
+                                        "b": 20
+                                      }
+                                    }
+                                  }
+                                },
+                                "b": {
+                                  "@call": "multiply",
+                                  "args": {
+                                    "a": {
+                                      "@path": "/pen"
+                                    },
+                                    "b": 3
+                                  }
+                                }
+                              }
+                            },
+                            "b": 0.1
+                          }
+                        },
+                        "else": 0
+                      }
+                    }
+                  }
+                },
+                "currency": "USD"
+              }
+            },
+            "textStyle": "sys-typescale-title"
+          },
+          {
+            "id": "checkout",
+            "component": "Button",
+            "labelText": "Checkout",
+            "action": {
+              "event": {
+                "name": "checkout",
+                "context": {
+                  "total": {
+                    "@call": "subtract",
+                    "args": {
+                      "a": {
+                        "@call": "add",
+                        "args": {
+                          "a": {
+                            "@call": "add",
+                            "args": {
+                              "a": {
+                                "@call": "multiply",
+                                "args": {
+                                  "a": {
+                                    "@path": "/mug"
+                                  },
+                                  "b": 12
+                                }
+                              },
+                              "b": {
+                                "@call": "multiply",
+                                "args": {
+                                  "a": {
+                                    "@path": "/poster"
+                                  },
+                                  "b": 20
+                                }
+                              }
+                            }
+                          },
+                          "b": {
+                            "@call": "multiply",
+                            "args": {
+                              "a": {
+                                "@path": "/pen"
+                              },
+                              "b": 3
+                            }
+                          }
+                        }
+                      },
+                      "b": {
+                        "@call": "select",
+                        "args": {
+                          "condition": {
+                            "@call": "equals",
+                            "args": {
+                              "a": {
+                                "@path": "/applied"
+                              },
+                              "b": "SAVE10"
+                            }
+                          },
+                          "then": {
+                            "@call": "multiply",
+                            "args": {
+                              "a": {
+                                "@call": "add",
+                                "args": {
+                                  "a": {
+                                    "@call": "add",
+                                    "args": {
+                                      "a": {
+                                        "@call": "multiply",
+                                        "args": {
+                                          "a": {
+                                            "@path": "/mug"
+                                          },
+                                          "b": 12
+                                        }
+                                      },
+                                      "b": {
+                                        "@call": "multiply",
+                                        "args": {
+                                          "a": {
+                                            "@path": "/poster"
+                                          },
+                                          "b": 20
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "b": {
+                                    "@call": "multiply",
+                                    "args": {
+                                      "a": {
+                                        "@path": "/pen"
+                                      },
+                                      "b": 3
+                                    }
+                                  }
+                                }
+                              },
+                              "b": 0.1
+                            }
+                          },
+                          "else": 0
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "dataModel": {
+          "mug": 2,
+          "poster": 1,
+          "pen": 4,
+          "code": "",
+          "applied": ""
+        }
+      }
+    }
+  ]
+}

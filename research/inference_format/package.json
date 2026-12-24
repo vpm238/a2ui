@@ -1,0 +1,23 @@
+{
+  "name": "inference-format",
+  "version": "0.1.0",
+  "description": "One way for models to write a screen, with or without code, that always gives A2UI",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "build": "node prototype/build.mjs",
+    "check": "node prototype/check.mjs"
+  },
+  "dependencies": {
+    "acorn": "8.15.0",
+    "acorn-jsx": "5.3.2"
+  },
+  "devDependencies": {
+    "@jitl/quickjs-ng-wasmfile-release-sync": "0.32.0",
+    "esbuild": "^0.25.12",
+    "gpt-tokenizer": "4.1.2",
+    "playwright": "^1.63.0",
+    "quickjs-emscripten-core": "0.32.0"
+  }
+}

@@ -1,0 +1,26 @@
+<a2ui>
+$/day = ["1"]
+$/first = true
+$/louvre = false
+$/marais = false
+$/versailles = false
+root = Column([title, days, day1, day2])
+title = Text("Day plan", textStyle="sys-typescale-headline")
+days = SegmentedButton(options=[{labelText: "Day 1", value: "1"}, {labelText: "Day 2", value: "2"}], selectedValues=$/day)
+day1 = Column([c1, c2], visible=$/first)
+c1 = Card(title="Louvre", subtitle="09:00", action=toggleValue("/louvre"), children=[b1, n1])
+b1 = Badge(variant="label", text="museum")
+n1 = Text("Book ahead", visible=$/louvre)
+c2 = Card(title="Le Marais", subtitle="13:00", action=toggleValue("/marais"), children=[b2, n2])
+b2 = Badge(variant="label", text="food")
+n2 = Text("Try falafel", visible=$/marais)
+day2 = Column([c3], visible=not($/first))
+c3 = Card(title="Versailles", subtitle="10:00", action=toggleValue("/versailles"), children=[b3, n3])
+b3 = Badge(variant="label", text="palace")
+n3 = Text("Bring water", visible=$/versailles)
+</a2ui>
+<script>
+function derive(data) {
+  data.first = data.day[0] !== "2"
+}
+</script>

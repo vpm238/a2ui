@@ -1,0 +1,22 @@
+# Compare phones
+
+<script>
+const phones = [
+  {name: "Pixel", price: 699, storage: 128, rating: 4.5},
+  {name: "Nova", price: 499, storage: 256, rating: 4.1},
+  {name: "Edge", price: 899, storage: 512, rating: 4.7},
+]
+const [by, setBy] = useState("price")
+const sorted = [...phones].sort((a, b) => by === "price" ? a.price - b.price : b[by] - a[by])
+const best = phones.reduce((x, y) => y.storage / y.price > x.storage / x.price ? y : x)
+</script>
+
+<SegmentedButton options={[{labelText: "Price", value: "price"}, {labelText: "Storage", value: "storage"}, {labelText: "Rating", value: "rating"}]} value={by} onChange={setBy} />
+{sorted.map(p => (
+  <Card key={p.name} title={p.name}>
+    <Text textStyle="sys-typescale-title">{currency(p.price, "USD")}</Text>
+    <Text>{p.storage} GB</Text>
+    <Text>Rating {p.rating}</Text>
+    {p.name === best.name && <Badge variant="label" text="Best value" />}
+  </Card>
+))}

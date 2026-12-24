@@ -1,0 +1,1 @@
+Missing: there is no timer or delay, so Play cannot advance a step every 500 ms.

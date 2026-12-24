@@ -1,0 +1,35 @@
+<a2ui>
+$/month = ["December"]
+$/loading = true
+$/total = 0
+$/lines = []
+root = Column([title, month, loading, content])
+title = Text("Spending", textStyle="sys-typescale-headline")
+month = SegmentedButton(options=[{labelText: "November", value: "November"}, {labelText: "December", value: "December"}], selectedValues=$/month, action=Event("month"))
+loading = Text("Loading", visible=$/loading)
+content = Column([total, list], visible=not($/loading))
+total = Text(formatCurrency($/total, "USD"), textStyle="sys-typescale-headline")
+list = Column(_template($/lines, line))
+line = Text(formatString("${category}: ${formatCurrency(value: ${amount}, currency: 'USD')} (${share}%)"))
+</a2ui>
+<script>
+let latest = 0
+async function load(data) {
+  const request = ++latest
+  data.loading = true
+  const rows = await tools.getSpending({month: data.month[0]})
+  if (request !== latest) return
+  const total = rows.reduce((s, r) => s + r.amount, 0)
+  data.total = total
+  data.lines = rows
+    .sort((a, b) => b.amount - a.amount)
+    .map(r => ({category: r.category, amount: r.amount, share: total ? Math.round(r.amount / total * 100) : 0}))
+  data.loading = false
+}
+async function open(data) {
+  await load(data)
+}
+async function month(data) {
+  await load(data)
+}
+</script>

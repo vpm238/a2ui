@@ -1,0 +1,176 @@
+{
+  "script": null,
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["title", "day", "day1", "day2"]
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": "Trip plan",
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "day",
+            "component": "RadioButton",
+            "label": "Day",
+            "options": [
+              {
+                "label": "Day 1",
+                "value": "1"
+              },
+              {
+                "label": "Day 2",
+                "value": "2"
+              }
+            ],
+            "value": {
+              "@path": "/day"
+            }
+          },
+          {
+            "id": "day1",
+            "component": "Column",
+            "children": ["louvre", "louvreNote", "marais", "maraisNote"],
+            "visible": {
+              "@call": "equals",
+              "args": {
+                "a": {
+                  "@path": "/day"
+                },
+                "b": "1"
+              }
+            }
+          },
+          {
+            "id": "day2",
+            "component": "Column",
+            "children": ["versailles", "versaillesNote"],
+            "visible": {
+              "@call": "equals",
+              "args": {
+                "a": {
+                  "@path": "/day"
+                },
+                "b": "2"
+              }
+            }
+          },
+          {
+            "id": "louvre",
+            "component": "Card",
+            "title": "Louvre",
+            "action": {
+              "functionCall": {
+                "@call": "toggleValue",
+                "args": {
+                  "path": "/louvre"
+                }
+              }
+            },
+            "children": ["louvreTime", "louvreKind"]
+          },
+          {
+            "id": "louvreTime",
+            "component": "Text",
+            "text": "09:00"
+          },
+          {
+            "id": "louvreKind",
+            "component": "Badge",
+            "variant": "label",
+            "text": "museum"
+          },
+          {
+            "id": "louvreNote",
+            "component": "Text",
+            "text": "Book ahead",
+            "visible": {
+              "@path": "/louvre"
+            }
+          },
+          {
+            "id": "marais",
+            "component": "Card",
+            "title": "Le Marais",
+            "action": {
+              "functionCall": {
+                "@call": "toggleValue",
+                "args": {
+                  "path": "/marais"
+                }
+              }
+            },
+            "children": ["maraisTime", "maraisKind"]
+          },
+          {
+            "id": "maraisTime",
+            "component": "Text",
+            "text": "13:00"
+          },
+          {
+            "id": "maraisKind",
+            "component": "Badge",
+            "variant": "label",
+            "text": "food"
+          },
+          {
+            "id": "maraisNote",
+            "component": "Text",
+            "text": "Try falafel",
+            "visible": {
+              "@path": "/marais"
+            }
+          },
+          {
+            "id": "versailles",
+            "component": "Card",
+            "title": "Versailles",
+            "action": {
+              "functionCall": {
+                "@call": "toggleValue",
+                "args": {
+                  "path": "/versailles"
+                }
+              }
+            },
+            "children": ["versaillesTime", "versaillesKind"]
+          },
+          {
+            "id": "versaillesTime",
+            "component": "Text",
+            "text": "10:00"
+          },
+          {
+            "id": "versaillesKind",
+            "component": "Badge",
+            "variant": "label",
+            "text": "palace"
+          },
+          {
+            "id": "versaillesNote",
+            "component": "Text",
+            "text": "Bring water",
+            "visible": {
+              "@path": "/versailles"
+            }
+          }
+        ],
+        "dataModel": {
+          "day": "1",
+          "louvre": false,
+          "marais": false,
+          "versailles": false
+        }
+      }
+    }
+  ]
+}

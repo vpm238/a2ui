@@ -1,0 +1,79 @@
+{
+  "script": "\nlet timer = null\nfunction set(data, step) {\n  data.step = step\n  const left = step === 1 || step === 4\n  const right = step === 1 || step === 3 || step === 5\n  data.hands = left && right ? \"Both\" : left ? \"Left\" : right ? \"Right\" : \"Rest\"\n}\nfunction next(data) {\n  set(data, data.step % 6 + 1)\n}\nfunction play(data) {\n  if (timer !== null) {\n    clearInterval(timer)\n    timer = null\n    data.playing = false\n    return\n  }\n  data.playing = true\n  timer = setInterval(() => {\n    set(data, data.step % 6 + 1)\n    update()\n  }, 500)\n}\n",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["title", "stepText", "hands", "nextBtn", "playBtn"],
+            "spacing": "medium"
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": "Clap 3 against 2",
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "stepText",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "Step ${/step} of 6"
+              }
+            },
+            "textStyle": "sys-typescale-label"
+          },
+          {
+            "id": "hands",
+            "component": "Text",
+            "text": {
+              "@path": "/hands"
+            },
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "nextBtn",
+            "component": "Button",
+            "labelText": "Next pulse",
+            "action": {
+              "event": {
+                "name": "next"
+              }
+            }
+          },
+          {
+            "id": "playBtn",
+            "component": "Button",
+            "labelText": {
+              "@call": "select",
+              "args": {
+                "condition": {
+                  "@path": "/playing"
+                },
+                "then": "Stop",
+                "else": "Play"
+              }
+            },
+            "action": {
+              "event": {
+                "name": "play"
+              }
+            }
+          }
+        ],
+        "dataModel": {
+          "step": 1,
+          "hands": "Both",
+          "playing": false
+        }
+      }
+    }
+  ]
+}

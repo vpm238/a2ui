@@ -1,0 +1,32 @@
+<a2ui>
+$/month = "December"
+$/loaded = false
+$/total = 0
+$/lines = []
+root = Column([title, month, loading, content], spacing="medium")
+title = Text("Spending", textStyle="sys-typescale-headline")
+month = RadioButton(label="Month", options=[{label: "November", value: "November"}, {label: "December", value: "December"}], value=$/month, action=Event("load"))
+loading = Text("Loading", visible=not($/loaded))
+content = Column([totalText, lineList], spacing="small", visible=$/loaded)
+totalText = Text(formatCurrency($/total, "USD"), textStyle="sys-typescale-title")
+lineList = Column(_template($/lines, line), spacing="small")
+line = Row([lineName, lineAmount, lineShare], justify="spaceBetween", align="center")
+lineName = Text($category)
+lineAmount = Text(formatCurrency($amount, "USD"))
+lineShare = Text(formatString("${share}%"))
+</a2ui>
+<script>
+async function load(data) {
+  data.loaded = false
+  const rows = await tools.getSpending({month: data.month})
+  const total = rows.reduce((s, r) => s + r.amount, 0)
+  data.total = total
+  data.lines = [...rows]
+    .sort((a, b) => b.amount - a.amount)
+    .map(r => ({category: r.category, amount: r.amount, share: total ? Math.round(100 * r.amount / total) : 0}))
+  data.loaded = true
+}
+async function open(data) {
+  await load(data)
+}
+</script>

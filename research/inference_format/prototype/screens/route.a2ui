@@ -1,0 +1,196 @@
+<a2ui>
+$/stops = [{name: "San Francisco", lat: 37.6, lon: -122.4}, {name: "Newark", lat: 40.7, lon: -74.2}, {name: "Lisbon", lat: 38.8, lon: -9.1}]
+$/selected = "Lisbon"
+root = Column([globe, chosen, times], spacing="small")
+globe = Frame(html=r"""
+<style>
+canvas { display: block; width: 100%; height: 420px; touch-action: none; cursor: grab; border-radius: 10px; }
+canvas:active { cursor: grabbing; }
+canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+</style>
+<canvas id="globe" tabindex="0" role="application" aria-label="Globe with the route San Francisco, Newark, Lisbon. Arrow keys turn it. Enter selects the next stop."></canvas>
+<script>
+const canvas = document.getElementById('globe')
+const ctx = canvas.getContext('2d')
+const rad = Math.PI / 180
+let stops = frame.data || []
+let selected = 'Lisbon'
+let lon0 = -62, lat0 = 30
+let drag = null
+let w = 0, h = 0, r = 0
+
+const vec = (lat, lon) => [
+  Math.cos(lat * rad) * Math.cos(lon * rad),
+  Math.cos(lat * rad) * Math.sin(lon * rad),
+  Math.sin(lat * rad)
+]
+
+function project(v) {
+  const l = lon0 * rad, p = lat0 * rad
+  const a = v[0] * Math.cos(l) + v[1] * Math.sin(l)
+  const x = -v[0] * Math.sin(l) + v[1] * Math.cos(l)
+  const y = v[2] * Math.cos(p) - a * Math.sin(p)
+  const z = v[2] * Math.sin(p) + a * Math.cos(p)
+  return { x: w / 2 + r * x, y: h / 2 - r * y, front: z >= 0 }
+}
+
+function path(points, colour, width) {
+  ctx.beginPath()
+  let pen = false
+  for (const v of points) {
+    const q = project(v)
+    if (!q.front) { pen = false; continue }
+    if (pen) ctx.lineTo(q.x, q.y)
+    else ctx.moveTo(q.x, q.y)
+    pen = true
+  }
+  ctx.strokeStyle = colour
+  ctx.lineWidth = width
+  ctx.stroke()
+}
+
+function greatCircle(a, b) {
+  const u = vec(a.lat, a.lon), v = vec(b.lat, b.lon)
+  const dot = u[0] * v[0] + u[1] * v[1] + u[2] * v[2]
+  const angle = Math.acos(Math.max(-1, Math.min(1, dot)))
+  if (angle < 1e-6) return [u, v]
+  const points = []
+  for (let i = 0; i <= 96; i++) {
+    const t = i / 96
+    const s = Math.sin((1 - t) * angle) / Math.sin(angle)
+    const e = Math.sin(t * angle) / Math.sin(angle)
+    points.push([0, 1, 2].map(k => u[k] * s + v[k] * e))
+  }
+  return points
+}
+
+function draw() {
+  const css = getComputedStyle(document.documentElement)
+  const colour = name => css.getPropertyValue(name).trim()
+  const family = getComputedStyle(document.body).fontFamily
+  const ratio = window.devicePixelRatio || 1
+  w = canvas.clientWidth
+  h = canvas.clientHeight
+  r = Math.max(0, Math.min(w, h) / 2 - 12)
+  canvas.width = Math.round(w * ratio)
+  canvas.height = Math.round(h * ratio)
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
+  ctx.clearRect(0, 0, w, h)
+
+  ctx.beginPath()
+  ctx.arc(w / 2, h / 2, r, 0, 2 * Math.PI)
+  ctx.fillStyle = colour('--surface')
+  ctx.fill()
+  ctx.strokeStyle = colour('--soft')
+  ctx.lineWidth = 1
+  ctx.stroke()
+
+  for (let lat = -60; lat <= 60; lat += 30) {
+    const line = []
+    for (let lon = -180; lon <= 180; lon += 3) line.push(vec(lat, lon))
+    path(line, colour('--line'), 1)
+  }
+  for (let lon = -180; lon < 180; lon += 30) {
+    const line = []
+    for (let lat = -90; lat <= 90; lat += 3) line.push(vec(lat, lon))
+    path(line, colour('--line'), 1)
+  }
+
+  for (let i = 1; i < stops.length; i++) {
+    path(greatCircle(stops[i - 1], stops[i]), colour('--ink'), 2)
+  }
+
+  for (const stop of stops) {
+    const q = project(vec(stop.lat, stop.lon))
+    if (!q.front) continue
+    const on = stop.name === selected
+    ctx.beginPath()
+    ctx.arc(q.x, q.y, on ? 8 : 5, 0, 2 * Math.PI)
+    ctx.fillStyle = colour(on ? '--accent' : '--ink')
+    ctx.fill()
+    ctx.strokeStyle = colour('--surface')
+    ctx.lineWidth = 2
+    ctx.stroke()
+
+    ctx.font = (on ? '600 ' : '400 ') + '13px ' + family
+    const width = ctx.measureText(stop.name).width
+    const x = q.x + 12 + width > w ? q.x - 12 - width : q.x + 12
+    ctx.textBaseline = 'middle'
+    ctx.lineJoin = 'round'
+    ctx.lineWidth = 4
+    ctx.strokeText(stop.name, x, q.y - 10)
+    ctx.fillStyle = colour('--ink')
+    ctx.fillText(stop.name, x, q.y - 10)
+  }
+}
+
+function turn(dLon, dLat) {
+  lon0 = ((lon0 + dLon + 540) % 360) - 180
+  lat0 = Math.max(-85, Math.min(85, lat0 + dLat))
+  draw()
+}
+
+function choose(name) {
+  selected = name
+  draw()
+  frame.send(name)
+}
+
+function stopAt(px, py) {
+  let best = null, near = 24
+  for (const stop of stops) {
+    const q = project(vec(stop.lat, stop.lon))
+    const d = Math.hypot(q.x - px, q.y - py)
+    if (q.front && d < near) { best = stop; near = d }
+  }
+  return best
+}
+
+canvas.addEventListener('pointerdown', e => {
+  drag = { x: e.clientX, y: e.clientY, startX: e.clientX, startY: e.clientY, moved: false }
+  canvas.setPointerCapture(e.pointerId)
+})
+canvas.addEventListener('pointermove', e => {
+  if (!drag) return
+  if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 6) drag.moved = true
+  if (drag.moved && r > 0) {
+    const k = 1 / (r * rad)
+    turn(-(e.clientX - drag.x) * k, (e.clientY - drag.y) * k)
+  }
+  drag.x = e.clientX
+  drag.y = e.clientY
+})
+canvas.addEventListener('pointerup', e => {
+  if (drag && !drag.moved) {
+    const box = canvas.getBoundingClientRect()
+    const stop = stopAt(e.clientX - box.left, e.clientY - box.top)
+    if (stop) choose(stop.name)
+  }
+  drag = null
+})
+canvas.addEventListener('pointercancel', () => { drag = null })
+
+canvas.addEventListener('keydown', e => {
+  const keys = { ArrowLeft: [-10, 0], ArrowRight: [10, 0], ArrowUp: [0, 10], ArrowDown: [0, -10] }
+  if (keys[e.key]) {
+    e.preventDefault()
+    turn(...keys[e.key])
+  } else if ((e.key === 'Enter' || e.key === ' ') && stops.length) {
+    e.preventDefault()
+    const next = (stops.findIndex(s => s.name === selected) + 1) % stops.length
+    const stop = stops[next]
+    lon0 = stop.lon
+    lat0 = stop.lat
+    choose(stop.name)
+  }
+})
+
+frame.onData = data => { stops = data || []; draw() }
+new ResizeObserver(draw).observe(canvas)
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw)
+draw()
+</script>
+""", height=420, data=$/stops, value=$/selected)
+chosen = Text(formatString("Selected: ${/selected}"), textStyle="sys-typescale-title")
+times = Text(select(equals($/selected, "San Francisco"), "Departs 13:05", select(equals($/selected, "Newark"), "Arrives 21:40, departs 23:15", "Arrives 11:20")))
+</a2ui>

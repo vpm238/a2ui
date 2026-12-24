@@ -1,0 +1,59 @@
+<a2ui>
+$/index = 0
+$/number = 1
+$/question = "Capital of France?"
+$/options = [{text: "Paris"}, {text: "Rome"}, {text: "Oslo"}]
+$/answered = false
+$/correct = false
+$/score = 0
+$/progress = 0
+$/finished = false
+root = Column([quiz, result], spacing="medium")
+quiz = Column([bar, qnum, question, options, feedback, nextBtn], spacing="medium", visible=not($/finished))
+bar = ProgressIndicator(variant="linear", behavior="determinate", value=$/progress)
+qnum = Text(formatString("Question ${/number} of 3"), textStyle="sys-typescale-label")
+question = Text($/question, textStyle="sys-typescale-title")
+options = Column(_template($/options, option), spacing="small")
+option = Button(labelText=$text, disabled=$/answered, action=Event("pick", {text: $text}))
+feedback = Text(select($/correct, "Correct", "Wrong"), visible=$/answered)
+nextBtn = Button(labelText="Next", visible=$/answered, action=Event("next"))
+result = Column([score, again], spacing="medium", visible=$/finished)
+score = Text(formatString("You got ${/score} of 3"), textStyle="sys-typescale-title")
+again = Button(labelText="Try again", action=Event("restart"))
+</a2ui>
+<script>
+const QUESTIONS = [
+  {q: "Capital of France?", options: ["Paris", "Rome", "Oslo"], answer: "Paris"},
+  {q: "2 + 3?", options: ["4", "5", "6"], answer: "5"},
+  {q: "Largest planet?", options: ["Mars", "Venus", "Jupiter"], answer: "Jupiter"}
+]
+function show(data) {
+  const q = QUESTIONS[data.index]
+  data.number = data.index + 1
+  data.question = q.q
+  data.options = q.options.map(text => ({text}))
+  data.progress = data.index / QUESTIONS.length * 100
+  data.answered = false
+  data.correct = false
+}
+function pick(data, context) {
+  if (data.answered) return
+  data.answered = true
+  data.correct = context.text === QUESTIONS[data.index].answer
+  if (data.correct) data.score += 1
+}
+function next(data) {
+  data.index += 1
+  if (data.index >= QUESTIONS.length) {
+    data.finished = true
+    return
+  }
+  show(data)
+}
+function restart(data) {
+  data.index = 0
+  data.score = 0
+  data.finished = false
+  show(data)
+}
+</script>

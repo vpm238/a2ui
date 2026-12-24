@@ -1,0 +1,20 @@
+<a2ui>
+$/day = "day1"
+$/openId = ""
+$/day1Stops = [{id: "louvre", time: "09:00", place: "Louvre", kind: "museum", note: "Book ahead"}, {id: "marais", time: "13:00", place: "Le Marais", kind: "food", note: "Try falafel"}]
+$/day2Stops = [{id: "versailles", time: "10:00", place: "Versailles", kind: "palace", note: "Bring water"}]
+root = Column([title, choice, dayOne, dayTwo], spacing="medium")
+title = Text("Trip plan", textStyle="sys-typescale-headline")
+choice = RadioButton(label="Day", options=[{label: "Day 1", value: "day1"}, {label: "Day 2", value: "day2"}], value=$/day)
+dayOne = Column(_template($/day1Stops, stop), spacing="small", visible=equals($/day, "day1"))
+dayTwo = Column(_template($/day2Stops, stop), spacing="small", visible=equals($/day, "day2"))
+stop = Column([card, note], spacing="extra-small")
+card = Card(title=$place, action=Event("toggle", {id: $id}), children=[when])
+when = Badge(text=formatString("${time} · ${kind}"))
+note = Text($note, visible=equals($/openId, $id))
+</a2ui>
+<script>
+function toggle(data, context) {
+  data.openId = data.openId === context.id ? "" : context.id
+}
+</script>

@@ -1,0 +1,106 @@
+{
+  "script": "\nlet latest = 0\nasync function load(data) {\n  const request = ++latest\n  data.loading = true\n  const rows = await tools.getSpending({month: data.month[0]})\n  if (request !== latest) return\n  const total = rows.reduce((s, r) => s + r.amount, 0)\n  data.total = total\n  data.lines = rows\n    .sort((a, b) => b.amount - a.amount)\n    .map(r => ({category: r.category, amount: r.amount, share: total ? Math.round(r.amount / total * 100) : 0}))\n  data.loading = false\n}\nasync function open(data) {\n  await load(data)\n}\nasync function month(data) {\n  await load(data)\n}\n",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["title", "month", "loading", "content"]
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": "Spending",
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "month",
+            "component": "SegmentedButton",
+            "options": [
+              {
+                "labelText": "November",
+                "value": "November"
+              },
+              {
+                "labelText": "December",
+                "value": "December"
+              }
+            ],
+            "selectedValues": {
+              "@path": "/month"
+            },
+            "action": {
+              "event": {
+                "name": "month"
+              }
+            }
+          },
+          {
+            "id": "loading",
+            "component": "Text",
+            "text": "Loading",
+            "visible": {
+              "@path": "/loading"
+            }
+          },
+          {
+            "id": "content",
+            "component": "Column",
+            "children": ["total", "list"],
+            "visible": {
+              "@call": "not",
+              "args": {
+                "value": {
+                  "@path": "/loading"
+                }
+              }
+            }
+          },
+          {
+            "id": "total",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {
+                "value": {
+                  "@path": "/total"
+                },
+                "currency": "USD"
+              }
+            },
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "list",
+            "component": "Column",
+            "children": {
+              "path": "/lines",
+              "componentId": "line"
+            }
+          },
+          {
+            "id": "line",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "${category}: ${formatCurrency(value: ${amount}, currency: 'USD')} (${share}%)"
+              }
+            }
+          }
+        ],
+        "dataModel": {
+          "month": ["December"],
+          "loading": true,
+          "total": 0,
+          "lines": []
+        }
+      }
+    }
+  ]
+}

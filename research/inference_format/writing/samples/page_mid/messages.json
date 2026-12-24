@@ -1,0 +1,3018 @@
+{
+  "tip": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "page19",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["c1", "c2", "c3", "c4", "c5", "c6", "c10"]
+          },
+          {
+            "id": "c1",
+            "component": "Text",
+            "textStyle": "sys-typescale-headline",
+            "text": "Tip splitter"
+          },
+          {
+            "id": "c2",
+            "component": "Slider",
+            "leadingText": "Bill",
+            "min": 10,
+            "max": 500,
+            "step": 1,
+            "value": {"@path": "/values/c2"},
+            "action": {"event": {"name": "run", "context": {"value": {"@path": "/values/c2"}}}}
+          },
+          {
+            "id": "c3",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {"value": "${formatCurrency(value: 80, currency: 'USD', decimals: 2)}"}
+            }
+          },
+          {
+            "id": "c4",
+            "component": "Slider",
+            "leadingText": "Tip",
+            "min": 0,
+            "max": 30,
+            "step": 1,
+            "value": {"@path": "/values/c4"},
+            "action": {"event": {"name": "run", "context": {"value": {"@path": "/values/c4"}}}}
+          },
+          {"id": "c5", "component": "Text", "text": "20%"},
+          {
+            "id": "c6",
+            "component": "Row",
+            "align": "center",
+            "spacing": "medium",
+            "children": ["c7", "c8", "c9"]
+          },
+          {
+            "id": "c7",
+            "component": "Button",
+            "disabled": false,
+            "labelText": "-",
+            "action": {"event": {"name": "run"}}
+          },
+          {"id": "c8", "component": "Text", "text": "4 people"},
+          {
+            "id": "c9",
+            "component": "Button",
+            "labelText": "+",
+            "action": {"event": {"name": "run"}}
+          },
+          {
+            "id": "c10",
+            "component": "Text",
+            "textStyle": "sys-typescale-title",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "Each pays ${formatCurrency(value: 24, currency: 'USD', decimals: 2)}"
+              }
+            }
+          }
+        ],
+        "dataModel": {"values": {"c2": 80, "c4": 20}}
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page19",
+        "components": [
+          {"id": "c8", "component": "Text", "text": "5 people"},
+          {
+            "id": "c10",
+            "component": "Text",
+            "textStyle": "sys-typescale-title",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "Each pays ${formatCurrency(value: 19.2, currency: 'USD', decimals: 2)}"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page19",
+        "components": [
+          {
+            "id": "c3",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {"value": "${formatCurrency(value: 100, currency: 'USD', decimals: 2)}"}
+            }
+          },
+          {
+            "id": "c10",
+            "component": "Text",
+            "textStyle": "sys-typescale-title",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "Each pays ${formatCurrency(value: 24, currency: 'USD', decimals: 2)}"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page19",
+        "components": [
+          {"id": "c8", "component": "Text", "text": "4 people"},
+          {
+            "id": "c10",
+            "component": "Text",
+            "textStyle": "sys-typescale-title",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "Each pays ${formatCurrency(value: 30, currency: 'USD', decimals: 2)}"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page19",
+        "components": [
+          {"id": "c8", "component": "Text", "text": "3 people"},
+          {
+            "id": "c10",
+            "component": "Text",
+            "textStyle": "sys-typescale-title",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "Each pays ${formatCurrency(value: 40, currency: 'USD', decimals: 2)}"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page19",
+        "components": [
+          {"id": "c8", "component": "Text", "text": "2 people"},
+          {
+            "id": "c10",
+            "component": "Text",
+            "textStyle": "sys-typescale-title",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "Each pays ${formatCurrency(value: 60, currency: 'USD', decimals: 2)}"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page19",
+        "components": [
+          {
+            "id": "c7",
+            "component": "Button",
+            "disabled": true,
+            "labelText": "-",
+            "action": {"event": {"name": "run"}}
+          },
+          {"id": "c8", "component": "Text", "text": "1 person"},
+          {
+            "id": "c10",
+            "component": "Text",
+            "textStyle": "sys-typescale-title",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "Each pays ${formatCurrency(value: 120, currency: 'USD', decimals: 2)}"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "todo": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "page20",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {"id": "root", "component": "Column", "children": ["c1", "c2", "c5", "c6", "c7", "c8"]},
+          {"id": "c1", "component": "Text", "textStyle": "sys-typescale-headline", "text": "To-do"},
+          {"id": "c2", "component": "Row", "align": "center", "children": ["c3", "c4"]},
+          {
+            "id": "c3",
+            "component": "TextField",
+            "label": "New task",
+            "value": {"@path": "/values/c3"},
+            "action": {"event": {"name": "run", "context": {"value": {"@path": "/values/c3"}}}}
+          },
+          {
+            "id": "c4",
+            "component": "Button",
+            "labelText": "Add",
+            "action": {"event": {"name": "run"}}
+          },
+          {
+            "id": "c5",
+            "component": "Checkbox",
+            "label": "Buy milk",
+            "checked": {"@path": "/values/c5"},
+            "action": {"event": {"name": "run", "context": {"value": {"@path": "/values/c5"}}}}
+          },
+          {
+            "id": "c6",
+            "component": "Checkbox",
+            "label": "Call Sam",
+            "checked": {"@path": "/values/c6"},
+            "action": {"event": {"name": "run", "context": {"value": {"@path": "/values/c6"}}}}
+          },
+          {"id": "c7", "component": "Text", "text": "1 left"},
+          {
+            "id": "c8",
+            "component": "Button",
+            "labelText": "Clear done",
+            "action": {"event": {"name": "run"}}
+          }
+        ],
+        "dataModel": {"values": {"c3": "", "c5": true, "c6": false}}
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "page20", "path": "/values/c3", "value": ""}
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "page20", "path": "/values/c9", "value": false}
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page20",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["c1", "c2", "c5", "c6", "c9", "c7", "c8"]
+          },
+          {
+            "id": "c9",
+            "component": "Checkbox",
+            "label": "Pay rent",
+            "checked": {"@path": "/values/c9"},
+            "action": {"event": {"name": "run", "context": {"value": {"@path": "/values/c9"}}}}
+          },
+          {"id": "c7", "component": "Text", "text": "2 left"}
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page20",
+        "components": [{"id": "c7", "component": "Text", "text": "1 left"}]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page20",
+        "components": [
+          {"id": "root", "component": "Column", "children": ["c1", "c2", "c6", "c7", "c8"]}
+        ]
+      }
+    }
+  ],
+  "flights": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "page21",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {"id": "root", "component": "Column", "children": ["c1", "c2", "c3", "c4"]},
+          {
+            "id": "c1",
+            "component": "Text",
+            "textStyle": "sys-typescale-headline",
+            "text": "Flights"
+          },
+          {
+            "id": "c2",
+            "component": "TextField",
+            "label": "To",
+            "value": {"@path": "/values/c2"},
+            "action": {"event": {"name": "run", "context": {"value": {"@path": "/values/c2"}}}}
+          },
+          {
+            "id": "c3",
+            "component": "Button",
+            "disabled": false,
+            "labelText": "Search",
+            "action": {"event": {"name": "run"}}
+          },
+          {
+            "id": "c4",
+            "component": "Checkbox",
+            "label": "Direct only",
+            "checked": {"@path": "/values/c4"},
+            "action": {"event": {"name": "run", "context": {"value": {"@path": "/values/c4"}}}}
+          }
+        ],
+        "dataModel": {"values": {"c2": "Oslo", "c4": false}}
+      }
+    },
+    {
+      "version": "1.0",
+      "callRendererFunction": {
+        "functionCallId": "call1",
+        "callFunction": {
+          "@call": "searchFlights",
+          "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+          "args": {"to": "Oslo"}
+        }
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page21",
+        "components": [
+          {
+            "id": "c3",
+            "component": "Button",
+            "disabled": true,
+            "labelText": "Searching",
+            "action": {"event": {"name": "run"}}
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page21",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["c1", "c2", "c3", "c4", "c5", "c8", "c11"]
+          },
+          {
+            "id": "c3",
+            "component": "Button",
+            "disabled": false,
+            "labelText": "Search",
+            "action": {"event": {"name": "run"}}
+          },
+          {
+            "id": "c5",
+            "component": "Card",
+            "title": "Blue Air",
+            "children": ["c6", "c7"],
+            "action": {"event": {"name": "run"}}
+          },
+          {
+            "id": "c6",
+            "component": "Text",
+            "textStyle": "sys-typescale-title",
+            "text": {
+              "@call": "formatString",
+              "args": {"value": "${formatCurrency(value: 140, currency: 'USD', decimals: 2)}"}
+            }
+          },
+          {"id": "c7", "component": "Text", "text": "1 stop"},
+          {
+            "id": "c8",
+            "component": "Card",
+            "title": "Swift",
+            "children": ["c9", "c10"],
+            "action": {"event": {"name": "run"}}
+          },
+          {
+            "id": "c9",
+            "component": "Text",
+            "textStyle": "sys-typescale-title",
+            "text": {
+              "@call": "formatString",
+              "args": {"value": "${formatCurrency(value: 210, currency: 'USD', decimals: 2)}"}
+            }
+          },
+          {"id": "c10", "component": "Text", "text": "2 stops"},
+          {
+            "id": "c11",
+            "component": "Card",
+            "title": "Nordic",
+            "children": ["c12", "c13"],
+            "action": {"event": {"name": "run"}}
+          },
+          {
+            "id": "c12",
+            "component": "Text",
+            "textStyle": "sys-typescale-title",
+            "text": {
+              "@call": "formatString",
+              "args": {"value": "${formatCurrency(value: 320, currency: 'USD', decimals: 2)}"}
+            }
+          },
+          {"id": "c13", "component": "Text", "text": "Direct"}
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page21",
+        "components": [
+          {"id": "root", "component": "Column", "children": ["c1", "c2", "c3", "c4", "c11"]}
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "callRendererFunction": {
+        "functionCallId": "call2",
+        "callFunction": {
+          "@call": "book",
+          "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+          "args": {"id": "a"}
+        }
+      }
+    },
+    {
+      "version": "1.0",
+      "callRendererFunction": {
+        "functionCallId": "call3",
+        "callFunction": {
+          "@call": "searchFlights",
+          "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+          "args": {"to": "Nowhere"}
+        }
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page21",
+        "components": [
+          {
+            "id": "c3",
+            "component": "Button",
+            "disabled": true,
+            "labelText": "Searching",
+            "action": {"event": {"name": "run"}}
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page21",
+        "components": [
+          {"id": "root", "component": "Column", "children": ["c1", "c2", "c3", "c4", "c14"]},
+          {
+            "id": "c3",
+            "component": "Button",
+            "disabled": false,
+            "labelText": "Search",
+            "action": {"event": {"name": "run"}}
+          },
+          {"id": "c14", "component": "Text", "text": "No flights found"}
+        ]
+      }
+    }
+  ],
+  "cart": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "page22",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {"id": "root", "component": "Column", "children": ["c1", "c2", "c8", "c14", "c20"]},
+          {"id": "c1", "component": "Text", "textStyle": "sys-typescale-headline", "text": "Cart"},
+          {"id": "c2", "component": "Card", "title": "Mug", "children": ["c3"]},
+          {
+            "id": "c3",
+            "component": "Row",
+            "align": "center",
+            "spacing": "medium",
+            "children": ["c4", "c5", "c6", "c7"]
+          },
+          {
+            "id": "c4",
+            "component": "Button",
+            "labelText": "Fewer",
+            "action": {"event": {"name": "run"}}
+          },
+          {"id": "c5", "component": "Text", "text": "2"},
+          {
+            "id": "c6",
+            "component": "Button",
+            "labelText": "More",
+            "action": {"event": {"name": "run"}}
+          },
+          {
+            "id": "c7",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {"value": "${formatCurrency(value: 24, currency: 'USD', decimals: 2)}"}
+            }
+          },
+          {"id": "c8", "component": "Card", "title": "Poster", "children": ["c9"]},
+          {
+            "id": "c9",
+            "component": "Row",
+            "align": "center",
+            "spacing": "medium",
+            "children": ["c10", "c11", "c12", "c13"]
+          },
+          {
+            "id": "c10",
+            "component": "Button",
+            "labelText": "Fewer",
+            "action": {"event": {"name": "run"}}
+          },
+          {"id": "c11", "component": "Text", "text": "1"},
+          {
+            "id": "c12",
+            "component": "Button",
+            "labelText": "More",
+            "action": {"event": {"name": "run"}}
+          },
+          {
+            "id": "c13",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {"value": "${formatCurrency(value: 20, currency: 'USD', decimals: 2)}"}
+            }
+          },
+          {"id": "c14", "component": "Card", "title": "Pen", "children": ["c15"]},
+          {
+            "id": "c15",
+            "component": "Row",
+            "align": "center",
+            "spacing": "medium",
+            "children": ["c16", "c17", "c18", "c19"]
+          },
+          {
+            "id": "c16",
+            "component": "Button",
+            "labelText": "Fewer",
+            "action": {"event": {"name": "run"}}
+          },
+          {"id": "c17", "component": "Text", "text": "4"},
+          {
+            "id": "c18",
+            "component": "Button",
+            "labelText": "More",
+            "action": {"event": {"name": "run"}}
+          },
+          {
+            "id": "c19",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {"value": "${formatCurrency(value: 12, currency: 'USD', decimals: 2)}"}
+            }
+          },
+          {"id": "c20", "component": "Column", "children": ["c21", "c24", "c27", "c30"]},
+          {"id": "c21", "component": "Row", "align": "center", "children": ["c22", "c23"]},
+          {
+            "id": "c22",
+            "component": "TextField",
+            "label": "Code",
+            "value": {"@path": "/values/c22"},
+            "errorText": "",
+            "action": {"event": {"name": "run", "context": {"value": {"@path": "/values/c22"}}}}
+          },
+          {
+            "id": "c23",
+            "component": "Button",
+            "labelText": "Apply",
+            "action": {"event": {"name": "run"}}
+          },
+          {"id": "c24", "component": "Row", "justify": "spaceBetween", "children": ["c25", "c26"]},
+          {"id": "c25", "component": "Text", "text": "Subtotal"},
+          {
+            "id": "c26",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {"value": "${formatCurrency(value: 56, currency: 'USD', decimals: 2)}"}
+            }
+          },
+          {"id": "c27", "component": "Row", "justify": "spaceBetween", "children": ["c28", "c29"]},
+          {"id": "c28", "component": "Text", "textStyle": "sys-typescale-title", "text": "Total"},
+          {
+            "id": "c29",
+            "component": "Text",
+            "textStyle": "sys-typescale-title",
+            "text": {
+              "@call": "formatString",
+              "args": {"value": "${formatCurrency(value: 56, currency: 'USD', decimals: 2)}"}
+            }
+          },
+          {
+            "id": "c30",
+            "component": "Button",
+            "configuration": "filled",
+            "labelText": "Checkout",
+            "action": {"event": {"name": "run"}}
+          }
+        ],
+        "dataModel": {"values": {"c22": ""}}
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page22",
+        "components": [
+          {"id": "c5", "component": "Text", "text": "3"},
+          {
+            "id": "c7",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {"value": "${formatCurrency(value: 36, currency: 'USD', decimals: 2)}"}
+            }
+          },
+          {
+            "id": "c26",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {"value": "${formatCurrency(value: 68, currency: 'USD', decimals: 2)}"}
+            }
+          },
+          {
+            "id": "c29",
+            "component": "Text",
+            "textStyle": "sys-typescale-title",
+            "text": {
+              "@call": "formatString",
+              "args": {"value": "${formatCurrency(value: 68, currency: 'USD', decimals: 2)}"}
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page22",
+        "components": [
+          {
+            "id": "c22",
+            "component": "TextField",
+            "label": "Code",
+            "value": {"@path": "/values/c22"},
+            "errorText": "Invalid code",
+            "action": {"event": {"name": "run", "context": {"value": {"@path": "/values/c22"}}}}
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page22",
+        "components": [
+          {"id": "c20", "component": "Column", "children": ["c21", "c24", "c31", "c27", "c30"]},
+          {
+            "id": "c22",
+            "component": "TextField",
+            "label": "Code",
+            "value": {"@path": "/values/c22"},
+            "errorText": "",
+            "action": {"event": {"name": "run", "context": {"value": {"@path": "/values/c22"}}}}
+          },
+          {"id": "c31", "component": "Row", "justify": "spaceBetween", "children": ["c32", "c33"]},
+          {"id": "c32", "component": "Text", "text": "Discount"},
+          {
+            "id": "c33",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {"value": "${formatCurrency(value: 6.8, currency: 'USD', decimals: 2)}"}
+            }
+          },
+          {
+            "id": "c29",
+            "component": "Text",
+            "textStyle": "sys-typescale-title",
+            "text": {
+              "@call": "formatString",
+              "args": {"value": "${formatCurrency(value: 61.2, currency: 'USD', decimals: 2)}"}
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "callRendererFunction": {
+        "functionCallId": "call1",
+        "callFunction": {
+          "@call": "checkout",
+          "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+          "args": {"total": 61.2}
+        }
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page22",
+        "components": [
+          {"id": "c5", "component": "Text", "text": "2"},
+          {
+            "id": "c7",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {"value": "${formatCurrency(value: 24, currency: 'USD', decimals: 2)}"}
+            }
+          },
+          {
+            "id": "c26",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {"value": "${formatCurrency(value: 56, currency: 'USD', decimals: 2)}"}
+            }
+          },
+          {
+            "id": "c33",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {"value": "${formatCurrency(value: 5.6, currency: 'USD', decimals: 2)}"}
+            }
+          },
+          {
+            "id": "c29",
+            "component": "Text",
+            "textStyle": "sys-typescale-title",
+            "text": {
+              "@call": "formatString",
+              "args": {"value": "${formatCurrency(value: 50.4, currency: 'USD', decimals: 2)}"}
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page22",
+        "components": [
+          {"id": "c5", "component": "Text", "text": "1"},
+          {
+            "id": "c7",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {"value": "${formatCurrency(value: 12, currency: 'USD', decimals: 2)}"}
+            }
+          },
+          {
+            "id": "c26",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {"value": "${formatCurrency(value: 44, currency: 'USD', decimals: 2)}"}
+            }
+          },
+          {
+            "id": "c33",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {"value": "${formatCurrency(value: 4.4, currency: 'USD', decimals: 2)}"}
+            }
+          },
+          {
+            "id": "c29",
+            "component": "Text",
+            "textStyle": "sys-typescale-title",
+            "text": {
+              "@call": "formatString",
+              "args": {"value": "${formatCurrency(value: 39.6, currency: 'USD', decimals: 2)}"}
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page22",
+        "components": [
+          {"id": "root", "component": "Column", "children": ["c1", "c8", "c14", "c20"]},
+          {
+            "id": "c26",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {"value": "${formatCurrency(value: 32, currency: 'USD', decimals: 2)}"}
+            }
+          },
+          {
+            "id": "c33",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {"value": "${formatCurrency(value: 3.2, currency: 'USD', decimals: 2)}"}
+            }
+          },
+          {
+            "id": "c29",
+            "component": "Text",
+            "textStyle": "sys-typescale-title",
+            "text": {
+              "@call": "formatString",
+              "args": {"value": "${formatCurrency(value: 28.8, currency: 'USD', decimals: 2)}"}
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page22",
+        "components": [
+          {"id": "root", "component": "Column", "children": ["c1", "c14", "c20"]},
+          {
+            "id": "c26",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {"value": "${formatCurrency(value: 12, currency: 'USD', decimals: 2)}"}
+            }
+          },
+          {
+            "id": "c33",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {"value": "${formatCurrency(value: 1.2, currency: 'USD', decimals: 2)}"}
+            }
+          },
+          {
+            "id": "c29",
+            "component": "Text",
+            "textStyle": "sys-typescale-title",
+            "text": {
+              "@call": "formatString",
+              "args": {"value": "${formatCurrency(value: 10.8, currency: 'USD', decimals: 2)}"}
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page22",
+        "components": [
+          {"id": "c17", "component": "Text", "text": "3"},
+          {
+            "id": "c19",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {"value": "${formatCurrency(value: 9, currency: 'USD', decimals: 2)}"}
+            }
+          },
+          {
+            "id": "c26",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {"value": "${formatCurrency(value: 9, currency: 'USD', decimals: 2)}"}
+            }
+          },
+          {
+            "id": "c33",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {"value": "${formatCurrency(value: 0.9, currency: 'USD', decimals: 2)}"}
+            }
+          },
+          {
+            "id": "c29",
+            "component": "Text",
+            "textStyle": "sys-typescale-title",
+            "text": {
+              "@call": "formatString",
+              "args": {"value": "${formatCurrency(value: 8.1, currency: 'USD', decimals: 2)}"}
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page22",
+        "components": [
+          {"id": "c17", "component": "Text", "text": "2"},
+          {
+            "id": "c19",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {"value": "${formatCurrency(value: 6, currency: 'USD', decimals: 2)}"}
+            }
+          },
+          {
+            "id": "c26",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {"value": "${formatCurrency(value: 6, currency: 'USD', decimals: 2)}"}
+            }
+          },
+          {
+            "id": "c33",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {"value": "${formatCurrency(value: 0.6, currency: 'USD', decimals: 2)}"}
+            }
+          },
+          {
+            "id": "c29",
+            "component": "Text",
+            "textStyle": "sys-typescale-title",
+            "text": {
+              "@call": "formatString",
+              "args": {"value": "${formatCurrency(value: 5.4, currency: 'USD', decimals: 2)}"}
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page22",
+        "components": [
+          {"id": "c17", "component": "Text", "text": "1"},
+          {
+            "id": "c19",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {"value": "${formatCurrency(value: 3, currency: 'USD', decimals: 2)}"}
+            }
+          },
+          {
+            "id": "c26",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {"value": "${formatCurrency(value: 3, currency: 'USD', decimals: 2)}"}
+            }
+          },
+          {
+            "id": "c33",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {"value": "${formatCurrency(value: 0.3, currency: 'USD', decimals: 2)}"}
+            }
+          },
+          {
+            "id": "c29",
+            "component": "Text",
+            "textStyle": "sys-typescale-title",
+            "text": {
+              "@call": "formatString",
+              "args": {"value": "${formatCurrency(value: 2.7, currency: 'USD', decimals: 2)}"}
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page22",
+        "components": [
+          {"id": "root", "component": "Column", "children": ["c1", "c34"]},
+          {"id": "c34", "component": "Text", "text": "Your cart is empty"}
+        ]
+      }
+    }
+  ],
+  "signup": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "page23",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {"id": "root", "component": "Column", "children": ["c1", "c2"]},
+          {
+            "id": "c1",
+            "component": "Text",
+            "textStyle": "sys-typescale-headline",
+            "text": "Sign up"
+          },
+          {"id": "c2", "component": "Column", "children": ["c3", "c4", "c5", "c6"]},
+          {
+            "id": "c3",
+            "component": "TextField",
+            "label": "Email",
+            "type": "email",
+            "value": {"@path": "/values/c3"},
+            "errorText": "",
+            "action": {"event": {"name": "run", "context": {"value": {"@path": "/values/c3"}}}}
+          },
+          {
+            "id": "c4",
+            "component": "TextField",
+            "label": "Password",
+            "value": {"@path": "/values/c4"},
+            "errorText": "",
+            "action": {"event": {"name": "run", "context": {"value": {"@path": "/values/c4"}}}}
+          },
+          {
+            "id": "c5",
+            "component": "Checkbox",
+            "label": "I agree to the terms",
+            "checked": {"@path": "/values/c5"},
+            "action": {"event": {"name": "run", "context": {"value": {"@path": "/values/c5"}}}}
+          },
+          {
+            "id": "c6",
+            "component": "Button",
+            "disabled": true,
+            "labelText": "Create account",
+            "action": {"event": {"name": "run"}}
+          }
+        ],
+        "dataModel": {"values": {"c3": "", "c4": "", "c5": false}}
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page23",
+        "components": [
+          {
+            "id": "c3",
+            "component": "TextField",
+            "label": "Email",
+            "type": "email",
+            "value": {"@path": "/values/c3"},
+            "errorText": "Enter a valid email",
+            "action": {"event": {"name": "run", "context": {"value": {"@path": "/values/c3"}}}}
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page23",
+        "components": [
+          {
+            "id": "c3",
+            "component": "TextField",
+            "label": "Email",
+            "type": "email",
+            "value": {"@path": "/values/c3"},
+            "errorText": "",
+            "action": {"event": {"name": "run", "context": {"value": {"@path": "/values/c3"}}}}
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page23",
+        "components": [
+          {
+            "id": "c4",
+            "component": "TextField",
+            "label": "Password",
+            "value": {"@path": "/values/c4"},
+            "errorText": "Use at least 8 characters",
+            "action": {"event": {"name": "run", "context": {"value": {"@path": "/values/c4"}}}}
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page23",
+        "components": [
+          {
+            "id": "c4",
+            "component": "TextField",
+            "label": "Password",
+            "value": {"@path": "/values/c4"},
+            "errorText": "",
+            "action": {"event": {"name": "run", "context": {"value": {"@path": "/values/c4"}}}}
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page23",
+        "components": [
+          {
+            "id": "c6",
+            "component": "Button",
+            "disabled": false,
+            "labelText": "Create account",
+            "action": {"event": {"name": "run"}}
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "callRendererFunction": {
+        "functionCallId": "call1",
+        "callFunction": {
+          "@call": "signup",
+          "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+          "args": {"email": "sam@example.com"}
+        }
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page23",
+        "components": [
+          {"id": "c2", "component": "Column", "children": ["c3", "c4"]},
+          {
+            "id": "c3",
+            "component": "Text",
+            "textStyle": "sys-typescale-title",
+            "text": "Check your inbox"
+          },
+          {"id": "c4", "component": "Text", "text": "sam@example.com"}
+        ]
+      }
+    }
+  ],
+  "trip": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "page24",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {"id": "root", "component": "Column", "children": ["c1", "c2", "c3", "c7"]},
+          {
+            "id": "c1",
+            "component": "Text",
+            "textStyle": "sys-typescale-headline",
+            "text": "Trip plan"
+          },
+          {
+            "id": "c2",
+            "component": "SegmentedButton",
+            "options": [
+              {"labelText": "Day 1", "value": "1"},
+              {"labelText": "Day 2", "value": "2"}
+            ],
+            "selectedValues": {"@path": "/values/c2"},
+            "action": {"event": {"name": "run", "context": {"value": {"@path": "/values/c2"}}}}
+          },
+          {
+            "id": "c3",
+            "component": "Card",
+            "title": "Louvre",
+            "children": ["c4"],
+            "action": {"event": {"name": "run"}}
+          },
+          {"id": "c4", "component": "Row", "align": "center", "children": ["c5", "c6"]},
+          {"id": "c5", "component": "Text", "text": "09:00"},
+          {"id": "c6", "component": "Badge", "variant": "label", "text": "museum"},
+          {
+            "id": "c7",
+            "component": "Card",
+            "title": "Le Marais",
+            "children": ["c8"],
+            "action": {"event": {"name": "run"}}
+          },
+          {"id": "c8", "component": "Row", "align": "center", "children": ["c9", "c10"]},
+          {"id": "c9", "component": "Text", "text": "13:00"},
+          {"id": "c10", "component": "Badge", "variant": "label", "text": "food"}
+        ],
+        "dataModel": {"values": {"c2": ["1"]}}
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page24",
+        "components": [
+          {
+            "id": "c3",
+            "component": "Card",
+            "title": "Louvre",
+            "children": ["c4", "c11"],
+            "action": {"event": {"name": "run"}}
+          },
+          {"id": "c11", "component": "Text", "text": "Book ahead"}
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page24",
+        "components": [
+          {
+            "id": "c3",
+            "component": "Card",
+            "title": "Louvre",
+            "children": ["c4"],
+            "action": {"event": {"name": "run"}}
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page24",
+        "components": [
+          {"id": "root", "component": "Column", "children": ["c1", "c2", "c12"]},
+          {
+            "id": "c12",
+            "component": "Card",
+            "title": "Versailles",
+            "children": ["c13"],
+            "action": {"event": {"name": "run"}}
+          },
+          {"id": "c13", "component": "Row", "align": "center", "children": ["c14", "c15"]},
+          {"id": "c14", "component": "Text", "text": "10:00"},
+          {"id": "c15", "component": "Badge", "variant": "label", "text": "palace"}
+        ]
+      }
+    }
+  ],
+  "spending": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "page25",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {"id": "root", "component": "Column", "children": ["c1", "c2", "c3"]},
+          {
+            "id": "c1",
+            "component": "Text",
+            "textStyle": "sys-typescale-headline",
+            "text": "Spending"
+          },
+          {
+            "id": "c2",
+            "component": "OptionSelector",
+            "label": "Month",
+            "options": ["November", "December"],
+            "selectedValues": {"@path": "/values/c2"},
+            "action": {"event": {"name": "run", "context": {"value": {"@path": "/values/c2"}}}}
+          },
+          {"id": "c3", "component": "Text", "text": "Loading"}
+        ],
+        "dataModel": {"values": {"c2": ["December"]}}
+      }
+    },
+    {
+      "version": "1.0",
+      "callRendererFunction": {
+        "functionCallId": "call1",
+        "callFunction": {
+          "@call": "getSpending",
+          "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+          "args": {"month": "December"}
+        }
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page25",
+        "components": [
+          {"id": "c3", "component": "Column", "children": ["c4", "c5", "c9", "c13"]},
+          {
+            "id": "c4",
+            "component": "Text",
+            "textStyle": "sys-typescale-headline",
+            "text": {
+              "@call": "formatString",
+              "args": {"value": "${formatCurrency(value: 1500, currency: 'USD', decimals: 2)}"}
+            }
+          },
+          {
+            "id": "c5",
+            "component": "Row",
+            "justify": "spaceBetween",
+            "children": ["c6", "c7", "c8"]
+          },
+          {"id": "c6", "component": "Text", "text": "Rent"},
+          {
+            "id": "c7",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {"value": "${formatCurrency(value: 900, currency: 'USD', decimals: 2)}"}
+            }
+          },
+          {"id": "c8", "component": "Text", "text": "60%"},
+          {
+            "id": "c9",
+            "component": "Row",
+            "justify": "spaceBetween",
+            "children": ["c10", "c11", "c12"]
+          },
+          {"id": "c10", "component": "Text", "text": "Food"},
+          {
+            "id": "c11",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {"value": "${formatCurrency(value: 300, currency: 'USD', decimals: 2)}"}
+            }
+          },
+          {"id": "c12", "component": "Text", "text": "20%"},
+          {
+            "id": "c13",
+            "component": "Row",
+            "justify": "spaceBetween",
+            "children": ["c14", "c15", "c16"]
+          },
+          {"id": "c14", "component": "Text", "text": "Fun"},
+          {
+            "id": "c15",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {"value": "${formatCurrency(value: 300, currency: 'USD', decimals: 2)}"}
+            }
+          },
+          {"id": "c16", "component": "Text", "text": "20%"}
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "callRendererFunction": {
+        "functionCallId": "call2",
+        "callFunction": {
+          "@call": "getSpending",
+          "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+          "args": {"month": "November"}
+        }
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page25",
+        "components": [{"id": "c3", "component": "Text", "text": "Loading"}]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page25",
+        "components": [
+          {"id": "c3", "component": "Column", "children": ["c4", "c5", "c9"]},
+          {
+            "id": "c4",
+            "component": "Text",
+            "textStyle": "sys-typescale-headline",
+            "text": {
+              "@call": "formatString",
+              "args": {"value": "${formatCurrency(value: 400, currency: 'USD', decimals: 2)}"}
+            }
+          },
+          {
+            "id": "c7",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {"value": "${formatCurrency(value: 300, currency: 'USD', decimals: 2)}"}
+            }
+          },
+          {"id": "c8", "component": "Text", "text": "75%"},
+          {
+            "id": "c11",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {"value": "${formatCurrency(value: 100, currency: 'USD', decimals: 2)}"}
+            }
+          },
+          {"id": "c12", "component": "Text", "text": "25%"}
+        ]
+      }
+    }
+  ],
+  "quiz": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "page26",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {"id": "root", "component": "Column", "children": ["c1", "c2"]},
+          {"id": "c1", "component": "Text", "textStyle": "sys-typescale-headline", "text": "Quiz"},
+          {"id": "c2", "component": "Column", "children": ["c3", "c4", "c5", "c6", "c7", "c8"]},
+          {
+            "id": "c3",
+            "component": "ProgressIndicator",
+            "behavior": "determinate",
+            "value": 33.33333333333333
+          },
+          {
+            "id": "c4",
+            "component": "Text",
+            "textStyle": "sys-typescale-label",
+            "text": "Question 1 of 3"
+          },
+          {
+            "id": "c5",
+            "component": "Text",
+            "textStyle": "sys-typescale-title",
+            "text": "Capital of France?"
+          },
+          {
+            "id": "c6",
+            "component": "Button",
+            "disabled": false,
+            "labelText": "Paris",
+            "action": {"event": {"name": "run"}}
+          },
+          {
+            "id": "c7",
+            "component": "Button",
+            "disabled": false,
+            "labelText": "Rome",
+            "action": {"event": {"name": "run"}}
+          },
+          {
+            "id": "c8",
+            "component": "Button",
+            "disabled": false,
+            "labelText": "Oslo",
+            "action": {"event": {"name": "run"}}
+          }
+        ],
+        "dataModel": {"values": {}}
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page26",
+        "components": [
+          {
+            "id": "c2",
+            "component": "Column",
+            "children": ["c3", "c4", "c5", "c6", "c7", "c8", "c9", "c10"]
+          },
+          {
+            "id": "c6",
+            "component": "Button",
+            "disabled": true,
+            "labelText": "Paris",
+            "action": {"event": {"name": "run"}}
+          },
+          {
+            "id": "c7",
+            "component": "Button",
+            "disabled": true,
+            "labelText": "Rome",
+            "action": {"event": {"name": "run"}}
+          },
+          {
+            "id": "c8",
+            "component": "Button",
+            "disabled": true,
+            "labelText": "Oslo",
+            "action": {"event": {"name": "run"}}
+          },
+          {"id": "c9", "component": "Text", "text": "Correct"},
+          {
+            "id": "c10",
+            "component": "Button",
+            "configuration": "filled",
+            "labelText": "Next",
+            "action": {"event": {"name": "run"}}
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page26",
+        "components": [
+          {"id": "c2", "component": "Column", "children": ["c3", "c4", "c5", "c11", "c12", "c13"]},
+          {
+            "id": "c3",
+            "component": "ProgressIndicator",
+            "behavior": "determinate",
+            "value": 66.66666666666666
+          },
+          {
+            "id": "c4",
+            "component": "Text",
+            "textStyle": "sys-typescale-label",
+            "text": "Question 2 of 3"
+          },
+          {"id": "c5", "component": "Text", "textStyle": "sys-typescale-title", "text": "2 + 3?"},
+          {
+            "id": "c11",
+            "component": "Button",
+            "disabled": false,
+            "labelText": "4",
+            "action": {"event": {"name": "run"}}
+          },
+          {
+            "id": "c12",
+            "component": "Button",
+            "disabled": false,
+            "labelText": "5",
+            "action": {"event": {"name": "run"}}
+          },
+          {
+            "id": "c13",
+            "component": "Button",
+            "disabled": false,
+            "labelText": "6",
+            "action": {"event": {"name": "run"}}
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page26",
+        "components": [
+          {
+            "id": "c2",
+            "component": "Column",
+            "children": ["c3", "c4", "c5", "c11", "c12", "c13", "c9", "c10"]
+          },
+          {
+            "id": "c11",
+            "component": "Button",
+            "disabled": true,
+            "labelText": "4",
+            "action": {"event": {"name": "run"}}
+          },
+          {
+            "id": "c12",
+            "component": "Button",
+            "disabled": true,
+            "labelText": "5",
+            "action": {"event": {"name": "run"}}
+          },
+          {
+            "id": "c13",
+            "component": "Button",
+            "disabled": true,
+            "labelText": "6",
+            "action": {"event": {"name": "run"}}
+          },
+          {"id": "c9", "component": "Text", "text": "Wrong"}
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page26",
+        "components": [
+          {"id": "c2", "component": "Column", "children": ["c3", "c4", "c5", "c14", "c15", "c16"]},
+          {"id": "c3", "component": "ProgressIndicator", "behavior": "determinate", "value": 100},
+          {
+            "id": "c4",
+            "component": "Text",
+            "textStyle": "sys-typescale-label",
+            "text": "Question 3 of 3"
+          },
+          {
+            "id": "c5",
+            "component": "Text",
+            "textStyle": "sys-typescale-title",
+            "text": "Largest planet?"
+          },
+          {
+            "id": "c14",
+            "component": "Button",
+            "disabled": false,
+            "labelText": "Mars",
+            "action": {"event": {"name": "run"}}
+          },
+          {
+            "id": "c15",
+            "component": "Button",
+            "disabled": false,
+            "labelText": "Venus",
+            "action": {"event": {"name": "run"}}
+          },
+          {
+            "id": "c16",
+            "component": "Button",
+            "disabled": false,
+            "labelText": "Jupiter",
+            "action": {"event": {"name": "run"}}
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page26",
+        "components": [
+          {
+            "id": "c2",
+            "component": "Column",
+            "children": ["c3", "c4", "c5", "c14", "c15", "c16", "c9", "c10"]
+          },
+          {
+            "id": "c14",
+            "component": "Button",
+            "disabled": true,
+            "labelText": "Mars",
+            "action": {"event": {"name": "run"}}
+          },
+          {
+            "id": "c15",
+            "component": "Button",
+            "disabled": true,
+            "labelText": "Venus",
+            "action": {"event": {"name": "run"}}
+          },
+          {
+            "id": "c16",
+            "component": "Button",
+            "disabled": true,
+            "labelText": "Jupiter",
+            "action": {"event": {"name": "run"}}
+          },
+          {"id": "c9", "component": "Text", "text": "Correct"}
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page26",
+        "components": [
+          {"id": "c2", "component": "Column", "children": ["c3", "c4"]},
+          {
+            "id": "c3",
+            "component": "Text",
+            "textStyle": "sys-typescale-title",
+            "text": "You got 2 of 3"
+          },
+          {
+            "id": "c4",
+            "component": "Button",
+            "labelText": "Try again",
+            "action": {"event": {"name": "run"}}
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page26",
+        "components": [
+          {"id": "c2", "component": "Column", "children": ["c3", "c4", "c5", "c6", "c7", "c8"]},
+          {
+            "id": "c3",
+            "component": "ProgressIndicator",
+            "behavior": "determinate",
+            "value": 33.33333333333333
+          },
+          {
+            "id": "c4",
+            "component": "Text",
+            "textStyle": "sys-typescale-label",
+            "text": "Question 1 of 3"
+          },
+          {
+            "id": "c5",
+            "component": "Text",
+            "textStyle": "sys-typescale-title",
+            "text": "Capital of France?"
+          },
+          {
+            "id": "c6",
+            "component": "Button",
+            "disabled": false,
+            "labelText": "Paris",
+            "action": {"event": {"name": "run"}}
+          },
+          {
+            "id": "c7",
+            "component": "Button",
+            "disabled": false,
+            "labelText": "Rome",
+            "action": {"event": {"name": "run"}}
+          },
+          {
+            "id": "c8",
+            "component": "Button",
+            "disabled": false,
+            "labelText": "Oslo",
+            "action": {"event": {"name": "run"}}
+          }
+        ]
+      }
+    }
+  ],
+  "compare": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "page27",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {"id": "root", "component": "Column", "children": ["c1", "c2", "c3", "c7", "c11"]},
+          {
+            "id": "c1",
+            "component": "Text",
+            "textStyle": "sys-typescale-headline",
+            "text": "Compare phones"
+          },
+          {
+            "id": "c2",
+            "component": "SegmentedButton",
+            "options": [
+              {"labelText": "Price", "value": "price"},
+              {"labelText": "Storage", "value": "storage"},
+              {"labelText": "Rating", "value": "rating"}
+            ],
+            "selectedValues": {"@path": "/values/c2"},
+            "action": {"event": {"name": "run", "context": {"value": {"@path": "/values/c2"}}}}
+          },
+          {"id": "c3", "component": "Card", "title": "Nova", "children": ["c4", "c5", "c6"]},
+          {
+            "id": "c4",
+            "component": "Text",
+            "textStyle": "sys-typescale-title",
+            "text": {
+              "@call": "formatString",
+              "args": {"value": "${formatCurrency(value: 499, currency: 'USD', decimals: 2)}"}
+            }
+          },
+          {"id": "c5", "component": "Text", "text": "256 GB"},
+          {"id": "c6", "component": "Text", "text": "Rating 4.1"},
+          {"id": "c7", "component": "Card", "title": "Pixel", "children": ["c8", "c9", "c10"]},
+          {
+            "id": "c8",
+            "component": "Text",
+            "textStyle": "sys-typescale-title",
+            "text": {
+              "@call": "formatString",
+              "args": {"value": "${formatCurrency(value: 699, currency: 'USD', decimals: 2)}"}
+            }
+          },
+          {"id": "c9", "component": "Text", "text": "128 GB"},
+          {"id": "c10", "component": "Text", "text": "Rating 4.5"},
+          {
+            "id": "c11",
+            "component": "Card",
+            "title": "Edge",
+            "children": ["c12", "c13", "c14", "c15"]
+          },
+          {
+            "id": "c12",
+            "component": "Text",
+            "textStyle": "sys-typescale-title",
+            "text": {
+              "@call": "formatString",
+              "args": {"value": "${formatCurrency(value: 899, currency: 'USD', decimals: 2)}"}
+            }
+          },
+          {"id": "c13", "component": "Text", "text": "512 GB"},
+          {"id": "c14", "component": "Text", "text": "Rating 4.7"},
+          {"id": "c15", "component": "Badge", "variant": "label", "text": "Best value"}
+        ],
+        "dataModel": {"values": {"c2": ["price"]}}
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page27",
+        "components": [
+          {"id": "root", "component": "Column", "children": ["c1", "c2", "c11", "c7", "c3"]}
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page27",
+        "components": [
+          {"id": "root", "component": "Column", "children": ["c1", "c2", "c11", "c3", "c7"]}
+        ]
+      }
+    }
+  ],
+  "loan": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "page28",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9"]
+          },
+          {
+            "id": "c1",
+            "component": "Text",
+            "textStyle": "sys-typescale-headline",
+            "text": "Loan calculator"
+          },
+          {
+            "id": "c2",
+            "component": "Slider",
+            "leadingText": "Amount",
+            "min": 1000,
+            "max": 50000,
+            "step": 500,
+            "value": {"@path": "/values/c2"},
+            "action": {"event": {"name": "run", "context": {"value": {"@path": "/values/c2"}}}}
+          },
+          {
+            "id": "c3",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {"value": "${formatCurrency(value: 10000, currency: 'USD', decimals: 2)}"}
+            }
+          },
+          {
+            "id": "c4",
+            "component": "Slider",
+            "leadingText": "Years",
+            "min": 1,
+            "max": 10,
+            "step": 1,
+            "value": {"@path": "/values/c4"},
+            "action": {"event": {"name": "run", "context": {"value": {"@path": "/values/c4"}}}}
+          },
+          {"id": "c5", "component": "Text", "text": "5 years"},
+          {
+            "id": "c6",
+            "component": "Slider",
+            "leadingText": "Rate",
+            "min": 0,
+            "max": 15,
+            "step": 0.5,
+            "value": {"@path": "/values/c6"},
+            "action": {"event": {"name": "run", "context": {"value": {"@path": "/values/c6"}}}}
+          },
+          {"id": "c7", "component": "Text", "text": "6% a year"},
+          {
+            "id": "c8",
+            "component": "Text",
+            "textStyle": "sys-typescale-title",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "Monthly payment ${formatCurrency(value: 193.32801529428275, currency: 'USD', decimals: 2)}"
+              }
+            }
+          },
+          {
+            "id": "c9",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "Total interest ${formatCurrency(value: 1599.680917656966, currency: 'USD', decimals: 2)}"
+              }
+            }
+          }
+        ],
+        "dataModel": {"values": {"c2": 10000, "c4": 5, "c6": 6}}
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page28",
+        "components": [
+          {"id": "c7", "component": "Text", "text": "0% a year"},
+          {
+            "id": "c8",
+            "component": "Text",
+            "textStyle": "sys-typescale-title",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "Monthly payment ${formatCurrency(value: 166.66666666666666, currency: 'USD', decimals: 2)}"
+              }
+            }
+          },
+          {
+            "id": "c9",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "Total interest ${formatCurrency(value: 0, currency: 'USD', decimals: 2)}"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page28",
+        "components": [
+          {"id": "c5", "component": "Text", "text": "1 year"},
+          {
+            "id": "c8",
+            "component": "Text",
+            "textStyle": "sys-typescale-title",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "Monthly payment ${formatCurrency(value: 833.3333333333334, currency: 'USD', decimals: 2)}"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "comments": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "page29",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {"id": "root", "component": "Column", "children": ["c1", "c2", "c3"]},
+          {
+            "id": "c1",
+            "component": "Text",
+            "textStyle": "sys-typescale-headline",
+            "text": "Comments"
+          },
+          {
+            "id": "c2",
+            "component": "TextField",
+            "label": "Comment",
+            "value": {"@path": "/values/c2"},
+            "action": {"event": {"name": "run", "context": {"value": {"@path": "/values/c2"}}}}
+          },
+          {
+            "id": "c3",
+            "component": "Button",
+            "disabled": true,
+            "labelText": "Post",
+            "action": {"event": {"name": "run"}}
+          }
+        ],
+        "dataModel": {"values": {"c2": ""}}
+      }
+    },
+    {
+      "version": "1.0",
+      "callRendererFunction": {
+        "functionCallId": "call1",
+        "callFunction": {
+          "@call": "getComments",
+          "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+          "args": {}
+        }
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page29",
+        "components": [
+          {"id": "root", "component": "Column", "children": ["c1", "c2", "c3", "c4", "c7"]},
+          {"id": "c4", "component": "Card", "title": "Ana", "children": ["c5", "c6"]},
+          {"id": "c5", "component": "Text", "text": "Great trip"},
+          {
+            "id": "c6",
+            "component": "Button",
+            "disabled": false,
+            "labelText": "Like (3)",
+            "action": {"event": {"name": "run"}}
+          },
+          {"id": "c7", "component": "Card", "title": "Bo", "children": ["c8", "c9"]},
+          {"id": "c8", "component": "Text", "text": "So jealous"},
+          {
+            "id": "c9",
+            "component": "Button",
+            "disabled": false,
+            "labelText": "Like (0)",
+            "action": {"event": {"name": "run"}}
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page29",
+        "components": [
+          {
+            "id": "c6",
+            "component": "Button",
+            "disabled": true,
+            "labelText": "Like (4)",
+            "action": {"event": {"name": "run"}}
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page29",
+        "components": [
+          {
+            "id": "c3",
+            "component": "Button",
+            "disabled": false,
+            "labelText": "Post",
+            "action": {"event": {"name": "run"}}
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "callRendererFunction": {
+        "functionCallId": "call2",
+        "callFunction": {
+          "@call": "postComment",
+          "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+          "args": {"text": "Nice"}
+        }
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page29",
+        "components": [
+          {
+            "id": "c3",
+            "component": "Button",
+            "disabled": true,
+            "labelText": "Post",
+            "action": {"event": {"name": "run"}}
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "page29", "path": "/values/c2", "value": ""}
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page29",
+        "components": [
+          {"id": "root", "component": "Column", "children": ["c1", "c2", "c3", "c10", "c4", "c7"]},
+          {"id": "c10", "component": "Card", "title": "You", "children": ["c11", "c12"]},
+          {"id": "c11", "component": "Text", "text": "Nice"},
+          {
+            "id": "c12",
+            "component": "Button",
+            "disabled": false,
+            "labelText": "Like (0)",
+            "action": {"event": {"name": "run"}}
+          }
+        ]
+      }
+    }
+  ],
+  "settings": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "page30",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {"id": "root", "component": "Column", "children": ["c1", "c2", "c3", "c6"]},
+          {
+            "id": "c1",
+            "component": "Text",
+            "textStyle": "sys-typescale-headline",
+            "text": "Notifications"
+          },
+          {
+            "id": "c2",
+            "component": "Switch",
+            "label": "Notifications",
+            "checked": {"@path": "/values/c2"},
+            "action": {"event": {"name": "run", "context": {"value": {"@path": "/values/c2"}}}}
+          },
+          {"id": "c3", "component": "Column", "children": ["c4", "c5"]},
+          {
+            "id": "c4",
+            "component": "Switch",
+            "label": "Email",
+            "checked": {"@path": "/values/c4"},
+            "action": {"event": {"name": "run", "context": {"value": {"@path": "/values/c4"}}}}
+          },
+          {
+            "id": "c5",
+            "component": "Switch",
+            "label": "Sound",
+            "checked": {"@path": "/values/c5"},
+            "action": {"event": {"name": "run", "context": {"value": {"@path": "/values/c5"}}}}
+          },
+          {
+            "id": "c6",
+            "component": "Button",
+            "disabled": true,
+            "labelText": "Save",
+            "action": {"event": {"name": "run"}}
+          }
+        ],
+        "dataModel": {"values": {"c2": true, "c4": true, "c5": false}}
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "page30", "path": "/values/c7", "value": 5}
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page30",
+        "components": [
+          {"id": "c3", "component": "Column", "children": ["c4", "c5", "c7"]},
+          {
+            "id": "c7",
+            "component": "Slider",
+            "leadingText": "Volume",
+            "min": 0,
+            "max": 10,
+            "step": 1,
+            "value": {"@path": "/values/c7"},
+            "action": {"event": {"name": "run", "context": {"value": {"@path": "/values/c7"}}}}
+          },
+          {
+            "id": "c6",
+            "component": "Button",
+            "disabled": false,
+            "labelText": "Save",
+            "action": {"event": {"name": "run"}}
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "callRendererFunction": {
+        "functionCallId": "call1",
+        "callFunction": {
+          "@call": "save",
+          "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+          "args": {"notifications": true, "email": true, "sound": true, "volume": 8}
+        }
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page30",
+        "components": [
+          {"id": "root", "component": "Column", "children": ["c1", "c2", "c3", "c6", "c8"]},
+          {
+            "id": "c6",
+            "component": "Button",
+            "disabled": true,
+            "labelText": "Save",
+            "action": {"event": {"name": "run"}}
+          },
+          {"id": "c8", "component": "Text", "text": "Saved"}
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page30",
+        "components": [
+          {"id": "root", "component": "Column", "children": ["c1", "c2", "c6"]},
+          {
+            "id": "c6",
+            "component": "Button",
+            "disabled": false,
+            "labelText": "Save",
+            "action": {"event": {"name": "run"}}
+          }
+        ]
+      }
+    }
+  ],
+  "weather": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "page31",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {"id": "root", "component": "Column", "children": ["c1", "c2", "c11", "c12"]},
+          {
+            "id": "c1",
+            "component": "Text",
+            "textStyle": "sys-typescale-headline",
+            "text": "Weather today"
+          },
+          {
+            "id": "c2",
+            "component": "Row",
+            "align": "stretch",
+            "spacing": "medium",
+            "children": ["c3", "c7"]
+          },
+          {"id": "c3", "component": "Card", "title": "Seattle", "children": ["c4", "c5", "c6"]},
+          {"id": "c4", "component": "Text", "textStyle": "sys-typescale-headline", "text": "53°F"},
+          {"id": "c5", "component": "Text", "text": "Fog, then sun"},
+          {
+            "id": "c6",
+            "component": "Text",
+            "textStyle": "sys-typescale-caption",
+            "text": "Low 38°F · Rain 2%"
+          },
+          {"id": "c7", "component": "Card", "title": "Portland", "children": ["c8", "c9", "c10"]},
+          {"id": "c8", "component": "Text", "textStyle": "sys-typescale-headline", "text": "56°F"},
+          {"id": "c9", "component": "Text", "text": "Mostly sunny"},
+          {
+            "id": "c10",
+            "component": "Text",
+            "textStyle": "sys-typescale-caption",
+            "text": "Low 39°F · Rain 3%"
+          },
+          {
+            "id": "c11",
+            "component": "Text",
+            "textStyle": "sys-typescale-title",
+            "text": "Which city wins?"
+          },
+          {"id": "c12", "component": "Text", "text": "Portland, by three degrees and more sun"}
+        ],
+        "dataModel": {"values": {}}
+      }
+    }
+  ],
+  "bagels": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "page32",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {"id": "root", "component": "Column", "children": ["c1", "c2", "c3", "c4", "c7", "c10"]},
+          {
+            "id": "c1",
+            "component": "Text",
+            "textStyle": "sys-typescale-headline",
+            "text": "Bagel recipe"
+          },
+          {
+            "id": "c2",
+            "component": "Slider",
+            "leadingText": "Bagels",
+            "min": 1,
+            "max": 12,
+            "step": 1,
+            "value": {"@path": "/values/c2"},
+            "action": {"event": {"name": "run", "context": {"value": {"@path": "/values/c2"}}}}
+          },
+          {"id": "c3", "component": "Text", "textStyle": "sys-typescale-title", "text": "7 bagels"},
+          {"id": "c4", "component": "Row", "justify": "spaceBetween", "children": ["c5", "c6"]},
+          {"id": "c5", "component": "Text", "text": "Bread flour"},
+          {"id": "c6", "component": "Text", "text": "525 g"},
+          {"id": "c7", "component": "Row", "justify": "spaceBetween", "children": ["c8", "c9"]},
+          {"id": "c8", "component": "Text", "text": "Water"},
+          {"id": "c9", "component": "Text", "text": "315 g"},
+          {"id": "c10", "component": "Row", "justify": "spaceBetween", "children": ["c11", "c12"]},
+          {"id": "c11", "component": "Text", "text": "Salt"},
+          {"id": "c12", "component": "Text", "text": "14 g"}
+        ],
+        "dataModel": {"values": {"c2": 7}}
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page32",
+        "components": [
+          {
+            "id": "c3",
+            "component": "Text",
+            "textStyle": "sys-typescale-title",
+            "text": "12 bagels"
+          },
+          {"id": "c6", "component": "Text", "text": "900 g"},
+          {"id": "c9", "component": "Text", "text": "540 g"},
+          {"id": "c12", "component": "Text", "text": "24 g"}
+        ]
+      }
+    }
+  ],
+  "runs": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "page33",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {"id": "root", "component": "Column", "children": ["c1", "c2", "c11", "c12"]},
+          {
+            "id": "c1",
+            "component": "Text",
+            "textStyle": "sys-typescale-headline",
+            "text": "Five-kilometre runs"
+          },
+          {
+            "id": "c2",
+            "component": "Row",
+            "overflow": "wrap",
+            "children": ["c3", "c4", "c5", "c6", "c7", "c8", "c9", "c10"]
+          },
+          {
+            "id": "c3",
+            "component": "Button",
+            "configuration": "outlined",
+            "labelText": "Run 1",
+            "action": {"event": {"name": "run"}}
+          },
+          {
+            "id": "c4",
+            "component": "Button",
+            "configuration": "outlined",
+            "labelText": "Run 2",
+            "action": {"event": {"name": "run"}}
+          },
+          {
+            "id": "c5",
+            "component": "Button",
+            "configuration": "outlined",
+            "labelText": "Run 3",
+            "action": {"event": {"name": "run"}}
+          },
+          {
+            "id": "c6",
+            "component": "Button",
+            "configuration": "outlined",
+            "labelText": "Run 4",
+            "action": {"event": {"name": "run"}}
+          },
+          {
+            "id": "c7",
+            "component": "Button",
+            "configuration": "outlined",
+            "labelText": "Run 5",
+            "action": {"event": {"name": "run"}}
+          },
+          {
+            "id": "c8",
+            "component": "Button",
+            "configuration": "outlined",
+            "labelText": "Run 6",
+            "action": {"event": {"name": "run"}}
+          },
+          {
+            "id": "c9",
+            "component": "Button",
+            "configuration": "outlined",
+            "labelText": "Run 7",
+            "action": {"event": {"name": "run"}}
+          },
+          {
+            "id": "c10",
+            "component": "Button",
+            "configuration": "filled",
+            "labelText": "Run 8",
+            "action": {"event": {"name": "run"}}
+          },
+          {
+            "id": "c11",
+            "component": "Text",
+            "textStyle": "sys-typescale-title",
+            "text": "Run 8 · 25:40"
+          },
+          {"id": "c12", "component": "Text", "text": "2:30 faster"}
+        ],
+        "dataModel": {"values": {}}
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page33",
+        "components": [
+          {
+            "id": "c6",
+            "component": "Button",
+            "configuration": "filled",
+            "labelText": "Run 4",
+            "action": {"event": {"name": "run"}}
+          },
+          {
+            "id": "c10",
+            "component": "Button",
+            "configuration": "outlined",
+            "labelText": "Run 8",
+            "action": {"event": {"name": "run"}}
+          },
+          {
+            "id": "c11",
+            "component": "Text",
+            "textStyle": "sys-typescale-title",
+            "text": "Run 4 · 27:05"
+          },
+          {"id": "c12", "component": "Text", "text": "1:05 faster"}
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page33",
+        "components": [
+          {
+            "id": "c3",
+            "component": "Button",
+            "configuration": "filled",
+            "labelText": "Run 1",
+            "action": {"event": {"name": "run"}}
+          },
+          {
+            "id": "c6",
+            "component": "Button",
+            "configuration": "outlined",
+            "labelText": "Run 4",
+            "action": {"event": {"name": "run"}}
+          },
+          {
+            "id": "c11",
+            "component": "Text",
+            "textStyle": "sys-typescale-title",
+            "text": "Run 1 · 28:10"
+          },
+          {"id": "c12", "component": "Text", "text": "First run"}
+        ]
+      }
+    }
+  ],
+  "sunset": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "page34",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {"id": "root", "component": "Column", "children": ["c1", "c2", "c3", "c4", "c5"]},
+          {
+            "id": "c1",
+            "component": "Text",
+            "textStyle": "sys-typescale-headline",
+            "text": "Sunset through the year"
+          },
+          {
+            "id": "c2",
+            "component": "Slider",
+            "leadingText": "Month",
+            "min": 1,
+            "max": 12,
+            "step": 1,
+            "value": {"@path": "/values/c2"},
+            "action": {"event": {"name": "run", "context": {"value": {"@path": "/values/c2"}}}}
+          },
+          {"id": "c3", "component": "Text", "text": "Month 6"},
+          {"id": "c4", "component": "Text", "textStyle": "sys-typescale-headline", "text": "304°"},
+          {"id": "c5", "component": "Text", "text": "North of west"}
+        ],
+        "dataModel": {"values": {"c2": 6}}
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page34",
+        "components": [
+          {"id": "c3", "component": "Text", "text": "Month 12"},
+          {"id": "c4", "component": "Text", "textStyle": "sys-typescale-headline", "text": "236°"},
+          {"id": "c5", "component": "Text", "text": "South of west"}
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page34",
+        "components": [
+          {"id": "c3", "component": "Text", "text": "Month 3"},
+          {"id": "c4", "component": "Text", "textStyle": "sys-typescale-headline", "text": "270°"},
+          {"id": "c5", "component": "Text", "text": "Due west"}
+        ]
+      }
+    }
+  ],
+  "rhythm": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "page35",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {"id": "root", "component": "Column", "children": ["c1", "c2", "c3", "c4"]},
+          {
+            "id": "c1",
+            "component": "Text",
+            "textStyle": "sys-typescale-headline",
+            "text": "Clap 3 against 2"
+          },
+          {
+            "id": "c2",
+            "component": "Text",
+            "textStyle": "sys-typescale-label",
+            "text": "Step 1 of 6"
+          },
+          {"id": "c3", "component": "Text", "textStyle": "sys-typescale-headline", "text": "Both"},
+          {"id": "c4", "component": "Row", "children": ["c5", "c6"]},
+          {
+            "id": "c5",
+            "component": "Button",
+            "labelText": "Next pulse",
+            "action": {"event": {"name": "run"}}
+          },
+          {
+            "id": "c6",
+            "component": "Button",
+            "configuration": "filled",
+            "labelText": "Play",
+            "action": {"event": {"name": "run"}}
+          }
+        ],
+        "dataModel": {"values": {}}
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page35",
+        "components": [
+          {
+            "id": "c2",
+            "component": "Text",
+            "textStyle": "sys-typescale-label",
+            "text": "Step 2 of 6"
+          },
+          {"id": "c3", "component": "Text", "textStyle": "sys-typescale-headline", "text": "Rest"}
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page35",
+        "components": [
+          {
+            "id": "c6",
+            "component": "Button",
+            "configuration": "filled",
+            "labelText": "Stop",
+            "action": {"event": {"name": "run"}}
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page35",
+        "components": [
+          {
+            "id": "c2",
+            "component": "Text",
+            "textStyle": "sys-typescale-label",
+            "text": "Step 3 of 6"
+          },
+          {"id": "c3", "component": "Text", "textStyle": "sys-typescale-headline", "text": "Right"}
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page35",
+        "components": [
+          {
+            "id": "c2",
+            "component": "Text",
+            "textStyle": "sys-typescale-label",
+            "text": "Step 4 of 6"
+          },
+          {"id": "c3", "component": "Text", "textStyle": "sys-typescale-headline", "text": "Left"}
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page35",
+        "components": [
+          {
+            "id": "c2",
+            "component": "Text",
+            "textStyle": "sys-typescale-label",
+            "text": "Step 5 of 6"
+          },
+          {"id": "c3", "component": "Text", "textStyle": "sys-typescale-headline", "text": "Right"}
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page35",
+        "components": [
+          {
+            "id": "c2",
+            "component": "Text",
+            "textStyle": "sys-typescale-label",
+            "text": "Step 6 of 6"
+          },
+          {"id": "c3", "component": "Text", "textStyle": "sys-typescale-headline", "text": "Rest"}
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page35",
+        "components": [
+          {
+            "id": "c2",
+            "component": "Text",
+            "textStyle": "sys-typescale-label",
+            "text": "Step 1 of 6"
+          },
+          {"id": "c3", "component": "Text", "textStyle": "sys-typescale-headline", "text": "Both"}
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page35",
+        "components": [
+          {
+            "id": "c6",
+            "component": "Button",
+            "configuration": "filled",
+            "labelText": "Play",
+            "action": {"event": {"name": "run"}}
+          }
+        ]
+      }
+    }
+  ],
+  "split": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "page36",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["c1", "c2", "c5", "c8", "c9", "c10", "c11", "c12", "c13", "c14"]
+          },
+          {
+            "id": "c1",
+            "component": "Text",
+            "textStyle": "sys-typescale-headline",
+            "text": "Trip costs"
+          },
+          {"id": "c2", "component": "Card", "title": "Hotel", "children": ["c3", "c4"]},
+          {
+            "id": "c3",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "${formatCurrency(value: 300, currency: 'USD', decimals: 2)} paid by Ana"
+              }
+            }
+          },
+          {
+            "id": "c4",
+            "component": "Button",
+            "labelText": "Remove",
+            "action": {"event": {"name": "run"}}
+          },
+          {"id": "c5", "component": "Card", "title": "Dinner", "children": ["c6", "c7"]},
+          {
+            "id": "c6",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "${formatCurrency(value: 90, currency: 'USD', decimals: 2)} paid by Bo"
+              }
+            }
+          },
+          {
+            "id": "c7",
+            "component": "Button",
+            "labelText": "Remove",
+            "action": {"event": {"name": "run"}}
+          },
+          {
+            "id": "c8",
+            "component": "TextField",
+            "label": "What",
+            "value": {"@path": "/values/c8"},
+            "action": {"event": {"name": "run", "context": {"value": {"@path": "/values/c8"}}}}
+          },
+          {
+            "id": "c9",
+            "component": "TextField",
+            "label": "Amount",
+            "type": "number",
+            "prefixText": "$",
+            "value": {"@path": "/values/c9"},
+            "action": {"event": {"name": "run", "context": {"value": {"@path": "/values/c9"}}}}
+          },
+          {
+            "id": "c10",
+            "component": "OptionSelector",
+            "label": "Paid by",
+            "options": ["Ana", "Bo", "Cy"],
+            "selectedValues": {"@path": "/values/c10"},
+            "action": {"event": {"name": "run", "context": {"value": {"@path": "/values/c10"}}}}
+          },
+          {
+            "id": "c11",
+            "component": "Button",
+            "disabled": true,
+            "labelText": "Add",
+            "action": {"event": {"name": "run"}}
+          },
+          {
+            "id": "c12",
+            "component": "Text",
+            "textStyle": "sys-typescale-title",
+            "text": "Settle up"
+          },
+          {
+            "id": "c13",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "Cy pays Ana ${formatCurrency(value: 130, currency: 'USD', decimals: 2)}"
+              }
+            }
+          },
+          {
+            "id": "c14",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "Bo pays Ana ${formatCurrency(value: 40, currency: 'USD', decimals: 2)}"
+              }
+            }
+          }
+        ],
+        "dataModel": {"values": {"c8": "", "c9": "", "c10": ["Ana"]}}
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page36",
+        "components": [
+          {
+            "id": "c11",
+            "component": "Button",
+            "disabled": false,
+            "labelText": "Add",
+            "action": {"event": {"name": "run"}}
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "page36", "path": "/values/c8", "value": ""}
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "page36", "path": "/values/c9", "value": ""}
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page36",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["c1", "c2", "c5", "c15", "c8", "c9", "c10", "c11", "c12", "c13", "c14"]
+          },
+          {"id": "c15", "component": "Card", "title": "Taxi", "children": ["c16", "c17"]},
+          {
+            "id": "c16",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "${formatCurrency(value: 60, currency: 'USD', decimals: 2)} paid by Cy"
+              }
+            }
+          },
+          {
+            "id": "c17",
+            "component": "Button",
+            "labelText": "Remove",
+            "action": {"event": {"name": "run"}}
+          },
+          {
+            "id": "c11",
+            "component": "Button",
+            "disabled": true,
+            "labelText": "Add",
+            "action": {"event": {"name": "run"}}
+          },
+          {
+            "id": "c13",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "Cy pays Ana ${formatCurrency(value: 90, currency: 'USD', decimals: 2)}"
+              }
+            }
+          },
+          {
+            "id": "c14",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "Bo pays Ana ${formatCurrency(value: 60, currency: 'USD', decimals: 2)}"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page36",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["c1", "c5", "c15", "c8", "c9", "c10", "c11", "c12", "c18", "c19"]
+          },
+          {
+            "id": "c18",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "Ana pays Bo ${formatCurrency(value: 40, currency: 'USD', decimals: 2)}"
+              }
+            }
+          },
+          {
+            "id": "c19",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "Ana pays Cy ${formatCurrency(value: 10, currency: 'USD', decimals: 2)}"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page36",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["c1", "c15", "c8", "c9", "c10", "c11", "c12", "c19", "c20"]
+          },
+          {
+            "id": "c19",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "Ana pays Cy ${formatCurrency(value: 20, currency: 'USD', decimals: 2)}"
+              }
+            }
+          },
+          {
+            "id": "c20",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "Bo pays Cy ${formatCurrency(value: 20, currency: 'USD', decimals: 2)}"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "page36",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["c1", "c8", "c9", "c10", "c11", "c12", "c21"]
+          },
+          {"id": "c21", "component": "Text", "text": "All settled"}
+        ]
+      }
+    }
+  ]
+}

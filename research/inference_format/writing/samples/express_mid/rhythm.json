@@ -1,0 +1,78 @@
+{
+  "script": "\nlet timer = null\nfunction next(data) {\n  data.step = data.step % 6 + 1\n}\nfunction play(data) {\n  if (data.playing) {\n    clearInterval(timer)\n    data.playing = false\n    return\n  }\n  data.playing = true\n  timer = setInterval(() => {\n    next(data)\n    update()\n  }, 500)\n}\nfunction derive(data) {\n  const left = [1, 4].includes(data.step)\n  const right = [1, 3, 5].includes(data.step)\n  data.cue = left && right ? \"Both\" : left ? \"Left\" : right ? \"Right\" : \"Rest\"\n}\n",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["title", "step", "cue", "next", "play"]
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": "3 against 2",
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "step",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "Step ${/step} of 6"
+              }
+            }
+          },
+          {
+            "id": "cue",
+            "component": "Text",
+            "text": {
+              "@path": "/cue"
+            },
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "next",
+            "component": "Button",
+            "labelText": "Next pulse",
+            "action": {
+              "event": {
+                "name": "next"
+              }
+            }
+          },
+          {
+            "id": "play",
+            "component": "Button",
+            "labelText": {
+              "@call": "select",
+              "args": {
+                "condition": {
+                  "@path": "/playing"
+                },
+                "then": "Stop",
+                "else": "Play"
+              }
+            },
+            "configuration": "filled",
+            "action": {
+              "event": {
+                "name": "play"
+              }
+            }
+          }
+        ],
+        "dataModel": {
+          "step": 1,
+          "cue": "Both",
+          "playing": false
+        }
+      }
+    }
+  ]
+}

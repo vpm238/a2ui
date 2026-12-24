@@ -1,0 +1,190 @@
+{
+  "script": "\nconst PEOPLE = [\"Ana\", \"Bo\", \"Cy\"]\nfunction derive(data) {\n  const total = data.costs.reduce((s, c) => s + c.amount, 0)\n  const share = total / PEOPLE.length\n  const balance = {}\n  PEOPLE.forEach(p => { balance[p] = -share })\n  data.costs.forEach(c => { balance[c.paidBy] += c.amount })\n  const owed = PEOPLE.filter(p => balance[p] > 0.005).map(p => ({name: p, amount: balance[p]})).sort((a, b) => b.amount - a.amount)\n  const owes = PEOPLE.filter(p => balance[p] < -0.005).map(p => ({name: p, amount: -balance[p]})).sort((a, b) => b.amount - a.amount)\n  const out = []\n  let i = 0\n  let j = 0\n  while (i < owes.length && j < owed.length) {\n    const pay = Math.min(owes[i].amount, owed[j].amount)\n    out.push({from: owes[i].name, to: owed[j].name, amount: Math.round(pay * 100) / 100})\n    owes[i].amount -= pay\n    owed[j].amount -= pay\n    if (owes[i].amount < 0.005) i++\n    if (owed[j].amount < 0.005) j++\n  }\n  data.settle = out\n  data.settled = out.length === 0\n}\nfunction add(data) {\n  data.costs.push({id: Date.now(), name: data.what, amount: Number(data.amount), paidBy: data.paidBy})\n  data.what = \"\"\n  data.amount = \"\"\n}\nfunction remove(data, context) {\n  data.costs = data.costs.filter(c => c.id !== context.id)\n}\n",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["costList", "form", "settleTitle", "settleList", "allSettled"],
+            "spacing": "medium"
+          },
+          {
+            "id": "costList",
+            "component": "Column",
+            "children": {
+              "path": "/costs",
+              "componentId": "cost"
+            },
+            "spacing": "small"
+          },
+          {
+            "id": "cost",
+            "component": "Card",
+            "title": {
+              "@path": "name"
+            },
+            "children": ["costInfo", "removeBtn"]
+          },
+          {
+            "id": "costInfo",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "${formatCurrency(value: ${amount}, currency: 'USD')} \u00b7 paid by ${paidBy}"
+              }
+            }
+          },
+          {
+            "id": "removeBtn",
+            "component": "Button",
+            "labelText": "Remove",
+            "action": {
+              "event": {
+                "name": "remove",
+                "context": {
+                  "id": {
+                    "@path": "id"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "form",
+            "component": "Column",
+            "children": ["whatField", "amountField", "paidField", "addBtn"],
+            "spacing": "small"
+          },
+          {
+            "id": "whatField",
+            "component": "TextField",
+            "label": "What",
+            "value": {
+              "@path": "/what"
+            }
+          },
+          {
+            "id": "amountField",
+            "component": "TextField",
+            "label": "Amount",
+            "type": "number",
+            "value": {
+              "@path": "/amount"
+            }
+          },
+          {
+            "id": "paidField",
+            "component": "RadioButton",
+            "label": "Paid by",
+            "options": [
+              {
+                "label": "Ana",
+                "value": "Ana"
+              },
+              {
+                "label": "Bo",
+                "value": "Bo"
+              },
+              {
+                "label": "Cy",
+                "value": "Cy"
+              }
+            ],
+            "value": {
+              "@path": "/paidBy"
+            }
+          },
+          {
+            "id": "addBtn",
+            "component": "Button",
+            "labelText": "Add",
+            "action": {
+              "event": {
+                "name": "add"
+              }
+            }
+          },
+          {
+            "id": "settleTitle",
+            "component": "Text",
+            "text": "Settle up",
+            "textStyle": "sys-typescale-title"
+          },
+          {
+            "id": "settleList",
+            "component": "Column",
+            "children": {
+              "path": "/settle",
+              "componentId": "pay"
+            },
+            "spacing": "extra-small",
+            "visible": {
+              "@call": "not",
+              "args": {
+                "value": {
+                  "@path": "/settled"
+                }
+              }
+            }
+          },
+          {
+            "id": "pay",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "${from} pays ${to} ${formatCurrency(value: ${amount}, currency: 'USD', decimals: 2)}"
+              }
+            }
+          },
+          {
+            "id": "allSettled",
+            "component": "Text",
+            "text": "All settled",
+            "visible": {
+              "@path": "/settled"
+            }
+          }
+        ],
+        "dataModel": {
+          "costs": [
+            {
+              "id": 1,
+              "name": "Hotel",
+              "amount": 300,
+              "paidBy": "Ana"
+            },
+            {
+              "id": 2,
+              "name": "Dinner",
+              "amount": 90,
+              "paidBy": "Bo"
+            }
+          ],
+          "what": "",
+          "amount": "",
+          "paidBy": "Ana",
+          "settle": [
+            {
+              "from": "Cy",
+              "to": "Ana",
+              "amount": 130
+            },
+            {
+              "from": "Bo",
+              "to": "Ana",
+              "amount": 40
+            }
+          ],
+          "settled": false
+        }
+      }
+    }
+  ]
+}

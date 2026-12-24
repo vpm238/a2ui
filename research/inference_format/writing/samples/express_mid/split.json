@@ -1,0 +1,197 @@
+{
+  "script": "\nconst people = [\"Ana\", \"Bo\", \"Cy\"]\nlet nextId = 3\nfunction add(data) {\n  const what = data.what.trim()\n  const amount = Math.round(Number(data.amount) * 100) / 100\n  if (!what || !(amount > 0) || !data.payer[0]) return\n  data.costs.push({id: nextId++, what, amount, payer: data.payer[0]})\n  data.what = \"\"\n  data.amount = \"\"\n}\nfunction remove(data, context) {\n  data.costs = data.costs.filter(c => c.id !== context.id)\n}\nfunction derive(data) {\n  const paid = people.map(name => ({name, cents: 0}))\n  for (const c of data.costs) paid.find(p => p.name === c.payer).cents += Math.round(c.amount * 100)\n  const total = paid.reduce((s, p) => s + p.cents, 0)\n  const share = Math.floor(total / 3)\n  const extra = total - share * 3\n  const balances = [...paid]\n    .sort((a, b) => b.cents - a.cents)\n    .map((p, i) => ({name: p.name, net: p.cents - share - (i < extra ? 1 : 0)}))\n  const payments = []\n  while (true) {\n    balances.sort((a, b) => b.net - a.net)\n    const to = balances[0]\n    const from = balances[balances.length - 1]\n    const cents = Math.min(to.net, -from.net)\n    if (cents <= 0) break\n    to.net -= cents\n    from.net += cents\n    payments.push({text: from.name + \" pays \" + to.name + \" $\" + (cents / 100).toFixed(2)})\n  }\n  data.payments = payments\n  data.settled = payments.length === 0\n}\n",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": [
+              "title",
+              "list",
+              "addTitle",
+              "what",
+              "amount",
+              "payer",
+              "add",
+              "settleTitle",
+              "payments",
+              "settled"
+            ]
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": "Trip costs",
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "list",
+            "component": "Column",
+            "children": {
+              "path": "/costs",
+              "componentId": "cost"
+            }
+          },
+          {
+            "id": "cost",
+            "component": "Card",
+            "title": {
+              "@path": "what"
+            },
+            "children": ["value", "paid", "remove"]
+          },
+          {
+            "id": "value",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {
+                "value": {
+                  "@path": "amount"
+                },
+                "currency": "USD"
+              }
+            },
+            "textStyle": "sys-typescale-title"
+          },
+          {
+            "id": "paid",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "Paid by ${payer}"
+              }
+            }
+          },
+          {
+            "id": "remove",
+            "component": "Button",
+            "labelText": "Remove",
+            "configuration": "text",
+            "action": {
+              "event": {
+                "name": "remove",
+                "context": {
+                  "id": {
+                    "@path": "id"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "addTitle",
+            "component": "Text",
+            "text": "Add a cost",
+            "textStyle": "sys-typescale-title"
+          },
+          {
+            "id": "what",
+            "component": "TextField",
+            "label": "What",
+            "value": {
+              "@path": "/what"
+            }
+          },
+          {
+            "id": "amount",
+            "component": "TextField",
+            "label": "Amount",
+            "type": "number",
+            "value": {
+              "@path": "/amount"
+            }
+          },
+          {
+            "id": "payer",
+            "component": "OptionSelector",
+            "label": "Paid by",
+            "options": [
+              {
+                "label": "Ana",
+                "value": "Ana"
+              },
+              {
+                "label": "Bo",
+                "value": "Bo"
+              },
+              {
+                "label": "Cy",
+                "value": "Cy"
+              }
+            ],
+            "selectedValues": {
+              "@path": "/payer"
+            }
+          },
+          {
+            "id": "add",
+            "component": "Button",
+            "labelText": "Add",
+            "action": {
+              "event": {
+                "name": "add"
+              }
+            }
+          },
+          {
+            "id": "settleTitle",
+            "component": "Text",
+            "text": "Settle up",
+            "textStyle": "sys-typescale-title"
+          },
+          {
+            "id": "payments",
+            "component": "Column",
+            "children": {
+              "path": "/payments",
+              "componentId": "payment"
+            }
+          },
+          {
+            "id": "payment",
+            "component": "Text",
+            "text": {
+              "@path": "text"
+            }
+          },
+          {
+            "id": "settled",
+            "component": "Text",
+            "text": "All settled",
+            "visible": {
+              "@path": "/settled"
+            }
+          }
+        ],
+        "dataModel": {
+          "costs": [
+            {
+              "id": 1,
+              "what": "Hotel",
+              "amount": 300,
+              "payer": "Ana"
+            },
+            {
+              "id": 2,
+              "what": "Dinner",
+              "amount": 90,
+              "payer": "Bo"
+            }
+          ],
+          "what": "",
+          "amount": "",
+          "payer": ["Ana"],
+          "payments": [],
+          "settled": false
+        }
+      }
+    }
+  ]
+}

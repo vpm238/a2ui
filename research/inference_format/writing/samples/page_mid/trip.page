@@ -1,0 +1,24 @@
+# Trip plan
+
+<script>
+const days = {
+  "1": [
+    {time: "09:00", place: "Louvre", kind: "museum", note: "Book ahead"},
+    {time: "13:00", place: "Le Marais", kind: "food", note: "Try falafel"},
+  ],
+  "2": [{time: "10:00", place: "Versailles", kind: "palace", note: "Bring water"}],
+}
+const [day, setDay] = useState("1")
+const [open, setOpen] = useState({})
+</script>
+
+<SegmentedButton options={[{labelText: "Day 1", value: "1"}, {labelText: "Day 2", value: "2"}]} value={day} onChange={setDay} />
+{days[day].map(s => (
+  <Card key={s.place} title={s.place} onClick={() => setOpen({...open, [s.place]: !open[s.place]})}>
+    <Row align="center">
+      <Text>{s.time}</Text>
+      <Badge variant="label" text={s.kind} />
+    </Row>
+    {open[s.place] && <Text>{s.note}</Text>}
+  </Card>
+))}

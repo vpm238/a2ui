@@ -1,0 +1,75 @@
+# Split
+
+<script>
+const people = ["Ana", "Bo", "Cy"]
+const [costs, setCosts] = useState([
+  {id: 1, name: "Hotel", amount: 300, paidBy: "Ana"},
+  {id: 2, name: "Dinner", amount: 90, paidBy: "Bo"}
+])
+const [what, setWhat] = useState("")
+const [amount, setAmount] = useState("")
+const [payer, setPayer] = useState("Ana")
+
+const total = costs.reduce((sum, c) => sum + c.amount, 0)
+const fairShare = total / people.length
+const balances = people.map(p => ({
+  name: p,
+  bal: costs.filter(c => c.paidBy === p).reduce((sum, c) => sum + c.amount, 0) - fairShare
+}))
+
+// Greedy matching of debtors to creditors: few payments, all settled.
+function settle(list) {
+  const debtors = list.filter(b => b.bal < -0.005).map(b => ({...b}))
+  const creditors = list.filter(b => b.bal > 0.005).map(b => ({...b}))
+  const out = []
+  let i = 0
+  let j = 0
+  while (i < debtors.length && j < creditors.length) {
+    const d = debtors[i]
+    const c = creditors[j]
+    const x = Math.min(-d.bal, c.bal)
+    out.push({from: d.name, to: c.name, amount: x})
+    d.bal += x
+    c.bal -= x
+    if (d.bal > -0.005) i++
+    if (c.bal < 0.005) j++
+  }
+  return out
+}
+const payments = settle(balances)
+
+function add() {
+  const value = Number(amount)
+  if (what.trim() === "" || !(value > 0)) return
+  setCosts([...costs, {id: Date.now(), name: what.trim(), amount: value, paidBy: payer}])
+  setWhat("")
+  setAmount("")
+}
+
+function remove(id) {
+  setCosts(costs.filter(c => c.id !== id))
+}
+</script>
+
+<Column spacing="medium">
+{costs.map(c => (
+  <Card key={c.id} title={c.name}>
+    <Text>{`${currency(c.amount, "USD")} · paid by ${c.paidBy}`}</Text>
+    <Button configuration="text" onClick={() => remove(c.id)}>Remove</Button>
+  </Card>
+))}
+
+<TextField label="What" value={what} onChange={setWhat} />
+<TextField label="Amount" type="number" value={amount} onChange={setAmount} />
+<OptionSelector label="Paid by" options={people} value={payer} onChange={setPayer} />
+<Button onClick={add}>Add</Button>
+
+<Text textStyle="sys-typescale-title">Settle up</Text>
+{payments.length === 0 ? (
+  <Text>All settled</Text>
+) : (
+  payments.map((p, i) => (
+    <Text key={i}>{`${p.from} pays ${p.to} ${currency(p.amount, "USD")}`}</Text>
+  ))
+)}
+</Column>

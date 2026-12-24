@@ -1,0 +1,157 @@
+{
+  "script": "\nfunction derive(data) {\n  data.first = data.day[0] !== \"2\"\n}\n",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["title", "days", "day1", "day2"]
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": "Day plan",
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "days",
+            "component": "SegmentedButton",
+            "options": [
+              {
+                "labelText": "Day 1",
+                "value": "1"
+              },
+              {
+                "labelText": "Day 2",
+                "value": "2"
+              }
+            ],
+            "selectedValues": {
+              "@path": "/day"
+            }
+          },
+          {
+            "id": "day1",
+            "component": "Column",
+            "children": ["c1", "c2"],
+            "visible": {
+              "@path": "/first"
+            }
+          },
+          {
+            "id": "c1",
+            "component": "Card",
+            "title": "Louvre",
+            "subtitle": "09:00",
+            "action": {
+              "functionCall": {
+                "@call": "toggleValue",
+                "args": {
+                  "path": "/louvre"
+                }
+              }
+            },
+            "children": ["b1", "n1"]
+          },
+          {
+            "id": "b1",
+            "component": "Badge",
+            "variant": "label",
+            "text": "museum"
+          },
+          {
+            "id": "n1",
+            "component": "Text",
+            "text": "Book ahead",
+            "visible": {
+              "@path": "/louvre"
+            }
+          },
+          {
+            "id": "c2",
+            "component": "Card",
+            "title": "Le Marais",
+            "subtitle": "13:00",
+            "action": {
+              "functionCall": {
+                "@call": "toggleValue",
+                "args": {
+                  "path": "/marais"
+                }
+              }
+            },
+            "children": ["b2", "n2"]
+          },
+          {
+            "id": "b2",
+            "component": "Badge",
+            "variant": "label",
+            "text": "food"
+          },
+          {
+            "id": "n2",
+            "component": "Text",
+            "text": "Try falafel",
+            "visible": {
+              "@path": "/marais"
+            }
+          },
+          {
+            "id": "day2",
+            "component": "Column",
+            "children": ["c3"],
+            "visible": {
+              "@call": "not",
+              "args": {
+                "value": {
+                  "@path": "/first"
+                }
+              }
+            }
+          },
+          {
+            "id": "c3",
+            "component": "Card",
+            "title": "Versailles",
+            "subtitle": "10:00",
+            "action": {
+              "functionCall": {
+                "@call": "toggleValue",
+                "args": {
+                  "path": "/versailles"
+                }
+              }
+            },
+            "children": ["b3", "n3"]
+          },
+          {
+            "id": "b3",
+            "component": "Badge",
+            "variant": "label",
+            "text": "palace"
+          },
+          {
+            "id": "n3",
+            "component": "Text",
+            "text": "Bring water",
+            "visible": {
+              "@path": "/versailles"
+            }
+          }
+        ],
+        "dataModel": {
+          "day": ["1"],
+          "first": true,
+          "louvre": false,
+          "marais": false,
+          "versailles": false
+        }
+      }
+    }
+  ]
+}

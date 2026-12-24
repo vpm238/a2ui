@@ -1,0 +1,24 @@
+# Bagels
+
+<script>
+const [bagels, setBagels] = useState(7)
+
+// The recipe is for 3 bagels; scale each amount to the chosen number.
+const scale = grams => Math.round(grams / 3 * bagels)
+</script>
+
+<Column spacing="medium">
+<Slider leadingText="Bagels" value={bagels} min={1} max={12} step={1} trailingText={`${bagels}`} onChange={setBagels} />
+<Row justify="spaceBetween">
+<Text>Bread flour</Text>
+<Text>{`${scale(225)} g`}</Text>
+</Row>
+<Row justify="spaceBetween">
+<Text>Water</Text>
+<Text>{`${scale(135)} g`}</Text>
+</Row>
+<Row justify="spaceBetween">
+<Text>Salt</Text>
+<Text>{`${scale(6)} g`}</Text>
+</Row>
+</Column>

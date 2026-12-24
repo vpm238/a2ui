@@ -1,0 +1,2242 @@
+{
+  "script": null,
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": [
+              "list",
+              "what",
+              "amount",
+              "by",
+              "addButton",
+              "settle",
+              "payAnaBo",
+              "payAnaCy",
+              "payBoAna",
+              "payBoCy",
+              "payCyAna",
+              "payCyBo",
+              "settled"
+            ]
+          },
+          {
+            "id": "list",
+            "component": "Column",
+            "children": {
+              "path": "/costs",
+              "componentId": "cost"
+            }
+          },
+          {
+            "id": "cost",
+            "component": "Card",
+            "title": {
+              "@path": "name"
+            },
+            "children": ["info", "remove"]
+          },
+          {
+            "id": "info",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "${formatCurrency(value: ${amount}, currency: 'USD')} paid by ${payer}"
+              }
+            }
+          },
+          {
+            "id": "remove",
+            "component": "Button",
+            "labelText": "Remove",
+            "configuration": "text",
+            "action": {
+              "functionCall": {
+                "@call": "removeWhere",
+                "args": {
+                  "path": "/costs",
+                  "field": "id",
+                  "value": {
+                    "@path": "id"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "what",
+            "component": "TextField",
+            "label": "What",
+            "value": {
+              "@path": "/what"
+            }
+          },
+          {
+            "id": "amount",
+            "component": "TextField",
+            "label": "Amount",
+            "type": "number",
+            "prefixText": "$",
+            "value": {
+              "@path": "/amount"
+            }
+          },
+          {
+            "id": "by",
+            "component": "OptionSelector",
+            "label": "Paid by",
+            "options": [
+              {
+                "label": "Ana",
+                "value": "Ana"
+              },
+              {
+                "label": "Bo",
+                "value": "Bo"
+              },
+              {
+                "label": "Cy",
+                "value": "Cy"
+              }
+            ],
+            "selectedValues": {
+              "@path": "/by"
+            }
+          },
+          {
+            "id": "addButton",
+            "component": "Button",
+            "labelText": "Add",
+            "action": {
+              "functionCall": {
+                "@call": "doIf",
+                "args": {
+                  "condition": {
+                    "functionCall": {
+                      "@call": "and",
+                      "args": {
+                        "values": [
+                          {
+                            "functionCall": {
+                              "@call": "required",
+                              "args": {
+                                "value": {
+                                  "@path": "/what"
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "functionCall": {
+                              "@call": "required",
+                              "args": {
+                                "value": {
+                                  "@path": "/amount"
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "functionCall": {
+                              "@call": "compare",
+                              "args": {
+                                "a": {
+                                  "@path": "/amount"
+                                },
+                                "b": 0,
+                                "op": "gt"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "then": {
+                    "functionCall": {
+                      "@call": "doAll",
+                      "args": {
+                        "steps": [
+                          {
+                            "functionCall": {
+                              "@call": "append",
+                              "args": {
+                                "path": "/costs",
+                                "value": {
+                                  "id": {
+                                    "@path": "/next"
+                                  },
+                                  "name": {
+                                    "@path": "/what"
+                                  },
+                                  "amount": {
+                                    "functionCall": {
+                                      "@call": "add",
+                                      "args": {
+                                        "a": {
+                                          "@path": "/amount"
+                                        },
+                                        "b": 0
+                                      }
+                                    }
+                                  },
+                                  "payer": {
+                                    "@path": "/by/0"
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "functionCall": {
+                              "@call": "adjustValue",
+                              "args": {
+                                "path": "/next",
+                                "delta": 1
+                              }
+                            }
+                          },
+                          {
+                            "functionCall": {
+                              "@call": "setValue",
+                              "args": {
+                                "path": "/what",
+                                "value": ""
+                              }
+                            }
+                          },
+                          {
+                            "functionCall": {
+                              "@call": "setValue",
+                              "args": {
+                                "path": "/amount",
+                                "value": ""
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "settle",
+            "component": "Text",
+            "text": "Settle up",
+            "textStyle": "sys-typescale-title"
+          },
+          {
+            "id": "payAnaBo",
+            "component": "Row",
+            "children": ["payAnaBo_children_0", "payAnaBo_children_1"],
+            "spacing": "extra-small",
+            "visible": {
+              "@call": "and",
+              "args": {
+                "values": [
+                  {
+                    "@call": "compare",
+                    "args": {
+                      "a": {
+                        "@call": "multiply",
+                        "args": {
+                          "a": -1,
+                          "b": {
+                            "@call": "subtract",
+                            "args": {
+                              "a": {
+                                "@call": "aggregate",
+                                "args": {
+                                  "items": {
+                                    "@call": "filter",
+                                    "args": {
+                                      "items": {
+                                        "@path": "/costs"
+                                      },
+                                      "field": "payer",
+                                      "op": "eq",
+                                      "value": "Ana"
+                                    }
+                                  },
+                                  "op": "sum",
+                                  "field": "amount"
+                                }
+                              },
+                              "b": {
+                                "@call": "divide",
+                                "args": {
+                                  "a": {
+                                    "@call": "aggregate",
+                                    "args": {
+                                      "items": {
+                                        "@path": "/costs"
+                                      },
+                                      "op": "sum",
+                                      "field": "amount"
+                                    }
+                                  },
+                                  "b": 3
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "b": 0.005,
+                      "op": "gt"
+                    }
+                  },
+                  {
+                    "@call": "compare",
+                    "args": {
+                      "a": {
+                        "@call": "subtract",
+                        "args": {
+                          "a": {
+                            "@call": "aggregate",
+                            "args": {
+                              "items": {
+                                "@call": "filter",
+                                "args": {
+                                  "items": {
+                                    "@path": "/costs"
+                                  },
+                                  "field": "payer",
+                                  "op": "eq",
+                                  "value": "Bo"
+                                }
+                              },
+                              "op": "sum",
+                              "field": "amount"
+                            }
+                          },
+                          "b": {
+                            "@call": "divide",
+                            "args": {
+                              "a": {
+                                "@call": "aggregate",
+                                "args": {
+                                  "items": {
+                                    "@path": "/costs"
+                                  },
+                                  "op": "sum",
+                                  "field": "amount"
+                                }
+                              },
+                              "b": 3
+                            }
+                          }
+                        }
+                      },
+                      "b": 0.005,
+                      "op": "gt"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "payAnaBo_children_0",
+            "component": "Text",
+            "text": "Ana pays Bo"
+          },
+          {
+            "id": "payAnaBo_children_1",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {
+                "value": {
+                  "@call": "select",
+                  "args": {
+                    "condition": {
+                      "@call": "compare",
+                      "args": {
+                        "a": {
+                          "@call": "multiply",
+                          "args": {
+                            "a": -1,
+                            "b": {
+                              "@call": "subtract",
+                              "args": {
+                                "a": {
+                                  "@call": "aggregate",
+                                  "args": {
+                                    "items": {
+                                      "@call": "filter",
+                                      "args": {
+                                        "items": {
+                                          "@path": "/costs"
+                                        },
+                                        "field": "payer",
+                                        "op": "eq",
+                                        "value": "Ana"
+                                      }
+                                    },
+                                    "op": "sum",
+                                    "field": "amount"
+                                  }
+                                },
+                                "b": {
+                                  "@call": "divide",
+                                  "args": {
+                                    "a": {
+                                      "@call": "aggregate",
+                                      "args": {
+                                        "items": {
+                                          "@path": "/costs"
+                                        },
+                                        "op": "sum",
+                                        "field": "amount"
+                                      }
+                                    },
+                                    "b": 3
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "b": {
+                          "@call": "subtract",
+                          "args": {
+                            "a": {
+                              "@call": "aggregate",
+                              "args": {
+                                "items": {
+                                  "@call": "filter",
+                                  "args": {
+                                    "items": {
+                                      "@path": "/costs"
+                                    },
+                                    "field": "payer",
+                                    "op": "eq",
+                                    "value": "Bo"
+                                  }
+                                },
+                                "op": "sum",
+                                "field": "amount"
+                              }
+                            },
+                            "b": {
+                              "@call": "divide",
+                              "args": {
+                                "a": {
+                                  "@call": "aggregate",
+                                  "args": {
+                                    "items": {
+                                      "@path": "/costs"
+                                    },
+                                    "op": "sum",
+                                    "field": "amount"
+                                  }
+                                },
+                                "b": 3
+                              }
+                            }
+                          }
+                        },
+                        "op": "lt"
+                      }
+                    },
+                    "then": {
+                      "@call": "multiply",
+                      "args": {
+                        "a": -1,
+                        "b": {
+                          "@call": "subtract",
+                          "args": {
+                            "a": {
+                              "@call": "aggregate",
+                              "args": {
+                                "items": {
+                                  "@call": "filter",
+                                  "args": {
+                                    "items": {
+                                      "@path": "/costs"
+                                    },
+                                    "field": "payer",
+                                    "op": "eq",
+                                    "value": "Ana"
+                                  }
+                                },
+                                "op": "sum",
+                                "field": "amount"
+                              }
+                            },
+                            "b": {
+                              "@call": "divide",
+                              "args": {
+                                "a": {
+                                  "@call": "aggregate",
+                                  "args": {
+                                    "items": {
+                                      "@path": "/costs"
+                                    },
+                                    "op": "sum",
+                                    "field": "amount"
+                                  }
+                                },
+                                "b": 3
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "else": {
+                      "@call": "subtract",
+                      "args": {
+                        "a": {
+                          "@call": "aggregate",
+                          "args": {
+                            "items": {
+                              "@call": "filter",
+                              "args": {
+                                "items": {
+                                  "@path": "/costs"
+                                },
+                                "field": "payer",
+                                "op": "eq",
+                                "value": "Bo"
+                              }
+                            },
+                            "op": "sum",
+                            "field": "amount"
+                          }
+                        },
+                        "b": {
+                          "@call": "divide",
+                          "args": {
+                            "a": {
+                              "@call": "aggregate",
+                              "args": {
+                                "items": {
+                                  "@path": "/costs"
+                                },
+                                "op": "sum",
+                                "field": "amount"
+                              }
+                            },
+                            "b": 3
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "currency": "USD"
+              }
+            }
+          },
+          {
+            "id": "payAnaCy",
+            "component": "Row",
+            "children": ["payAnaCy_children_0", "payAnaCy_children_1"],
+            "spacing": "extra-small",
+            "visible": {
+              "@call": "and",
+              "args": {
+                "values": [
+                  {
+                    "@call": "compare",
+                    "args": {
+                      "a": {
+                        "@call": "multiply",
+                        "args": {
+                          "a": -1,
+                          "b": {
+                            "@call": "subtract",
+                            "args": {
+                              "a": {
+                                "@call": "aggregate",
+                                "args": {
+                                  "items": {
+                                    "@call": "filter",
+                                    "args": {
+                                      "items": {
+                                        "@path": "/costs"
+                                      },
+                                      "field": "payer",
+                                      "op": "eq",
+                                      "value": "Ana"
+                                    }
+                                  },
+                                  "op": "sum",
+                                  "field": "amount"
+                                }
+                              },
+                              "b": {
+                                "@call": "divide",
+                                "args": {
+                                  "a": {
+                                    "@call": "aggregate",
+                                    "args": {
+                                      "items": {
+                                        "@path": "/costs"
+                                      },
+                                      "op": "sum",
+                                      "field": "amount"
+                                    }
+                                  },
+                                  "b": 3
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "b": 0.005,
+                      "op": "gt"
+                    }
+                  },
+                  {
+                    "@call": "compare",
+                    "args": {
+                      "a": {
+                        "@call": "subtract",
+                        "args": {
+                          "a": {
+                            "@call": "aggregate",
+                            "args": {
+                              "items": {
+                                "@call": "filter",
+                                "args": {
+                                  "items": {
+                                    "@path": "/costs"
+                                  },
+                                  "field": "payer",
+                                  "op": "eq",
+                                  "value": "Cy"
+                                }
+                              },
+                              "op": "sum",
+                              "field": "amount"
+                            }
+                          },
+                          "b": {
+                            "@call": "divide",
+                            "args": {
+                              "a": {
+                                "@call": "aggregate",
+                                "args": {
+                                  "items": {
+                                    "@path": "/costs"
+                                  },
+                                  "op": "sum",
+                                  "field": "amount"
+                                }
+                              },
+                              "b": 3
+                            }
+                          }
+                        }
+                      },
+                      "b": 0.005,
+                      "op": "gt"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "payAnaCy_children_0",
+            "component": "Text",
+            "text": "Ana pays Cy"
+          },
+          {
+            "id": "payAnaCy_children_1",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {
+                "value": {
+                  "@call": "select",
+                  "args": {
+                    "condition": {
+                      "@call": "compare",
+                      "args": {
+                        "a": {
+                          "@call": "multiply",
+                          "args": {
+                            "a": -1,
+                            "b": {
+                              "@call": "subtract",
+                              "args": {
+                                "a": {
+                                  "@call": "aggregate",
+                                  "args": {
+                                    "items": {
+                                      "@call": "filter",
+                                      "args": {
+                                        "items": {
+                                          "@path": "/costs"
+                                        },
+                                        "field": "payer",
+                                        "op": "eq",
+                                        "value": "Ana"
+                                      }
+                                    },
+                                    "op": "sum",
+                                    "field": "amount"
+                                  }
+                                },
+                                "b": {
+                                  "@call": "divide",
+                                  "args": {
+                                    "a": {
+                                      "@call": "aggregate",
+                                      "args": {
+                                        "items": {
+                                          "@path": "/costs"
+                                        },
+                                        "op": "sum",
+                                        "field": "amount"
+                                      }
+                                    },
+                                    "b": 3
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "b": {
+                          "@call": "subtract",
+                          "args": {
+                            "a": {
+                              "@call": "aggregate",
+                              "args": {
+                                "items": {
+                                  "@call": "filter",
+                                  "args": {
+                                    "items": {
+                                      "@path": "/costs"
+                                    },
+                                    "field": "payer",
+                                    "op": "eq",
+                                    "value": "Cy"
+                                  }
+                                },
+                                "op": "sum",
+                                "field": "amount"
+                              }
+                            },
+                            "b": {
+                              "@call": "divide",
+                              "args": {
+                                "a": {
+                                  "@call": "aggregate",
+                                  "args": {
+                                    "items": {
+                                      "@path": "/costs"
+                                    },
+                                    "op": "sum",
+                                    "field": "amount"
+                                  }
+                                },
+                                "b": 3
+                              }
+                            }
+                          }
+                        },
+                        "op": "lt"
+                      }
+                    },
+                    "then": {
+                      "@call": "multiply",
+                      "args": {
+                        "a": -1,
+                        "b": {
+                          "@call": "subtract",
+                          "args": {
+                            "a": {
+                              "@call": "aggregate",
+                              "args": {
+                                "items": {
+                                  "@call": "filter",
+                                  "args": {
+                                    "items": {
+                                      "@path": "/costs"
+                                    },
+                                    "field": "payer",
+                                    "op": "eq",
+                                    "value": "Ana"
+                                  }
+                                },
+                                "op": "sum",
+                                "field": "amount"
+                              }
+                            },
+                            "b": {
+                              "@call": "divide",
+                              "args": {
+                                "a": {
+                                  "@call": "aggregate",
+                                  "args": {
+                                    "items": {
+                                      "@path": "/costs"
+                                    },
+                                    "op": "sum",
+                                    "field": "amount"
+                                  }
+                                },
+                                "b": 3
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "else": {
+                      "@call": "subtract",
+                      "args": {
+                        "a": {
+                          "@call": "aggregate",
+                          "args": {
+                            "items": {
+                              "@call": "filter",
+                              "args": {
+                                "items": {
+                                  "@path": "/costs"
+                                },
+                                "field": "payer",
+                                "op": "eq",
+                                "value": "Cy"
+                              }
+                            },
+                            "op": "sum",
+                            "field": "amount"
+                          }
+                        },
+                        "b": {
+                          "@call": "divide",
+                          "args": {
+                            "a": {
+                              "@call": "aggregate",
+                              "args": {
+                                "items": {
+                                  "@path": "/costs"
+                                },
+                                "op": "sum",
+                                "field": "amount"
+                              }
+                            },
+                            "b": 3
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "currency": "USD"
+              }
+            }
+          },
+          {
+            "id": "payBoAna",
+            "component": "Row",
+            "children": ["payBoAna_children_0", "payBoAna_children_1"],
+            "spacing": "extra-small",
+            "visible": {
+              "@call": "and",
+              "args": {
+                "values": [
+                  {
+                    "@call": "compare",
+                    "args": {
+                      "a": {
+                        "@call": "multiply",
+                        "args": {
+                          "a": -1,
+                          "b": {
+                            "@call": "subtract",
+                            "args": {
+                              "a": {
+                                "@call": "aggregate",
+                                "args": {
+                                  "items": {
+                                    "@call": "filter",
+                                    "args": {
+                                      "items": {
+                                        "@path": "/costs"
+                                      },
+                                      "field": "payer",
+                                      "op": "eq",
+                                      "value": "Bo"
+                                    }
+                                  },
+                                  "op": "sum",
+                                  "field": "amount"
+                                }
+                              },
+                              "b": {
+                                "@call": "divide",
+                                "args": {
+                                  "a": {
+                                    "@call": "aggregate",
+                                    "args": {
+                                      "items": {
+                                        "@path": "/costs"
+                                      },
+                                      "op": "sum",
+                                      "field": "amount"
+                                    }
+                                  },
+                                  "b": 3
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "b": 0.005,
+                      "op": "gt"
+                    }
+                  },
+                  {
+                    "@call": "compare",
+                    "args": {
+                      "a": {
+                        "@call": "subtract",
+                        "args": {
+                          "a": {
+                            "@call": "aggregate",
+                            "args": {
+                              "items": {
+                                "@call": "filter",
+                                "args": {
+                                  "items": {
+                                    "@path": "/costs"
+                                  },
+                                  "field": "payer",
+                                  "op": "eq",
+                                  "value": "Ana"
+                                }
+                              },
+                              "op": "sum",
+                              "field": "amount"
+                            }
+                          },
+                          "b": {
+                            "@call": "divide",
+                            "args": {
+                              "a": {
+                                "@call": "aggregate",
+                                "args": {
+                                  "items": {
+                                    "@path": "/costs"
+                                  },
+                                  "op": "sum",
+                                  "field": "amount"
+                                }
+                              },
+                              "b": 3
+                            }
+                          }
+                        }
+                      },
+                      "b": 0.005,
+                      "op": "gt"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "payBoAna_children_0",
+            "component": "Text",
+            "text": "Bo pays Ana"
+          },
+          {
+            "id": "payBoAna_children_1",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {
+                "value": {
+                  "@call": "select",
+                  "args": {
+                    "condition": {
+                      "@call": "compare",
+                      "args": {
+                        "a": {
+                          "@call": "multiply",
+                          "args": {
+                            "a": -1,
+                            "b": {
+                              "@call": "subtract",
+                              "args": {
+                                "a": {
+                                  "@call": "aggregate",
+                                  "args": {
+                                    "items": {
+                                      "@call": "filter",
+                                      "args": {
+                                        "items": {
+                                          "@path": "/costs"
+                                        },
+                                        "field": "payer",
+                                        "op": "eq",
+                                        "value": "Bo"
+                                      }
+                                    },
+                                    "op": "sum",
+                                    "field": "amount"
+                                  }
+                                },
+                                "b": {
+                                  "@call": "divide",
+                                  "args": {
+                                    "a": {
+                                      "@call": "aggregate",
+                                      "args": {
+                                        "items": {
+                                          "@path": "/costs"
+                                        },
+                                        "op": "sum",
+                                        "field": "amount"
+                                      }
+                                    },
+                                    "b": 3
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "b": {
+                          "@call": "subtract",
+                          "args": {
+                            "a": {
+                              "@call": "aggregate",
+                              "args": {
+                                "items": {
+                                  "@call": "filter",
+                                  "args": {
+                                    "items": {
+                                      "@path": "/costs"
+                                    },
+                                    "field": "payer",
+                                    "op": "eq",
+                                    "value": "Ana"
+                                  }
+                                },
+                                "op": "sum",
+                                "field": "amount"
+                              }
+                            },
+                            "b": {
+                              "@call": "divide",
+                              "args": {
+                                "a": {
+                                  "@call": "aggregate",
+                                  "args": {
+                                    "items": {
+                                      "@path": "/costs"
+                                    },
+                                    "op": "sum",
+                                    "field": "amount"
+                                  }
+                                },
+                                "b": 3
+                              }
+                            }
+                          }
+                        },
+                        "op": "lt"
+                      }
+                    },
+                    "then": {
+                      "@call": "multiply",
+                      "args": {
+                        "a": -1,
+                        "b": {
+                          "@call": "subtract",
+                          "args": {
+                            "a": {
+                              "@call": "aggregate",
+                              "args": {
+                                "items": {
+                                  "@call": "filter",
+                                  "args": {
+                                    "items": {
+                                      "@path": "/costs"
+                                    },
+                                    "field": "payer",
+                                    "op": "eq",
+                                    "value": "Bo"
+                                  }
+                                },
+                                "op": "sum",
+                                "field": "amount"
+                              }
+                            },
+                            "b": {
+                              "@call": "divide",
+                              "args": {
+                                "a": {
+                                  "@call": "aggregate",
+                                  "args": {
+                                    "items": {
+                                      "@path": "/costs"
+                                    },
+                                    "op": "sum",
+                                    "field": "amount"
+                                  }
+                                },
+                                "b": 3
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "else": {
+                      "@call": "subtract",
+                      "args": {
+                        "a": {
+                          "@call": "aggregate",
+                          "args": {
+                            "items": {
+                              "@call": "filter",
+                              "args": {
+                                "items": {
+                                  "@path": "/costs"
+                                },
+                                "field": "payer",
+                                "op": "eq",
+                                "value": "Ana"
+                              }
+                            },
+                            "op": "sum",
+                            "field": "amount"
+                          }
+                        },
+                        "b": {
+                          "@call": "divide",
+                          "args": {
+                            "a": {
+                              "@call": "aggregate",
+                              "args": {
+                                "items": {
+                                  "@path": "/costs"
+                                },
+                                "op": "sum",
+                                "field": "amount"
+                              }
+                            },
+                            "b": 3
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "currency": "USD"
+              }
+            }
+          },
+          {
+            "id": "payBoCy",
+            "component": "Row",
+            "children": ["payBoCy_children_0", "payBoCy_children_1"],
+            "spacing": "extra-small",
+            "visible": {
+              "@call": "and",
+              "args": {
+                "values": [
+                  {
+                    "@call": "compare",
+                    "args": {
+                      "a": {
+                        "@call": "multiply",
+                        "args": {
+                          "a": -1,
+                          "b": {
+                            "@call": "subtract",
+                            "args": {
+                              "a": {
+                                "@call": "aggregate",
+                                "args": {
+                                  "items": {
+                                    "@call": "filter",
+                                    "args": {
+                                      "items": {
+                                        "@path": "/costs"
+                                      },
+                                      "field": "payer",
+                                      "op": "eq",
+                                      "value": "Bo"
+                                    }
+                                  },
+                                  "op": "sum",
+                                  "field": "amount"
+                                }
+                              },
+                              "b": {
+                                "@call": "divide",
+                                "args": {
+                                  "a": {
+                                    "@call": "aggregate",
+                                    "args": {
+                                      "items": {
+                                        "@path": "/costs"
+                                      },
+                                      "op": "sum",
+                                      "field": "amount"
+                                    }
+                                  },
+                                  "b": 3
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "b": 0.005,
+                      "op": "gt"
+                    }
+                  },
+                  {
+                    "@call": "compare",
+                    "args": {
+                      "a": {
+                        "@call": "subtract",
+                        "args": {
+                          "a": {
+                            "@call": "aggregate",
+                            "args": {
+                              "items": {
+                                "@call": "filter",
+                                "args": {
+                                  "items": {
+                                    "@path": "/costs"
+                                  },
+                                  "field": "payer",
+                                  "op": "eq",
+                                  "value": "Cy"
+                                }
+                              },
+                              "op": "sum",
+                              "field": "amount"
+                            }
+                          },
+                          "b": {
+                            "@call": "divide",
+                            "args": {
+                              "a": {
+                                "@call": "aggregate",
+                                "args": {
+                                  "items": {
+                                    "@path": "/costs"
+                                  },
+                                  "op": "sum",
+                                  "field": "amount"
+                                }
+                              },
+                              "b": 3
+                            }
+                          }
+                        }
+                      },
+                      "b": 0.005,
+                      "op": "gt"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "payBoCy_children_0",
+            "component": "Text",
+            "text": "Bo pays Cy"
+          },
+          {
+            "id": "payBoCy_children_1",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {
+                "value": {
+                  "@call": "select",
+                  "args": {
+                    "condition": {
+                      "@call": "compare",
+                      "args": {
+                        "a": {
+                          "@call": "multiply",
+                          "args": {
+                            "a": -1,
+                            "b": {
+                              "@call": "subtract",
+                              "args": {
+                                "a": {
+                                  "@call": "aggregate",
+                                  "args": {
+                                    "items": {
+                                      "@call": "filter",
+                                      "args": {
+                                        "items": {
+                                          "@path": "/costs"
+                                        },
+                                        "field": "payer",
+                                        "op": "eq",
+                                        "value": "Bo"
+                                      }
+                                    },
+                                    "op": "sum",
+                                    "field": "amount"
+                                  }
+                                },
+                                "b": {
+                                  "@call": "divide",
+                                  "args": {
+                                    "a": {
+                                      "@call": "aggregate",
+                                      "args": {
+                                        "items": {
+                                          "@path": "/costs"
+                                        },
+                                        "op": "sum",
+                                        "field": "amount"
+                                      }
+                                    },
+                                    "b": 3
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "b": {
+                          "@call": "subtract",
+                          "args": {
+                            "a": {
+                              "@call": "aggregate",
+                              "args": {
+                                "items": {
+                                  "@call": "filter",
+                                  "args": {
+                                    "items": {
+                                      "@path": "/costs"
+                                    },
+                                    "field": "payer",
+                                    "op": "eq",
+                                    "value": "Cy"
+                                  }
+                                },
+                                "op": "sum",
+                                "field": "amount"
+                              }
+                            },
+                            "b": {
+                              "@call": "divide",
+                              "args": {
+                                "a": {
+                                  "@call": "aggregate",
+                                  "args": {
+                                    "items": {
+                                      "@path": "/costs"
+                                    },
+                                    "op": "sum",
+                                    "field": "amount"
+                                  }
+                                },
+                                "b": 3
+                              }
+                            }
+                          }
+                        },
+                        "op": "lt"
+                      }
+                    },
+                    "then": {
+                      "@call": "multiply",
+                      "args": {
+                        "a": -1,
+                        "b": {
+                          "@call": "subtract",
+                          "args": {
+                            "a": {
+                              "@call": "aggregate",
+                              "args": {
+                                "items": {
+                                  "@call": "filter",
+                                  "args": {
+                                    "items": {
+                                      "@path": "/costs"
+                                    },
+                                    "field": "payer",
+                                    "op": "eq",
+                                    "value": "Bo"
+                                  }
+                                },
+                                "op": "sum",
+                                "field": "amount"
+                              }
+                            },
+                            "b": {
+                              "@call": "divide",
+                              "args": {
+                                "a": {
+                                  "@call": "aggregate",
+                                  "args": {
+                                    "items": {
+                                      "@path": "/costs"
+                                    },
+                                    "op": "sum",
+                                    "field": "amount"
+                                  }
+                                },
+                                "b": 3
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "else": {
+                      "@call": "subtract",
+                      "args": {
+                        "a": {
+                          "@call": "aggregate",
+                          "args": {
+                            "items": {
+                              "@call": "filter",
+                              "args": {
+                                "items": {
+                                  "@path": "/costs"
+                                },
+                                "field": "payer",
+                                "op": "eq",
+                                "value": "Cy"
+                              }
+                            },
+                            "op": "sum",
+                            "field": "amount"
+                          }
+                        },
+                        "b": {
+                          "@call": "divide",
+                          "args": {
+                            "a": {
+                              "@call": "aggregate",
+                              "args": {
+                                "items": {
+                                  "@path": "/costs"
+                                },
+                                "op": "sum",
+                                "field": "amount"
+                              }
+                            },
+                            "b": 3
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "currency": "USD"
+              }
+            }
+          },
+          {
+            "id": "payCyAna",
+            "component": "Row",
+            "children": ["payCyAna_children_0", "payCyAna_children_1"],
+            "spacing": "extra-small",
+            "visible": {
+              "@call": "and",
+              "args": {
+                "values": [
+                  {
+                    "@call": "compare",
+                    "args": {
+                      "a": {
+                        "@call": "multiply",
+                        "args": {
+                          "a": -1,
+                          "b": {
+                            "@call": "subtract",
+                            "args": {
+                              "a": {
+                                "@call": "aggregate",
+                                "args": {
+                                  "items": {
+                                    "@call": "filter",
+                                    "args": {
+                                      "items": {
+                                        "@path": "/costs"
+                                      },
+                                      "field": "payer",
+                                      "op": "eq",
+                                      "value": "Cy"
+                                    }
+                                  },
+                                  "op": "sum",
+                                  "field": "amount"
+                                }
+                              },
+                              "b": {
+                                "@call": "divide",
+                                "args": {
+                                  "a": {
+                                    "@call": "aggregate",
+                                    "args": {
+                                      "items": {
+                                        "@path": "/costs"
+                                      },
+                                      "op": "sum",
+                                      "field": "amount"
+                                    }
+                                  },
+                                  "b": 3
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "b": 0.005,
+                      "op": "gt"
+                    }
+                  },
+                  {
+                    "@call": "compare",
+                    "args": {
+                      "a": {
+                        "@call": "subtract",
+                        "args": {
+                          "a": {
+                            "@call": "aggregate",
+                            "args": {
+                              "items": {
+                                "@call": "filter",
+                                "args": {
+                                  "items": {
+                                    "@path": "/costs"
+                                  },
+                                  "field": "payer",
+                                  "op": "eq",
+                                  "value": "Ana"
+                                }
+                              },
+                              "op": "sum",
+                              "field": "amount"
+                            }
+                          },
+                          "b": {
+                            "@call": "divide",
+                            "args": {
+                              "a": {
+                                "@call": "aggregate",
+                                "args": {
+                                  "items": {
+                                    "@path": "/costs"
+                                  },
+                                  "op": "sum",
+                                  "field": "amount"
+                                }
+                              },
+                              "b": 3
+                            }
+                          }
+                        }
+                      },
+                      "b": 0.005,
+                      "op": "gt"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "payCyAna_children_0",
+            "component": "Text",
+            "text": "Cy pays Ana"
+          },
+          {
+            "id": "payCyAna_children_1",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {
+                "value": {
+                  "@call": "select",
+                  "args": {
+                    "condition": {
+                      "@call": "compare",
+                      "args": {
+                        "a": {
+                          "@call": "multiply",
+                          "args": {
+                            "a": -1,
+                            "b": {
+                              "@call": "subtract",
+                              "args": {
+                                "a": {
+                                  "@call": "aggregate",
+                                  "args": {
+                                    "items": {
+                                      "@call": "filter",
+                                      "args": {
+                                        "items": {
+                                          "@path": "/costs"
+                                        },
+                                        "field": "payer",
+                                        "op": "eq",
+                                        "value": "Cy"
+                                      }
+                                    },
+                                    "op": "sum",
+                                    "field": "amount"
+                                  }
+                                },
+                                "b": {
+                                  "@call": "divide",
+                                  "args": {
+                                    "a": {
+                                      "@call": "aggregate",
+                                      "args": {
+                                        "items": {
+                                          "@path": "/costs"
+                                        },
+                                        "op": "sum",
+                                        "field": "amount"
+                                      }
+                                    },
+                                    "b": 3
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "b": {
+                          "@call": "subtract",
+                          "args": {
+                            "a": {
+                              "@call": "aggregate",
+                              "args": {
+                                "items": {
+                                  "@call": "filter",
+                                  "args": {
+                                    "items": {
+                                      "@path": "/costs"
+                                    },
+                                    "field": "payer",
+                                    "op": "eq",
+                                    "value": "Ana"
+                                  }
+                                },
+                                "op": "sum",
+                                "field": "amount"
+                              }
+                            },
+                            "b": {
+                              "@call": "divide",
+                              "args": {
+                                "a": {
+                                  "@call": "aggregate",
+                                  "args": {
+                                    "items": {
+                                      "@path": "/costs"
+                                    },
+                                    "op": "sum",
+                                    "field": "amount"
+                                  }
+                                },
+                                "b": 3
+                              }
+                            }
+                          }
+                        },
+                        "op": "lt"
+                      }
+                    },
+                    "then": {
+                      "@call": "multiply",
+                      "args": {
+                        "a": -1,
+                        "b": {
+                          "@call": "subtract",
+                          "args": {
+                            "a": {
+                              "@call": "aggregate",
+                              "args": {
+                                "items": {
+                                  "@call": "filter",
+                                  "args": {
+                                    "items": {
+                                      "@path": "/costs"
+                                    },
+                                    "field": "payer",
+                                    "op": "eq",
+                                    "value": "Cy"
+                                  }
+                                },
+                                "op": "sum",
+                                "field": "amount"
+                              }
+                            },
+                            "b": {
+                              "@call": "divide",
+                              "args": {
+                                "a": {
+                                  "@call": "aggregate",
+                                  "args": {
+                                    "items": {
+                                      "@path": "/costs"
+                                    },
+                                    "op": "sum",
+                                    "field": "amount"
+                                  }
+                                },
+                                "b": 3
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "else": {
+                      "@call": "subtract",
+                      "args": {
+                        "a": {
+                          "@call": "aggregate",
+                          "args": {
+                            "items": {
+                              "@call": "filter",
+                              "args": {
+                                "items": {
+                                  "@path": "/costs"
+                                },
+                                "field": "payer",
+                                "op": "eq",
+                                "value": "Ana"
+                              }
+                            },
+                            "op": "sum",
+                            "field": "amount"
+                          }
+                        },
+                        "b": {
+                          "@call": "divide",
+                          "args": {
+                            "a": {
+                              "@call": "aggregate",
+                              "args": {
+                                "items": {
+                                  "@path": "/costs"
+                                },
+                                "op": "sum",
+                                "field": "amount"
+                              }
+                            },
+                            "b": 3
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "currency": "USD"
+              }
+            }
+          },
+          {
+            "id": "payCyBo",
+            "component": "Row",
+            "children": ["payCyBo_children_0", "payCyBo_children_1"],
+            "spacing": "extra-small",
+            "visible": {
+              "@call": "and",
+              "args": {
+                "values": [
+                  {
+                    "@call": "compare",
+                    "args": {
+                      "a": {
+                        "@call": "multiply",
+                        "args": {
+                          "a": -1,
+                          "b": {
+                            "@call": "subtract",
+                            "args": {
+                              "a": {
+                                "@call": "aggregate",
+                                "args": {
+                                  "items": {
+                                    "@call": "filter",
+                                    "args": {
+                                      "items": {
+                                        "@path": "/costs"
+                                      },
+                                      "field": "payer",
+                                      "op": "eq",
+                                      "value": "Cy"
+                                    }
+                                  },
+                                  "op": "sum",
+                                  "field": "amount"
+                                }
+                              },
+                              "b": {
+                                "@call": "divide",
+                                "args": {
+                                  "a": {
+                                    "@call": "aggregate",
+                                    "args": {
+                                      "items": {
+                                        "@path": "/costs"
+                                      },
+                                      "op": "sum",
+                                      "field": "amount"
+                                    }
+                                  },
+                                  "b": 3
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "b": 0.005,
+                      "op": "gt"
+                    }
+                  },
+                  {
+                    "@call": "compare",
+                    "args": {
+                      "a": {
+                        "@call": "subtract",
+                        "args": {
+                          "a": {
+                            "@call": "aggregate",
+                            "args": {
+                              "items": {
+                                "@call": "filter",
+                                "args": {
+                                  "items": {
+                                    "@path": "/costs"
+                                  },
+                                  "field": "payer",
+                                  "op": "eq",
+                                  "value": "Bo"
+                                }
+                              },
+                              "op": "sum",
+                              "field": "amount"
+                            }
+                          },
+                          "b": {
+                            "@call": "divide",
+                            "args": {
+                              "a": {
+                                "@call": "aggregate",
+                                "args": {
+                                  "items": {
+                                    "@path": "/costs"
+                                  },
+                                  "op": "sum",
+                                  "field": "amount"
+                                }
+                              },
+                              "b": 3
+                            }
+                          }
+                        }
+                      },
+                      "b": 0.005,
+                      "op": "gt"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "payCyBo_children_0",
+            "component": "Text",
+            "text": "Cy pays Bo"
+          },
+          {
+            "id": "payCyBo_children_1",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {
+                "value": {
+                  "@call": "select",
+                  "args": {
+                    "condition": {
+                      "@call": "compare",
+                      "args": {
+                        "a": {
+                          "@call": "multiply",
+                          "args": {
+                            "a": -1,
+                            "b": {
+                              "@call": "subtract",
+                              "args": {
+                                "a": {
+                                  "@call": "aggregate",
+                                  "args": {
+                                    "items": {
+                                      "@call": "filter",
+                                      "args": {
+                                        "items": {
+                                          "@path": "/costs"
+                                        },
+                                        "field": "payer",
+                                        "op": "eq",
+                                        "value": "Cy"
+                                      }
+                                    },
+                                    "op": "sum",
+                                    "field": "amount"
+                                  }
+                                },
+                                "b": {
+                                  "@call": "divide",
+                                  "args": {
+                                    "a": {
+                                      "@call": "aggregate",
+                                      "args": {
+                                        "items": {
+                                          "@path": "/costs"
+                                        },
+                                        "op": "sum",
+                                        "field": "amount"
+                                      }
+                                    },
+                                    "b": 3
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "b": {
+                          "@call": "subtract",
+                          "args": {
+                            "a": {
+                              "@call": "aggregate",
+                              "args": {
+                                "items": {
+                                  "@call": "filter",
+                                  "args": {
+                                    "items": {
+                                      "@path": "/costs"
+                                    },
+                                    "field": "payer",
+                                    "op": "eq",
+                                    "value": "Bo"
+                                  }
+                                },
+                                "op": "sum",
+                                "field": "amount"
+                              }
+                            },
+                            "b": {
+                              "@call": "divide",
+                              "args": {
+                                "a": {
+                                  "@call": "aggregate",
+                                  "args": {
+                                    "items": {
+                                      "@path": "/costs"
+                                    },
+                                    "op": "sum",
+                                    "field": "amount"
+                                  }
+                                },
+                                "b": 3
+                              }
+                            }
+                          }
+                        },
+                        "op": "lt"
+                      }
+                    },
+                    "then": {
+                      "@call": "multiply",
+                      "args": {
+                        "a": -1,
+                        "b": {
+                          "@call": "subtract",
+                          "args": {
+                            "a": {
+                              "@call": "aggregate",
+                              "args": {
+                                "items": {
+                                  "@call": "filter",
+                                  "args": {
+                                    "items": {
+                                      "@path": "/costs"
+                                    },
+                                    "field": "payer",
+                                    "op": "eq",
+                                    "value": "Cy"
+                                  }
+                                },
+                                "op": "sum",
+                                "field": "amount"
+                              }
+                            },
+                            "b": {
+                              "@call": "divide",
+                              "args": {
+                                "a": {
+                                  "@call": "aggregate",
+                                  "args": {
+                                    "items": {
+                                      "@path": "/costs"
+                                    },
+                                    "op": "sum",
+                                    "field": "amount"
+                                  }
+                                },
+                                "b": 3
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "else": {
+                      "@call": "subtract",
+                      "args": {
+                        "a": {
+                          "@call": "aggregate",
+                          "args": {
+                            "items": {
+                              "@call": "filter",
+                              "args": {
+                                "items": {
+                                  "@path": "/costs"
+                                },
+                                "field": "payer",
+                                "op": "eq",
+                                "value": "Bo"
+                              }
+                            },
+                            "op": "sum",
+                            "field": "amount"
+                          }
+                        },
+                        "b": {
+                          "@call": "divide",
+                          "args": {
+                            "a": {
+                              "@call": "aggregate",
+                              "args": {
+                                "items": {
+                                  "@path": "/costs"
+                                },
+                                "op": "sum",
+                                "field": "amount"
+                              }
+                            },
+                            "b": 3
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "currency": "USD"
+              }
+            }
+          },
+          {
+            "id": "settled",
+            "component": "Text",
+            "text": "All settled",
+            "visible": {
+              "@call": "and",
+              "args": {
+                "values": [
+                  {
+                    "@call": "compare",
+                    "args": {
+                      "a": {
+                        "@call": "subtract",
+                        "args": {
+                          "a": {
+                            "@call": "aggregate",
+                            "args": {
+                              "items": {
+                                "@call": "filter",
+                                "args": {
+                                  "items": {
+                                    "@path": "/costs"
+                                  },
+                                  "field": "payer",
+                                  "op": "eq",
+                                  "value": "Ana"
+                                }
+                              },
+                              "op": "sum",
+                              "field": "amount"
+                            }
+                          },
+                          "b": {
+                            "@call": "divide",
+                            "args": {
+                              "a": {
+                                "@call": "aggregate",
+                                "args": {
+                                  "items": {
+                                    "@path": "/costs"
+                                  },
+                                  "op": "sum",
+                                  "field": "amount"
+                                }
+                              },
+                              "b": 3
+                            }
+                          }
+                        }
+                      },
+                      "b": 0.005,
+                      "op": "lt"
+                    }
+                  },
+                  {
+                    "@call": "compare",
+                    "args": {
+                      "a": {
+                        "@call": "subtract",
+                        "args": {
+                          "a": {
+                            "@call": "aggregate",
+                            "args": {
+                              "items": {
+                                "@call": "filter",
+                                "args": {
+                                  "items": {
+                                    "@path": "/costs"
+                                  },
+                                  "field": "payer",
+                                  "op": "eq",
+                                  "value": "Bo"
+                                }
+                              },
+                              "op": "sum",
+                              "field": "amount"
+                            }
+                          },
+                          "b": {
+                            "@call": "divide",
+                            "args": {
+                              "a": {
+                                "@call": "aggregate",
+                                "args": {
+                                  "items": {
+                                    "@path": "/costs"
+                                  },
+                                  "op": "sum",
+                                  "field": "amount"
+                                }
+                              },
+                              "b": 3
+                            }
+                          }
+                        }
+                      },
+                      "b": 0.005,
+                      "op": "lt"
+                    }
+                  },
+                  {
+                    "@call": "compare",
+                    "args": {
+                      "a": {
+                        "@call": "subtract",
+                        "args": {
+                          "a": {
+                            "@call": "aggregate",
+                            "args": {
+                              "items": {
+                                "@call": "filter",
+                                "args": {
+                                  "items": {
+                                    "@path": "/costs"
+                                  },
+                                  "field": "payer",
+                                  "op": "eq",
+                                  "value": "Cy"
+                                }
+                              },
+                              "op": "sum",
+                              "field": "amount"
+                            }
+                          },
+                          "b": {
+                            "@call": "divide",
+                            "args": {
+                              "a": {
+                                "@call": "aggregate",
+                                "args": {
+                                  "items": {
+                                    "@path": "/costs"
+                                  },
+                                  "op": "sum",
+                                  "field": "amount"
+                                }
+                              },
+                              "b": 3
+                            }
+                          }
+                        }
+                      },
+                      "b": 0.005,
+                      "op": "lt"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "dataModel": {
+          "costs": [
+            {
+              "id": 1,
+              "name": "Hotel",
+              "amount": 300,
+              "payer": "Ana"
+            },
+            {
+              "id": 2,
+              "name": "Dinner",
+              "amount": 90,
+              "payer": "Bo"
+            }
+          ],
+          "next": 3,
+          "what": "",
+          "amount": "",
+          "by": ["Ana"]
+        }
+      }
+    }
+  ]
+}

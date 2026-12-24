@@ -1,0 +1,12 @@
+<script>
+const {cards = [], picked} = props
+</script>
+{cards.length === 0 && <ProgressIndicator behavior="indeterminate" />}
+{cards.map(c => (
+  <Card key={c.id} title={c.name} subtitle={c.number} onClick={() => send("pick", c.id)}>
+    <Row justify="spaceBetween">
+      <Text textStyle="sys-typescale-caption">{currency(c.limit, "USD", 0)} left to spend</Text>
+      {picked === c.id && <Badge text="Picked" />}
+    </Row>
+  </Card>
+))}

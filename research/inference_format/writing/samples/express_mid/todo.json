@@ -1,0 +1,103 @@
+{
+  "script": "\nfunction add(data) {\n  const text = (data.draft || \"\").trim()\n  if (!text) return\n  data.tasks.push({text, done: false})\n  data.draft = \"\"\n}\nfunction clear(data) {\n  data.tasks = data.tasks.filter(t => !t.done)\n}\nfunction derive(data) {\n  data.left = data.tasks.filter(t => !t.done).length\n}\n",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["title", "entry", "list", "left", "clear"]
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": "To-do",
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "entry",
+            "component": "Row",
+            "children": ["field", "add"],
+            "align": "center",
+            "spacing": "small"
+          },
+          {
+            "id": "field",
+            "component": "TextField",
+            "label": "New task",
+            "value": {
+              "@path": "/draft"
+            }
+          },
+          {
+            "id": "add",
+            "component": "Button",
+            "labelText": "Add",
+            "action": {
+              "event": {
+                "name": "add"
+              }
+            }
+          },
+          {
+            "id": "list",
+            "component": "Column",
+            "children": {
+              "path": "/tasks",
+              "componentId": "task"
+            }
+          },
+          {
+            "id": "task",
+            "component": "Checkbox",
+            "label": {
+              "@path": "text"
+            },
+            "checked": {
+              "@path": "done"
+            }
+          },
+          {
+            "id": "left",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "${/left} left"
+              }
+            }
+          },
+          {
+            "id": "clear",
+            "component": "Button",
+            "labelText": "Clear done",
+            "configuration": "text",
+            "action": {
+              "event": {
+                "name": "clear"
+              }
+            }
+          }
+        ],
+        "dataModel": {
+          "tasks": [
+            {
+              "text": "Buy milk",
+              "done": true
+            },
+            {
+              "text": "Call Sam",
+              "done": false
+            }
+          ],
+          "draft": "",
+          "left": 1
+        }
+      }
+    }
+  ]
+}

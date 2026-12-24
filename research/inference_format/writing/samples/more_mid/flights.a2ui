@@ -1,0 +1,16 @@
+<a2ui>
+$/to = "Oslo"
+$/flights = []
+$/loading = false
+$/searched = false
+$/direct = false
+root = Column([to, search, direct, none, list])
+to = TextField(label="To", value=$/to)
+search = Button(labelText=select($/loading, "Searching", "Search"), disabled=$/loading, action=doAll([setValue("/loading", true), setValue("/flights", sort(searchFlights($/to), "price")), setValue("/searched", true), setValue("/loading", false)]))
+direct = Checkbox(label="Direct only", checked=$/direct)
+none = Text("No flights found", visible=and([$/searched, not($/loading), equals(aggregate($/flights, "count"), 0)]))
+list = Column(_template($/flights, flight))
+flight = Card(title=$airline, visible=or([not($/direct), equals($stops, 0)]), action=Event("book", {id: $id}), children=[price, stops])
+price = Text(formatCurrency($price, "USD"), textStyle="sys-typescale-title")
+stops = Text(select(equals($stops, 0), "Direct", select(equals($stops, 1), "1 stop", "2 stops")))
+</a2ui>

@@ -1,0 +1,18 @@
+<a2ui>
+$/sel = 8
+$/runs = [{n: 1, name: "Run 1 · 28:10", diff: "First run"}, {n: 2, name: "Run 2 · 27:55", diff: "0:15 faster"}, {n: 3, name: "Run 3 · 27:40", diff: "0:30 faster"}, {n: 4, name: "Run 4 · 27:05", diff: "1:05 faster"}, {n: 5, name: "Run 5 · 26:50", diff: "1:20 faster"}, {n: 6, name: "Run 6 · 26:30", diff: "1:40 faster"}, {n: 7, name: "Run 7 · 26:05", diff: "2:05 faster"}, {n: 8, name: "Run 8 · 25:40", diff: "2:30 faster"}]
+root = Column([buttons, shown])
+buttons = Row([b1, b2, b3, b4, b5, b6, b7, b8], overflow="wrap", spacing="small")
+b1 = Button(labelText="Run 1", action=setValue("/sel", 1))
+b2 = Button(labelText="Run 2", action=setValue("/sel", 2))
+b3 = Button(labelText="Run 3", action=setValue("/sel", 3))
+b4 = Button(labelText="Run 4", action=setValue("/sel", 4))
+b5 = Button(labelText="Run 5", action=setValue("/sel", 5))
+b6 = Button(labelText="Run 6", action=setValue("/sel", 6))
+b7 = Button(labelText="Run 7", action=setValue("/sel", 7))
+b8 = Button(labelText="Run 8", action=setValue("/sel", 8))
+shown = Column(_template($/runs, run))
+run = Column([runName, runDiff], visible=equals($/sel, $n))
+runName = Text($name, textStyle="sys-typescale-title")
+runDiff = Text($diff)
+</a2ui>

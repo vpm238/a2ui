@@ -1,0 +1,50 @@
+<a2ui>
+$/items = [{id: "mug", name: "Mug", price: 12, qty: 2, line: 24}, {id: "poster", name: "Poster", price: 20, qty: 1, line: 20}, {id: "pen", name: "Pen", price: 3, qty: 4, line: 12}]
+$/code = ""
+$/applied = false
+$/codeError = ""
+$/subtotal = 56
+$/discount = 0
+$/total = 56
+$/empty = false
+root = Column([title, emptyText, content])
+title = Text("Cart", textStyle="sys-typescale-headline")
+emptyText = Text("Your cart is empty", visible=$/empty)
+content = Column([list, codeRow, subRow, discRow, totalRow, checkout], visible=not($/empty))
+list = Column(_template($/items, item))
+item = Card(title=$name, children=[controls])
+controls = Row([fewer, qty, more, line], align="center", spacing="small")
+fewer = Button(labelText="Fewer", action=Event("fewer", {id: $id}))
+qty = Text(formatString("${qty}"))
+more = Button(labelText="More", action=Event("more", {id: $id}))
+line = Text(formatCurrency($line, "USD"))
+codeRow = Row([code, apply], align="center", spacing="small")
+code = TextField(label="Code", value=$/code, errorText=$/codeError)
+apply = Button(labelText="Apply", action=Event("apply"))
+subRow = Row([Text("Subtotal"), Text(formatCurrency($/subtotal, "USD"))], justify="spaceBetween")
+discRow = Row([Text("Discount"), Text(formatCurrency($/discount, "USD"))], justify="spaceBetween", visible=compare($/discount, 0, "gt"))
+totalRow = Row([Text("Total", textStyle="sys-typescale-title"), Text(formatCurrency($/total, "USD"), textStyle="sys-typescale-title")], justify="spaceBetween")
+checkout = Button(labelText="Checkout", configuration="filled", action=Event("checkout", {total: $/total}))
+</a2ui>
+<script>
+function fewer(data, context) {
+  const item = data.items.find(i => i.id === context.id)
+  if (item) item.qty -= 1
+  data.items = data.items.filter(i => i.qty > 0)
+}
+function more(data, context) {
+  const item = data.items.find(i => i.id === context.id)
+  if (item) item.qty += 1
+}
+function apply(data) {
+  data.applied = data.code.trim() === "SAVE10"
+  data.codeError = data.applied ? "" : "Invalid code"
+}
+function derive(data) {
+  for (const i of data.items) i.line = i.price * i.qty
+  data.subtotal = data.items.reduce((s, i) => s + i.line, 0)
+  data.discount = data.applied ? Math.round(data.subtotal * 10) / 100 : 0
+  data.total = Math.round((data.subtotal - data.discount) * 100) / 100
+  data.empty = data.items.length === 0
+}
+</script>

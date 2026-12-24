@@ -1,0 +1,161 @@
+{
+  "script": "\nfunction toggle(data, context) {\n  data.openId = data.openId === context.id ? \"\" : context.id\n}\n",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["title", "choice", "dayOne", "dayTwo"],
+            "spacing": "medium"
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": "Trip plan",
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "choice",
+            "component": "RadioButton",
+            "label": "Day",
+            "options": [
+              {
+                "label": "Day 1",
+                "value": "day1"
+              },
+              {
+                "label": "Day 2",
+                "value": "day2"
+              }
+            ],
+            "value": {
+              "@path": "/day"
+            }
+          },
+          {
+            "id": "dayOne",
+            "component": "Column",
+            "children": {
+              "path": "/day1Stops",
+              "componentId": "stop"
+            },
+            "spacing": "small",
+            "visible": {
+              "@call": "equals",
+              "args": {
+                "a": {
+                  "@path": "/day"
+                },
+                "b": "day1"
+              }
+            }
+          },
+          {
+            "id": "dayTwo",
+            "component": "Column",
+            "children": {
+              "path": "/day2Stops",
+              "componentId": "stop"
+            },
+            "spacing": "small",
+            "visible": {
+              "@call": "equals",
+              "args": {
+                "a": {
+                  "@path": "/day"
+                },
+                "b": "day2"
+              }
+            }
+          },
+          {
+            "id": "stop",
+            "component": "Column",
+            "children": ["card", "note"],
+            "spacing": "extra-small"
+          },
+          {
+            "id": "card",
+            "component": "Card",
+            "title": {
+              "@path": "place"
+            },
+            "action": {
+              "event": {
+                "name": "toggle",
+                "context": {
+                  "id": {
+                    "@path": "id"
+                  }
+                }
+              }
+            },
+            "children": ["when"]
+          },
+          {
+            "id": "when",
+            "component": "Badge",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "${time} \u00b7 ${kind}"
+              }
+            }
+          },
+          {
+            "id": "note",
+            "component": "Text",
+            "text": {
+              "@path": "note"
+            },
+            "visible": {
+              "@call": "equals",
+              "args": {
+                "a": {
+                  "@path": "/openId"
+                },
+                "b": {
+                  "@path": "id"
+                }
+              }
+            }
+          }
+        ],
+        "dataModel": {
+          "day": "day1",
+          "openId": "",
+          "day1Stops": [
+            {
+              "id": "louvre",
+              "time": "09:00",
+              "place": "Louvre",
+              "kind": "museum",
+              "note": "Book ahead"
+            },
+            {
+              "id": "marais",
+              "time": "13:00",
+              "place": "Le Marais",
+              "kind": "food",
+              "note": "Try falafel"
+            }
+          ],
+          "day2Stops": [
+            {
+              "id": "versailles",
+              "time": "10:00",
+              "place": "Versailles",
+              "kind": "palace",
+              "note": "Bring water"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

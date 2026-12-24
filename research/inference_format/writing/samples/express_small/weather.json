@@ -1,0 +1,99 @@
+{
+  "script": null,
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["cities", "verdictTitle", "verdict"],
+            "spacing": "large"
+          },
+          {
+            "id": "cities",
+            "component": "Row",
+            "children": ["seattle", "portland"],
+            "spacing": "medium",
+            "align": "stretch"
+          },
+          {
+            "id": "seattle",
+            "component": "Card",
+            "title": "Seattle",
+            "children": ["sTemp", "sDesc", "sLow", "sRain"]
+          },
+          {
+            "id": "sTemp",
+            "component": "Text",
+            "text": "53\u00b0F",
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "sDesc",
+            "component": "Text",
+            "text": "Fog, then sun",
+            "textStyle": "sys-typescale-body"
+          },
+          {
+            "id": "sLow",
+            "component": "Text",
+            "text": "Low 38\u00b0F",
+            "textStyle": "sys-typescale-label"
+          },
+          {
+            "id": "sRain",
+            "component": "Text",
+            "text": "Rain 2%",
+            "textStyle": "sys-typescale-label"
+          },
+          {
+            "id": "portland",
+            "component": "Card",
+            "title": "Portland",
+            "children": ["pTemp", "pDesc", "pLow", "pRain"]
+          },
+          {
+            "id": "pTemp",
+            "component": "Text",
+            "text": "56\u00b0F",
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "pDesc",
+            "component": "Text",
+            "text": "Mostly sunny",
+            "textStyle": "sys-typescale-body"
+          },
+          {
+            "id": "pLow",
+            "component": "Text",
+            "text": "Low 39\u00b0F",
+            "textStyle": "sys-typescale-label"
+          },
+          {
+            "id": "pRain",
+            "component": "Text",
+            "text": "Rain 3%",
+            "textStyle": "sys-typescale-label"
+          },
+          {
+            "id": "verdictTitle",
+            "component": "Text",
+            "text": "Which city wins?",
+            "textStyle": "sys-typescale-title"
+          },
+          {
+            "id": "verdict",
+            "component": "Text",
+            "text": "Portland, by three degrees and more sun",
+            "textStyle": "sys-typescale-body"
+          }
+        ]
+      }
+    }
+  ]
+}

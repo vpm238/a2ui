@@ -1,0 +1,2536 @@
+{
+  "tip": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["title", "billSlider", "tipSlider", "peopleRow", "eachLabel", "perPerson"],
+            "spacing": "medium",
+            "padding": "roomy"
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": "Tip splitter",
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "billSlider",
+            "component": "Slider",
+            "leadingText": "Bill",
+            "value": {"@path": "/bill"},
+            "min": 10,
+            "max": 500,
+            "step": 1,
+            "trailingText": {
+              "@call": "formatCurrency",
+              "args": {"value": {"@path": "/bill"}, "currency": "USD"}
+            }
+          },
+          {
+            "id": "tipSlider",
+            "component": "Slider",
+            "leadingText": "Tip",
+            "value": {"@path": "/tip"},
+            "min": 0,
+            "max": 30,
+            "step": 1,
+            "trailingText": {"@call": "formatString", "args": {"value": "${/tip}%"}}
+          },
+          {
+            "id": "peopleRow",
+            "component": "Row",
+            "children": ["minus", "peopleCount", "plus"],
+            "spacing": "small",
+            "align": "center"
+          },
+          {
+            "id": "minus",
+            "component": "Button",
+            "labelText": "-",
+            "action": {
+              "functionCall": {
+                "@call": "adjustValue",
+                "args": {"path": "/people", "delta": -1, "min": 1}
+              }
+            }
+          },
+          {
+            "id": "peopleCount",
+            "component": "Text",
+            "text": {
+              "@call": "select",
+              "args": {
+                "condition": {"@call": "equals", "args": {"a": {"@path": "/people"}, "b": 1}},
+                "then": "1 person",
+                "else": {"@call": "formatString", "args": {"value": "${/people} people"}}
+              }
+            },
+            "textStyle": "sys-typescale-title"
+          },
+          {
+            "id": "plus",
+            "component": "Button",
+            "labelText": "+",
+            "action": {
+              "functionCall": {"@call": "adjustValue", "args": {"path": "/people", "delta": 1}}
+            }
+          },
+          {
+            "id": "eachLabel",
+            "component": "Text",
+            "text": "Each person pays",
+            "textStyle": "sys-typescale-label"
+          },
+          {
+            "id": "perPerson",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {
+                "value": {
+                  "@call": "divide",
+                  "args": {
+                    "a": {
+                      "@call": "multiply",
+                      "args": {
+                        "a": {"@path": "/bill"},
+                        "b": {
+                          "@call": "add",
+                          "args": {
+                            "a": 1,
+                            "b": {"@call": "divide", "args": {"a": {"@path": "/tip"}, "b": 100}}
+                          }
+                        }
+                      }
+                    },
+                    "b": {"@path": "/people"}
+                  }
+                },
+                "currency": "USD"
+              }
+            },
+            "textStyle": "sys-typescale-title"
+          }
+        ],
+        "dataModel": {"bill": 80, "tip": 20, "people": 4}
+      }
+    }
+  ],
+  "todo": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["title", "entryRow", "list", "clearBtn", "leftText"],
+            "spacing": "medium"
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": "To do",
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "entryRow",
+            "component": "Row",
+            "children": ["entry", "addBtn"],
+            "align": "end",
+            "spacing": "small"
+          },
+          {
+            "id": "entry",
+            "component": "TextField",
+            "label": "New task",
+            "value": {"@path": "/newTask"}
+          },
+          {
+            "id": "addBtn",
+            "component": "Button",
+            "labelText": "Add",
+            "action": {"event": {"name": "add"}}
+          },
+          {
+            "id": "list",
+            "component": "Column",
+            "children": {"path": "/tasks", "componentId": "task"}
+          },
+          {
+            "id": "task",
+            "component": "Checkbox",
+            "label": {"@path": "text"},
+            "checked": {"@path": "done"}
+          },
+          {
+            "id": "clearBtn",
+            "component": "Button",
+            "labelText": "Clear done",
+            "action": {"event": {"name": "clearDone"}}
+          },
+          {
+            "id": "leftText",
+            "component": "Text",
+            "text": {"@call": "formatString", "args": {"value": "${/left} left"}},
+            "textStyle": "sys-typescale-label"
+          }
+        ],
+        "dataModel": {
+          "tasks": [
+            {"id": 1, "text": "Buy milk", "done": true},
+            {"id": 2, "text": "Call Sam", "done": false}
+          ],
+          "newTask": "",
+          "left": 1
+        }
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "screen",
+        "path": "/tasks",
+        "value": [
+          {"id": 1, "text": "Buy milk", "done": true},
+          {"id": 2, "text": "Call Sam", "done": false},
+          {"id": 1798087089184, "text": "Pay rent", "done": false}
+        ]
+      }
+    },
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/newTask", "value": ""}},
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/left", "value": 2}},
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/left", "value": 1}},
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "screen",
+        "path": "/tasks",
+        "value": [{"id": 2, "text": "Call Sam", "done": false}]
+      }
+    }
+  ],
+  "flights": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["title", "toField", "search", "direct", "none", "flightList"],
+            "spacing": "medium"
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": "Flights",
+            "textStyle": "sys-typescale-headline"
+          },
+          {"id": "toField", "component": "TextField", "label": "To", "value": {"@path": "/to"}},
+          {
+            "id": "search",
+            "component": "Button",
+            "labelText": {
+              "@call": "select",
+              "args": {"condition": {"@path": "/loading"}, "then": "Searching", "else": "Search"}
+            },
+            "disabled": {"@path": "/loading"},
+            "action": {"event": {"name": "search"}}
+          },
+          {
+            "id": "direct",
+            "component": "Checkbox",
+            "label": "Direct only",
+            "checked": {"@path": "/directOnly"}
+          },
+          {
+            "id": "none",
+            "component": "Text",
+            "text": "No flights found",
+            "visible": {
+              "@call": "and",
+              "args": {
+                "values": [
+                  {"@path": "/searched"},
+                  {
+                    "@call": "equals",
+                    "args": {
+                      "a": {
+                        "@call": "aggregate",
+                        "args": {"items": {"@path": "/flights"}, "op": "count"}
+                      },
+                      "b": 0
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "flightList",
+            "component": "Column",
+            "children": {"path": "/shown", "componentId": "flight"},
+            "spacing": "small"
+          },
+          {
+            "id": "flight",
+            "component": "Card",
+            "title": {"@path": "airline"},
+            "action": {"event": {"name": "book", "context": {"id": {"@path": "id"}}}},
+            "children": ["fprice", "fstops"]
+          },
+          {
+            "id": "fprice",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {"value": {"@path": "price"}, "currency": "USD"}
+            },
+            "textStyle": "sys-typescale-title"
+          },
+          {
+            "id": "fstops",
+            "component": "Text",
+            "text": {
+              "@call": "select",
+              "args": {
+                "condition": {"@call": "equals", "args": {"a": {"@path": "stops"}, "b": 0}},
+                "then": "Direct",
+                "else": {
+                  "@call": "select",
+                  "args": {
+                    "condition": {"@call": "equals", "args": {"a": {"@path": "stops"}, "b": 1}},
+                    "then": "1 stop",
+                    "else": {"@call": "formatString", "args": {"value": "${stops} stops"}}
+                  }
+                }
+              }
+            },
+            "textStyle": "sys-typescale-label"
+          }
+        ],
+        "dataModel": {
+          "to": "Oslo",
+          "flights": [],
+          "shown": [],
+          "loading": false,
+          "searched": false,
+          "directOnly": false
+        }
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/loading", "value": true}
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/searched", "value": true}
+    },
+    {
+      "version": "1.0",
+      "callRendererFunction": {
+        "functionCallId": "call1",
+        "callFunction": {
+          "@call": "searchFlights",
+          "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+          "args": {"to": "Oslo"}
+        }
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "screen",
+        "path": "/flights",
+        "value": [
+          {"id": "a", "airline": "Nordic", "price": 320, "stops": 0},
+          {"id": "b", "airline": "Blue Air", "price": 140, "stops": 1},
+          {"id": "c", "airline": "Swift", "price": 210, "stops": 2}
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "screen",
+        "path": "/shown",
+        "value": [
+          {"id": "b", "airline": "Blue Air", "price": 140, "stops": 1},
+          {"id": "c", "airline": "Swift", "price": 210, "stops": 2},
+          {"id": "a", "airline": "Nordic", "price": 320, "stops": 0}
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/loading", "value": false}
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "screen",
+        "path": "/shown",
+        "value": [{"id": "a", "airline": "Nordic", "price": 320, "stops": 0}]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/loading", "value": true}
+    },
+    {
+      "version": "1.0",
+      "callRendererFunction": {
+        "functionCallId": "call2",
+        "callFunction": {
+          "@call": "searchFlights",
+          "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+          "args": {"to": "Nowhere"}
+        }
+      }
+    },
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/flights", "value": []}},
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/shown", "value": []}},
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/loading", "value": false}
+    }
+  ],
+  "cart": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["title", "itemList", "empty", "codeRow", "codeError", "summary"],
+            "spacing": "medium"
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": "Cart",
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "itemList",
+            "component": "Column",
+            "children": {"path": "/items", "componentId": "item"},
+            "spacing": "small"
+          },
+          {
+            "id": "item",
+            "component": "Card",
+            "title": {"@path": "name"},
+            "children": ["controls", "lineTotal"]
+          },
+          {
+            "id": "controls",
+            "component": "Row",
+            "children": ["fewer", "qtyText", "more"],
+            "spacing": "small",
+            "align": "center"
+          },
+          {
+            "id": "fewer",
+            "component": "Button",
+            "labelText": "Fewer",
+            "action": {"event": {"name": "fewer", "context": {"id": {"@path": "id"}}}}
+          },
+          {
+            "id": "qtyText",
+            "component": "Text",
+            "text": {"@call": "formatString", "args": {"value": "${qty}"}}
+          },
+          {
+            "id": "more",
+            "component": "Button",
+            "labelText": "More",
+            "action": {"event": {"name": "more", "context": {"id": {"@path": "id"}}}}
+          },
+          {
+            "id": "lineTotal",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {
+                "value": {
+                  "@call": "multiply",
+                  "args": {"a": {"@path": "price"}, "b": {"@path": "qty"}}
+                },
+                "currency": "USD"
+              }
+            },
+            "textStyle": "sys-typescale-title"
+          },
+          {
+            "id": "empty",
+            "component": "Text",
+            "text": "Your cart is empty",
+            "visible": {
+              "@call": "equals",
+              "args": {
+                "a": {"@call": "aggregate", "args": {"items": {"@path": "/items"}, "op": "count"}},
+                "b": 0
+              }
+            }
+          },
+          {
+            "id": "codeRow",
+            "component": "Row",
+            "children": ["code", "applyBtn"],
+            "align": "end",
+            "spacing": "small",
+            "visible": {
+              "@call": "not",
+              "args": {
+                "value": {
+                  "@call": "equals",
+                  "args": {
+                    "a": {
+                      "@call": "aggregate",
+                      "args": {"items": {"@path": "/items"}, "op": "count"}
+                    },
+                    "b": 0
+                  }
+                }
+              }
+            }
+          },
+          {"id": "code", "component": "TextField", "label": "Code", "value": {"@path": "/code"}},
+          {
+            "id": "applyBtn",
+            "component": "Button",
+            "labelText": "Apply",
+            "action": {"event": {"name": "apply"}}
+          },
+          {
+            "id": "codeError",
+            "component": "Text",
+            "text": "Invalid code",
+            "visible": {"@path": "/invalid"}
+          },
+          {
+            "id": "summary",
+            "component": "Column",
+            "children": ["subRow", "discRow", "totalRow", "checkout"],
+            "spacing": "small",
+            "visible": {
+              "@call": "not",
+              "args": {
+                "value": {
+                  "@call": "equals",
+                  "args": {
+                    "a": {
+                      "@call": "aggregate",
+                      "args": {"items": {"@path": "/items"}, "op": "count"}
+                    },
+                    "b": 0
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "subRow",
+            "component": "Row",
+            "children": ["subLabel", "subAmt"],
+            "justify": "spaceBetween"
+          },
+          {"id": "subLabel", "component": "Text", "text": "Subtotal"},
+          {
+            "id": "subAmt",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {"value": {"@path": "/subtotal"}, "currency": "USD"}
+            }
+          },
+          {
+            "id": "discRow",
+            "component": "Row",
+            "children": ["discLabel", "discAmt"],
+            "justify": "spaceBetween",
+            "visible": {"@path": "/applied"}
+          },
+          {"id": "discLabel", "component": "Text", "text": "Discount"},
+          {
+            "id": "discAmt",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {"value": {"@path": "/discount"}, "currency": "USD"}
+            }
+          },
+          {
+            "id": "totalRow",
+            "component": "Row",
+            "children": ["totalLabel", "totalAmt"],
+            "justify": "spaceBetween"
+          },
+          {
+            "id": "totalLabel",
+            "component": "Text",
+            "text": "Total",
+            "textStyle": "sys-typescale-title"
+          },
+          {
+            "id": "totalAmt",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {"value": {"@path": "/total"}, "currency": "USD"}
+            },
+            "textStyle": "sys-typescale-title"
+          },
+          {
+            "id": "checkout",
+            "component": "Button",
+            "labelText": "Checkout",
+            "configuration": "filled",
+            "action": {"event": {"name": "checkout", "context": {"total": {"@path": "/total"}}}}
+          }
+        ],
+        "dataModel": {
+          "items": [
+            {"id": 1, "name": "Mug", "price": 12, "qty": 2},
+            {"id": 2, "name": "Poster", "price": 20, "qty": 1},
+            {"id": 3, "name": "Pen", "price": 3, "qty": 4}
+          ],
+          "code": "",
+          "applied": false,
+          "invalid": false,
+          "subtotal": 0,
+          "discount": 0,
+          "total": 0
+        }
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/subtotal", "value": 56}
+    },
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/total", "value": 56}},
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "screen",
+        "path": "/items",
+        "value": [
+          {"id": 1, "name": "Mug", "price": 12, "qty": 3},
+          {"id": 2, "name": "Poster", "price": 20, "qty": 1},
+          {"id": 3, "name": "Pen", "price": 3, "qty": 4}
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/subtotal", "value": 68}
+    },
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/total", "value": 68}},
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/invalid", "value": true}
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/applied", "value": true}
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/invalid", "value": false}
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/discount", "value": 6.800000000000001}
+    },
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/total", "value": 61.2}},
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "screen",
+        "path": "/items",
+        "value": [
+          {"id": 1, "name": "Mug", "price": 12, "qty": 2},
+          {"id": 2, "name": "Poster", "price": 20, "qty": 1},
+          {"id": 3, "name": "Pen", "price": 3, "qty": 4}
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/subtotal", "value": 56}
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/discount", "value": 5.6000000000000005}
+    },
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/total", "value": 50.4}},
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "screen",
+        "path": "/items",
+        "value": [
+          {"id": 1, "name": "Mug", "price": 12, "qty": 1},
+          {"id": 2, "name": "Poster", "price": 20, "qty": 1},
+          {"id": 3, "name": "Pen", "price": 3, "qty": 4}
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/subtotal", "value": 44}
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/discount", "value": 4.4}
+    },
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/total", "value": 39.6}},
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "screen",
+        "path": "/items",
+        "value": [
+          {"id": 2, "name": "Poster", "price": 20, "qty": 1},
+          {"id": 3, "name": "Pen", "price": 3, "qty": 4}
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/subtotal", "value": 32}
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/discount", "value": 3.2}
+    },
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/total", "value": 28.8}},
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "screen",
+        "path": "/items",
+        "value": [{"id": 3, "name": "Pen", "price": 3, "qty": 4}]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/subtotal", "value": 12}
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/discount", "value": 1.2000000000000002}
+    },
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/total", "value": 10.8}},
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "screen",
+        "path": "/items",
+        "value": [{"id": 3, "name": "Pen", "price": 3, "qty": 3}]
+      }
+    },
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/subtotal", "value": 9}},
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/discount", "value": 0.9}
+    },
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/total", "value": 8.1}},
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "screen",
+        "path": "/items",
+        "value": [{"id": 3, "name": "Pen", "price": 3, "qty": 2}]
+      }
+    },
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/subtotal", "value": 6}},
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/discount", "value": 0.6000000000000001}
+    },
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/total", "value": 5.4}},
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "screen",
+        "path": "/items",
+        "value": [{"id": 3, "name": "Pen", "price": 3, "qty": 1}]
+      }
+    },
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/subtotal", "value": 3}},
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/discount", "value": 0.30000000000000004}
+    },
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/total", "value": 2.7}},
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/items", "value": []}},
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/subtotal", "value": 0}},
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/discount", "value": 0}},
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/total", "value": 0}}
+  ],
+  "signup": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {"id": "root", "component": "Column", "children": ["form", "done"], "spacing": "medium"},
+          {
+            "id": "form",
+            "component": "Column",
+            "children": ["title", "emailField", "passwordField", "agree", "submit"],
+            "spacing": "medium",
+            "visible": {"@call": "not", "args": {"value": {"@path": "/sent"}}}
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": "Create your account",
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "emailField",
+            "component": "TextField",
+            "label": "Email",
+            "type": "email",
+            "value": {"@path": "/email"},
+            "errorText": {
+              "@call": "select",
+              "args": {
+                "condition": {
+                  "@call": "and",
+                  "args": {
+                    "values": [
+                      {
+                        "@call": "not",
+                        "args": {
+                          "value": {"@call": "equals", "args": {"a": {"@path": "/email"}, "b": ""}}
+                        }
+                      },
+                      {
+                        "@call": "not",
+                        "args": {
+                          "value": {"@call": "email", "args": {"value": {"@path": "/email"}}}
+                        }
+                      }
+                    ]
+                  }
+                },
+                "then": "Enter a valid email",
+                "else": ""
+              }
+            }
+          },
+          {
+            "id": "passwordField",
+            "component": "TextField",
+            "label": "Password",
+            "value": {"@path": "/password"},
+            "errorText": {
+              "@call": "select",
+              "args": {
+                "condition": {
+                  "@call": "and",
+                  "args": {
+                    "values": [
+                      {
+                        "@call": "not",
+                        "args": {
+                          "value": {
+                            "@call": "equals",
+                            "args": {"a": {"@path": "/password"}, "b": ""}
+                          }
+                        }
+                      },
+                      {
+                        "@call": "not",
+                        "args": {
+                          "value": {
+                            "@call": "length",
+                            "args": {"value": {"@path": "/password"}, "min": 8}
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                "then": "Use at least 8 characters",
+                "else": ""
+              }
+            }
+          },
+          {
+            "id": "agree",
+            "component": "Checkbox",
+            "label": "I agree to the terms",
+            "checked": {"@path": "/agreed"}
+          },
+          {
+            "id": "submit",
+            "component": "Button",
+            "labelText": "Create account",
+            "disabled": {
+              "@call": "not",
+              "args": {
+                "value": {
+                  "@call": "and",
+                  "args": {
+                    "values": [
+                      {"@call": "email", "args": {"value": {"@path": "/email"}}},
+                      {"@call": "length", "args": {"value": {"@path": "/password"}, "min": 8}},
+                      {"@path": "/agreed"}
+                    ]
+                  }
+                }
+              }
+            },
+            "action": {"event": {"name": "submit"}}
+          },
+          {
+            "id": "done",
+            "component": "Column",
+            "children": ["doneTitle", "doneEmail"],
+            "spacing": "small",
+            "visible": {"@path": "/sent"}
+          },
+          {
+            "id": "doneTitle",
+            "component": "Text",
+            "text": "Check your inbox",
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "doneEmail",
+            "component": "Text",
+            "text": {"@path": "/email"},
+            "textStyle": "sys-typescale-body"
+          }
+        ],
+        "dataModel": {"email": "", "password": "", "agreed": false, "sent": false}
+      }
+    },
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/sent", "value": true}},
+    {
+      "version": "1.0",
+      "callRendererFunction": {
+        "functionCallId": "call1",
+        "callFunction": {
+          "@call": "signup",
+          "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+          "args": {"email": "sam@example.com"}
+        }
+      }
+    }
+  ],
+  "trip": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["title", "choice", "dayOne", "dayTwo"],
+            "spacing": "medium"
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": "Trip plan",
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "choice",
+            "component": "RadioButton",
+            "label": "Day",
+            "options": [
+              {"label": "Day 1", "value": "day1"},
+              {"label": "Day 2", "value": "day2"}
+            ],
+            "value": {"@path": "/day"}
+          },
+          {
+            "id": "dayOne",
+            "component": "Column",
+            "children": {"path": "/day1Stops", "componentId": "stop"},
+            "spacing": "small",
+            "visible": {"@call": "equals", "args": {"a": {"@path": "/day"}, "b": "day1"}}
+          },
+          {
+            "id": "dayTwo",
+            "component": "Column",
+            "children": {"path": "/day2Stops", "componentId": "stop"},
+            "spacing": "small",
+            "visible": {"@call": "equals", "args": {"a": {"@path": "/day"}, "b": "day2"}}
+          },
+          {
+            "id": "stop",
+            "component": "Column",
+            "children": ["card", "note"],
+            "spacing": "extra-small"
+          },
+          {
+            "id": "card",
+            "component": "Card",
+            "title": {"@path": "place"},
+            "action": {"event": {"name": "toggle", "context": {"id": {"@path": "id"}}}},
+            "children": ["when"]
+          },
+          {
+            "id": "when",
+            "component": "Badge",
+            "text": {"@call": "formatString", "args": {"value": "${time} · ${kind}"}}
+          },
+          {
+            "id": "note",
+            "component": "Text",
+            "text": {"@path": "note"},
+            "visible": {
+              "@call": "equals",
+              "args": {"a": {"@path": "/openId"}, "b": {"@path": "id"}}
+            }
+          }
+        ],
+        "dataModel": {
+          "day": "day1",
+          "openId": "",
+          "day1Stops": [
+            {
+              "id": "louvre",
+              "time": "09:00",
+              "place": "Louvre",
+              "kind": "museum",
+              "note": "Book ahead"
+            },
+            {
+              "id": "marais",
+              "time": "13:00",
+              "place": "Le Marais",
+              "kind": "food",
+              "note": "Try falafel"
+            }
+          ],
+          "day2Stops": [
+            {
+              "id": "versailles",
+              "time": "10:00",
+              "place": "Versailles",
+              "kind": "palace",
+              "note": "Bring water"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/openId", "value": "louvre"}
+    },
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/openId", "value": ""}}
+  ],
+  "spending": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["title", "month", "loading", "content"],
+            "spacing": "medium"
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": "Spending",
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "month",
+            "component": "RadioButton",
+            "label": "Month",
+            "options": [
+              {"label": "November", "value": "November"},
+              {"label": "December", "value": "December"}
+            ],
+            "value": {"@path": "/month"},
+            "action": {"event": {"name": "load"}}
+          },
+          {
+            "id": "loading",
+            "component": "Text",
+            "text": "Loading",
+            "visible": {"@call": "not", "args": {"value": {"@path": "/loaded"}}}
+          },
+          {
+            "id": "content",
+            "component": "Column",
+            "children": ["totalText", "lineList"],
+            "spacing": "small",
+            "visible": {"@path": "/loaded"}
+          },
+          {
+            "id": "totalText",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {"value": {"@path": "/total"}, "currency": "USD"}
+            },
+            "textStyle": "sys-typescale-title"
+          },
+          {
+            "id": "lineList",
+            "component": "Column",
+            "children": {"path": "/lines", "componentId": "line"},
+            "spacing": "small"
+          },
+          {
+            "id": "line",
+            "component": "Row",
+            "children": ["lineName", "lineAmount", "lineShare"],
+            "justify": "spaceBetween",
+            "align": "center"
+          },
+          {"id": "lineName", "component": "Text", "text": {"@path": "category"}},
+          {
+            "id": "lineAmount",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {"value": {"@path": "amount"}, "currency": "USD"}
+            }
+          },
+          {
+            "id": "lineShare",
+            "component": "Text",
+            "text": {"@call": "formatString", "args": {"value": "${share}%"}}
+          }
+        ],
+        "dataModel": {"month": "December", "loaded": false, "total": 0, "lines": []}
+      }
+    },
+    {
+      "version": "1.0",
+      "callRendererFunction": {
+        "functionCallId": "call1",
+        "callFunction": {
+          "@call": "getSpending",
+          "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+          "args": {"month": "December"}
+        }
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/loaded", "value": true}
+    },
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/total", "value": 1500}},
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "screen",
+        "path": "/lines",
+        "value": [
+          {"category": "Rent", "amount": 900, "share": 60},
+          {"category": "Food", "amount": 300, "share": 20},
+          {"category": "Fun", "amount": 300, "share": 20}
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/loaded", "value": false}
+    },
+    {
+      "version": "1.0",
+      "callRendererFunction": {
+        "functionCallId": "call2",
+        "callFunction": {
+          "@call": "getSpending",
+          "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+          "args": {"month": "November"}
+        }
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/loaded", "value": true}
+    },
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/total", "value": 400}},
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "screen",
+        "path": "/lines",
+        "value": [
+          {"category": "Rent", "amount": 300, "share": 75},
+          {"category": "Food", "amount": 100, "share": 25}
+        ]
+      }
+    }
+  ],
+  "quiz": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["quiz", "result"],
+            "spacing": "medium"
+          },
+          {
+            "id": "quiz",
+            "component": "Column",
+            "children": ["bar", "qnum", "question", "options", "feedback", "nextBtn"],
+            "spacing": "medium",
+            "visible": {"@call": "not", "args": {"value": {"@path": "/finished"}}}
+          },
+          {
+            "id": "bar",
+            "component": "ProgressIndicator",
+            "variant": "linear",
+            "behavior": "determinate",
+            "value": {"@path": "/progress"}
+          },
+          {
+            "id": "qnum",
+            "component": "Text",
+            "text": {"@call": "formatString", "args": {"value": "Question ${/number} of 3"}},
+            "textStyle": "sys-typescale-label"
+          },
+          {
+            "id": "question",
+            "component": "Text",
+            "text": {"@path": "/question"},
+            "textStyle": "sys-typescale-title"
+          },
+          {
+            "id": "options",
+            "component": "Column",
+            "children": {"path": "/options", "componentId": "option"},
+            "spacing": "small"
+          },
+          {
+            "id": "option",
+            "component": "Button",
+            "labelText": {"@path": "text"},
+            "disabled": {"@path": "/answered"},
+            "action": {"event": {"name": "pick", "context": {"text": {"@path": "text"}}}}
+          },
+          {
+            "id": "feedback",
+            "component": "Text",
+            "text": {
+              "@call": "select",
+              "args": {"condition": {"@path": "/correct"}, "then": "Correct", "else": "Wrong"}
+            },
+            "visible": {"@path": "/answered"}
+          },
+          {
+            "id": "nextBtn",
+            "component": "Button",
+            "labelText": "Next",
+            "visible": {"@path": "/answered"},
+            "action": {"event": {"name": "next"}}
+          },
+          {
+            "id": "result",
+            "component": "Column",
+            "children": ["score", "again"],
+            "spacing": "medium",
+            "visible": {"@path": "/finished"}
+          },
+          {
+            "id": "score",
+            "component": "Text",
+            "text": {"@call": "formatString", "args": {"value": "You got ${/score} of 3"}},
+            "textStyle": "sys-typescale-title"
+          },
+          {
+            "id": "again",
+            "component": "Button",
+            "labelText": "Try again",
+            "action": {"event": {"name": "restart"}}
+          }
+        ],
+        "dataModel": {
+          "index": 0,
+          "number": 1,
+          "question": "Capital of France?",
+          "options": [{"text": "Paris"}, {"text": "Rome"}, {"text": "Oslo"}],
+          "answered": false,
+          "correct": false,
+          "score": 0,
+          "progress": 0,
+          "finished": false
+        }
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/answered", "value": true}
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/correct", "value": true}
+    },
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/score", "value": 1}},
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/index", "value": 1}},
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/number", "value": 2}},
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/question", "value": "2 + 3?"}
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "screen",
+        "path": "/options",
+        "value": [{"text": "4"}, {"text": "5"}, {"text": "6"}]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/answered", "value": false}
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/correct", "value": false}
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/progress", "value": 33.33333333333333}
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/answered", "value": true}
+    },
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/index", "value": 2}},
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/number", "value": 3}},
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/question", "value": "Largest planet?"}
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "screen",
+        "path": "/options",
+        "value": [{"text": "Mars"}, {"text": "Venus"}, {"text": "Jupiter"}]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/answered", "value": false}
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/progress", "value": 66.66666666666666}
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/answered", "value": true}
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/correct", "value": true}
+    },
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/score", "value": 2}},
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/index", "value": 3}},
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/finished", "value": true}
+    },
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/index", "value": 0}},
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/number", "value": 1}},
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/question", "value": "Capital of France?"}
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "screen",
+        "path": "/options",
+        "value": [{"text": "Paris"}, {"text": "Rome"}, {"text": "Oslo"}]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/answered", "value": false}
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/correct", "value": false}
+    },
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/score", "value": 0}},
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/progress", "value": 0}},
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/finished", "value": false}
+    }
+  ],
+  "compare": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["title", "sortBy", "list"],
+            "spacing": "medium"
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": "Compare phones",
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "sortBy",
+            "component": "RadioButton",
+            "label": "Sort by",
+            "options": [
+              {"label": "Price", "value": "price"},
+              {"label": "Storage", "value": "storage"},
+              {"label": "Rating", "value": "rating"}
+            ],
+            "value": {"@path": "/sortBy"}
+          },
+          {
+            "id": "list",
+            "component": "Column",
+            "children": {"path": "/shown", "componentId": "phone"},
+            "spacing": "medium"
+          },
+          {
+            "id": "phone",
+            "component": "Card",
+            "title": {"@path": "name"},
+            "children": ["pPrice", "pStorage", "pRating", "pBest"]
+          },
+          {
+            "id": "pPrice",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {"value": {"@path": "price"}, "currency": "USD"}
+            },
+            "textStyle": "sys-typescale-title"
+          },
+          {
+            "id": "pStorage",
+            "component": "Text",
+            "text": {"@call": "formatString", "args": {"value": "${storage} GB"}}
+          },
+          {
+            "id": "pRating",
+            "component": "Text",
+            "text": {"@call": "formatString", "args": {"value": "Rating ${rating}"}}
+          },
+          {
+            "id": "pBest",
+            "component": "Badge",
+            "text": "Best value",
+            "visible": {
+              "@call": "equals",
+              "args": {"a": {"@path": "id"}, "b": {"@path": "/bestId"}}
+            }
+          }
+        ],
+        "dataModel": {
+          "sortBy": "price",
+          "phones": [
+            {"id": "pixel", "name": "Pixel", "price": 699, "storage": 128, "rating": 4.5},
+            {"id": "nova", "name": "Nova", "price": 499, "storage": 256, "rating": 4.1},
+            {"id": "edge", "name": "Edge", "price": 899, "storage": 512, "rating": 4.7}
+          ],
+          "shown": [],
+          "bestId": ""
+        }
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "screen",
+        "path": "/shown",
+        "value": [
+          {"id": "nova", "name": "Nova", "price": 499, "storage": 256, "rating": 4.1},
+          {"id": "pixel", "name": "Pixel", "price": 699, "storage": 128, "rating": 4.5},
+          {"id": "edge", "name": "Edge", "price": 899, "storage": 512, "rating": 4.7}
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/bestId", "value": "edge"}
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "screen",
+        "path": "/shown",
+        "value": [
+          {"id": "edge", "name": "Edge", "price": 899, "storage": 512, "rating": 4.7},
+          {"id": "pixel", "name": "Pixel", "price": 699, "storage": 128, "rating": 4.5},
+          {"id": "nova", "name": "Nova", "price": 499, "storage": 256, "rating": 4.1}
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "screen",
+        "path": "/shown",
+        "value": [
+          {"id": "edge", "name": "Edge", "price": 899, "storage": 512, "rating": 4.7},
+          {"id": "nova", "name": "Nova", "price": 499, "storage": 256, "rating": 4.1},
+          {"id": "pixel", "name": "Pixel", "price": 699, "storage": 128, "rating": 4.5}
+        ]
+      }
+    }
+  ],
+  "loan": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": [
+              "title",
+              "amountSlider",
+              "yearsSlider",
+              "rateSlider",
+              "paymentLabel",
+              "payment",
+              "interestLabel",
+              "interest"
+            ],
+            "spacing": "medium"
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": "Loan calculator",
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "amountSlider",
+            "component": "Slider",
+            "leadingText": "Amount",
+            "value": {"@path": "/amount"},
+            "min": 1000,
+            "max": 50000,
+            "step": 100,
+            "trailingText": {
+              "@call": "formatCurrency",
+              "args": {"value": {"@path": "/amount"}, "currency": "USD"}
+            }
+          },
+          {
+            "id": "yearsSlider",
+            "component": "Slider",
+            "leadingText": "Years",
+            "value": {"@path": "/years"},
+            "min": 1,
+            "max": 10,
+            "step": 1,
+            "trailingText": {"@call": "formatString", "args": {"value": "${/years} years"}}
+          },
+          {
+            "id": "rateSlider",
+            "component": "Slider",
+            "leadingText": "Rate",
+            "value": {"@path": "/rate"},
+            "min": 0,
+            "max": 15,
+            "step": 0.1,
+            "trailingText": {"@call": "formatString", "args": {"value": "${/rate}%"}}
+          },
+          {
+            "id": "paymentLabel",
+            "component": "Text",
+            "text": "Monthly payment",
+            "textStyle": "sys-typescale-label"
+          },
+          {
+            "id": "payment",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {"value": {"@path": "/payment"}, "currency": "USD"}
+            },
+            "textStyle": "sys-typescale-title"
+          },
+          {
+            "id": "interestLabel",
+            "component": "Text",
+            "text": "Total interest",
+            "textStyle": "sys-typescale-label"
+          },
+          {
+            "id": "interest",
+            "component": "Text",
+            "text": {
+              "@call": "formatCurrency",
+              "args": {"value": {"@path": "/interest"}, "currency": "USD"}
+            },
+            "textStyle": "sys-typescale-title"
+          }
+        ],
+        "dataModel": {"amount": 10000, "years": 5, "rate": 6, "payment": 0, "interest": 0}
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/payment", "value": 193.32801529428275}
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/interest", "value": 1599.680917656966}
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/payment", "value": 166.66666666666666}
+    },
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/interest", "value": 0}},
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/payment", "value": 833.3333333333334}
+    }
+  ],
+  "comments": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["title", "compose", "list"],
+            "spacing": "medium"
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": "Comments",
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "compose",
+            "component": "Row",
+            "children": ["commentField", "postBtn"],
+            "align": "end",
+            "spacing": "small"
+          },
+          {
+            "id": "commentField",
+            "component": "TextField",
+            "label": "Comment",
+            "value": {"@path": "/comment"}
+          },
+          {
+            "id": "postBtn",
+            "component": "Button",
+            "labelText": "Post",
+            "disabled": {"@call": "equals", "args": {"a": {"@path": "/comment"}, "b": ""}},
+            "action": {"event": {"name": "post"}}
+          },
+          {
+            "id": "list",
+            "component": "Column",
+            "children": {"path": "/comments", "componentId": "item"},
+            "spacing": "medium"
+          },
+          {
+            "id": "item",
+            "component": "Card",
+            "title": {"@path": "author"},
+            "children": ["body", "likeBtn"]
+          },
+          {"id": "body", "component": "Text", "text": {"@path": "text"}},
+          {
+            "id": "likeBtn",
+            "component": "Button",
+            "labelText": {"@call": "formatString", "args": {"value": "Like (${likes})"}},
+            "disabled": {"@path": "liked"},
+            "action": {"event": {"name": "like", "context": {"id": {"@path": "id"}}}}
+          }
+        ],
+        "dataModel": {"comments": [], "comment": ""}
+      }
+    },
+    {
+      "version": "1.0",
+      "callRendererFunction": {
+        "functionCallId": "call1",
+        "callFunction": {
+          "@call": "getComments",
+          "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+          "args": {}
+        }
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "screen",
+        "path": "/comments",
+        "value": [
+          {"id": 1, "author": "Ana", "text": "Great trip", "likes": 3, "liked": false},
+          {"id": 2, "author": "Bo", "text": "So jealous", "likes": 0, "liked": false}
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "screen",
+        "path": "/comments",
+        "value": [
+          {"id": 1, "author": "Ana", "text": "Great trip", "likes": 4, "liked": true},
+          {"id": 2, "author": "Bo", "text": "So jealous", "likes": 0, "liked": false}
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "callRendererFunction": {
+        "functionCallId": "call2",
+        "callFunction": {
+          "@call": "postComment",
+          "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+          "args": {"text": "Nice"}
+        }
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "screen",
+        "path": "/comments",
+        "value": [
+          {"id": 3, "author": "You", "text": "Nice", "likes": 0, "liked": false},
+          {"id": 1, "author": "Ana", "text": "Great trip", "likes": 4, "liked": true},
+          {"id": 2, "author": "Bo", "text": "So jealous", "likes": 0, "liked": false}
+        ]
+      }
+    },
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/comment", "value": ""}}
+  ],
+  "settings": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["title", "notif", "email", "sound", "volume", "save", "savedText"],
+            "spacing": "medium"
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": "Notification settings",
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "notif",
+            "component": "Switch",
+            "label": "Notifications",
+            "checked": {"@path": "/notifications"}
+          },
+          {
+            "id": "email",
+            "component": "Switch",
+            "label": "Email",
+            "checked": {"@path": "/email"},
+            "visible": {"@path": "/notifications"}
+          },
+          {
+            "id": "sound",
+            "component": "Switch",
+            "label": "Sound",
+            "checked": {"@path": "/sound"},
+            "visible": {"@path": "/notifications"}
+          },
+          {
+            "id": "volume",
+            "component": "Slider",
+            "leadingText": "Volume",
+            "value": {"@path": "/volume"},
+            "min": 0,
+            "max": 10,
+            "step": 1,
+            "visible": {
+              "@call": "and",
+              "args": {"values": [{"@path": "/notifications"}, {"@path": "/sound"}]}
+            }
+          },
+          {
+            "id": "save",
+            "component": "Button",
+            "labelText": "Save",
+            "disabled": {"@call": "not", "args": {"value": {"@path": "/dirty"}}},
+            "action": {"event": {"name": "save"}}
+          },
+          {
+            "id": "savedText",
+            "component": "Text",
+            "text": "Saved",
+            "visible": {"@path": "/justSaved"}
+          }
+        ],
+        "dataModel": {
+          "notifications": true,
+          "email": true,
+          "sound": false,
+          "volume": 5,
+          "saved": {"notifications": true, "email": true, "sound": false, "volume": 5},
+          "dirty": false,
+          "justSaved": false
+        }
+      }
+    },
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/dirty", "value": true}},
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "screen",
+        "path": "/saved",
+        "value": {"notifications": true, "email": true, "sound": true, "volume": 8}
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/dirty", "value": false}
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/justSaved", "value": true}
+    },
+    {
+      "version": "1.0",
+      "callRendererFunction": {
+        "functionCallId": "call1",
+        "callFunction": {
+          "@call": "save",
+          "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+          "args": {"notifications": true, "email": true, "sound": true, "volume": 8}
+        }
+      }
+    },
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/dirty", "value": true}},
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/justSaved", "value": false}
+    }
+  ],
+  "weather": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["cities", "verdictTitle", "verdict"],
+            "spacing": "large"
+          },
+          {
+            "id": "cities",
+            "component": "Row",
+            "children": ["seattle", "portland"],
+            "spacing": "medium",
+            "align": "stretch"
+          },
+          {
+            "id": "seattle",
+            "component": "Card",
+            "title": "Seattle",
+            "children": ["sTemp", "sDesc", "sLow", "sRain"]
+          },
+          {
+            "id": "sTemp",
+            "component": "Text",
+            "text": "53°F",
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "sDesc",
+            "component": "Text",
+            "text": "Fog, then sun",
+            "textStyle": "sys-typescale-body"
+          },
+          {
+            "id": "sLow",
+            "component": "Text",
+            "text": "Low 38°F",
+            "textStyle": "sys-typescale-label"
+          },
+          {
+            "id": "sRain",
+            "component": "Text",
+            "text": "Rain 2%",
+            "textStyle": "sys-typescale-label"
+          },
+          {
+            "id": "portland",
+            "component": "Card",
+            "title": "Portland",
+            "children": ["pTemp", "pDesc", "pLow", "pRain"]
+          },
+          {
+            "id": "pTemp",
+            "component": "Text",
+            "text": "56°F",
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "pDesc",
+            "component": "Text",
+            "text": "Mostly sunny",
+            "textStyle": "sys-typescale-body"
+          },
+          {
+            "id": "pLow",
+            "component": "Text",
+            "text": "Low 39°F",
+            "textStyle": "sys-typescale-label"
+          },
+          {
+            "id": "pRain",
+            "component": "Text",
+            "text": "Rain 3%",
+            "textStyle": "sys-typescale-label"
+          },
+          {
+            "id": "verdictTitle",
+            "component": "Text",
+            "text": "Which city wins?",
+            "textStyle": "sys-typescale-title"
+          },
+          {
+            "id": "verdict",
+            "component": "Text",
+            "text": "Portland, by three degrees and more sun",
+            "textStyle": "sys-typescale-body"
+          }
+        ]
+      }
+    }
+  ],
+  "bagels": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["slider", "flourRow", "waterRow", "saltRow"],
+            "spacing": "medium"
+          },
+          {
+            "id": "slider",
+            "component": "Slider",
+            "leadingText": "Bagels",
+            "value": {"@path": "/bagels"},
+            "min": 1,
+            "max": 12,
+            "step": 1,
+            "trailingText": {"@call": "formatString", "args": {"value": "${/bagels}"}}
+          },
+          {
+            "id": "flourRow",
+            "component": "Row",
+            "children": ["flourName", "flourAmt"],
+            "justify": "spaceBetween"
+          },
+          {"id": "flourName", "component": "Text", "text": "Bread flour"},
+          {
+            "id": "flourAmt",
+            "component": "Text",
+            "text": {"@call": "formatString", "args": {"value": "${/flour} g"}},
+            "textStyle": "sys-typescale-title"
+          },
+          {
+            "id": "waterRow",
+            "component": "Row",
+            "children": ["waterName", "waterAmt"],
+            "justify": "spaceBetween"
+          },
+          {"id": "waterName", "component": "Text", "text": "Water"},
+          {
+            "id": "waterAmt",
+            "component": "Text",
+            "text": {"@call": "formatString", "args": {"value": "${/water} g"}},
+            "textStyle": "sys-typescale-title"
+          },
+          {
+            "id": "saltRow",
+            "component": "Row",
+            "children": ["saltName", "saltAmt"],
+            "justify": "spaceBetween"
+          },
+          {"id": "saltName", "component": "Text", "text": "Salt"},
+          {
+            "id": "saltAmt",
+            "component": "Text",
+            "text": {"@call": "formatString", "args": {"value": "${/salt} g"}},
+            "textStyle": "sys-typescale-title"
+          }
+        ],
+        "dataModel": {"bagels": 7, "flour": 0, "water": 0, "salt": 0}
+      }
+    },
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/flour", "value": 525}},
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/water", "value": 315}},
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/salt", "value": 14}},
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/flour", "value": 900}},
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/water", "value": 540}},
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/salt", "value": 24}}
+  ],
+  "runs": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["buttons", "selectedText", "firstText", "gainText"],
+            "spacing": "medium"
+          },
+          {
+            "id": "buttons",
+            "component": "ButtonGroup",
+            "variant": "connected",
+            "children": ["r1", "r2", "r3", "r4", "r5", "r6", "r7", "r8"]
+          },
+          {
+            "id": "r1",
+            "component": "Button",
+            "labelText": "Run 1",
+            "variant": "toggle",
+            "selected": {"@call": "equals", "args": {"a": {"@path": "/selected"}, "b": 1}},
+            "action": {
+              "functionCall": {"@call": "setValue", "args": {"path": "/selected", "value": 1}}
+            }
+          },
+          {
+            "id": "r2",
+            "component": "Button",
+            "labelText": "Run 2",
+            "variant": "toggle",
+            "selected": {"@call": "equals", "args": {"a": {"@path": "/selected"}, "b": 2}},
+            "action": {
+              "functionCall": {"@call": "setValue", "args": {"path": "/selected", "value": 2}}
+            }
+          },
+          {
+            "id": "r3",
+            "component": "Button",
+            "labelText": "Run 3",
+            "variant": "toggle",
+            "selected": {"@call": "equals", "args": {"a": {"@path": "/selected"}, "b": 3}},
+            "action": {
+              "functionCall": {"@call": "setValue", "args": {"path": "/selected", "value": 3}}
+            }
+          },
+          {
+            "id": "r4",
+            "component": "Button",
+            "labelText": "Run 4",
+            "variant": "toggle",
+            "selected": {"@call": "equals", "args": {"a": {"@path": "/selected"}, "b": 4}},
+            "action": {
+              "functionCall": {"@call": "setValue", "args": {"path": "/selected", "value": 4}}
+            }
+          },
+          {
+            "id": "r5",
+            "component": "Button",
+            "labelText": "Run 5",
+            "variant": "toggle",
+            "selected": {"@call": "equals", "args": {"a": {"@path": "/selected"}, "b": 5}},
+            "action": {
+              "functionCall": {"@call": "setValue", "args": {"path": "/selected", "value": 5}}
+            }
+          },
+          {
+            "id": "r6",
+            "component": "Button",
+            "labelText": "Run 6",
+            "variant": "toggle",
+            "selected": {"@call": "equals", "args": {"a": {"@path": "/selected"}, "b": 6}},
+            "action": {
+              "functionCall": {"@call": "setValue", "args": {"path": "/selected", "value": 6}}
+            }
+          },
+          {
+            "id": "r7",
+            "component": "Button",
+            "labelText": "Run 7",
+            "variant": "toggle",
+            "selected": {"@call": "equals", "args": {"a": {"@path": "/selected"}, "b": 7}},
+            "action": {
+              "functionCall": {"@call": "setValue", "args": {"path": "/selected", "value": 7}}
+            }
+          },
+          {
+            "id": "r8",
+            "component": "Button",
+            "labelText": "Run 8",
+            "variant": "toggle",
+            "selected": {"@call": "equals", "args": {"a": {"@path": "/selected"}, "b": 8}},
+            "action": {
+              "functionCall": {"@call": "setValue", "args": {"path": "/selected", "value": 8}}
+            }
+          },
+          {
+            "id": "selectedText",
+            "component": "Text",
+            "text": {"@call": "formatString", "args": {"value": "Run ${/selected} · ${/time}"}},
+            "textStyle": "sys-typescale-title"
+          },
+          {
+            "id": "firstText",
+            "component": "Text",
+            "text": "First run",
+            "visible": {"@call": "equals", "args": {"a": {"@path": "/selected"}, "b": 1}}
+          },
+          {
+            "id": "gainText",
+            "component": "Text",
+            "text": {"@call": "formatString", "args": {"value": "${/gain} faster"}},
+            "visible": {
+              "@call": "not",
+              "args": {"value": {"@call": "equals", "args": {"a": {"@path": "/selected"}, "b": 1}}}
+            }
+          }
+        ],
+        "dataModel": {
+          "selected": 8,
+          "time": "25:40",
+          "gain": "2:30",
+          "runs": [
+            {"time": "28:10", "secs": 1690},
+            {"time": "27:55", "secs": 1675},
+            {"time": "27:40", "secs": 1660},
+            {"time": "27:05", "secs": 1625},
+            {"time": "26:50", "secs": 1610},
+            {"time": "26:30", "secs": 1590},
+            {"time": "26:05", "secs": 1565},
+            {"time": "25:40", "secs": 1540}
+          ]
+        }
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/time", "value": "27:05"}
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/gain", "value": "1:05"}
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/time", "value": "28:10"}
+    },
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/gain", "value": "0:00"}}
+  ],
+  "sunset": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["title", "slider", "bearing", "season"],
+            "spacing": "medium"
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": "Sunset bearing",
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "slider",
+            "component": "Slider",
+            "leadingText": "Month",
+            "value": {"@path": "/month"},
+            "min": 1,
+            "max": 12,
+            "step": 1,
+            "trailingText": {"@call": "formatString", "args": {"value": "${/month}"}}
+          },
+          {
+            "id": "bearing",
+            "component": "Text",
+            "text": {"@call": "formatString", "args": {"value": "${/bearing}°"}},
+            "textStyle": "sys-typescale-title"
+          },
+          {
+            "id": "season",
+            "component": "Text",
+            "text": {"@path": "/season"},
+            "textStyle": "sys-typescale-body"
+          }
+        ],
+        "dataModel": {"month": 6, "bearing": 304, "season": "North of west"}
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/bearing", "value": 236}
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/season", "value": "South of west"}
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/bearing", "value": 270}
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/season", "value": "Due west"}
+    }
+  ],
+  "rhythm": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["title", "stepText", "hands", "nextBtn", "playBtn"],
+            "spacing": "medium"
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": "Clap 3 against 2",
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "stepText",
+            "component": "Text",
+            "text": {"@call": "formatString", "args": {"value": "Step ${/step} of 6"}},
+            "textStyle": "sys-typescale-label"
+          },
+          {
+            "id": "hands",
+            "component": "Text",
+            "text": {"@path": "/hands"},
+            "textStyle": "sys-typescale-headline"
+          },
+          {
+            "id": "nextBtn",
+            "component": "Button",
+            "labelText": "Next pulse",
+            "action": {"event": {"name": "next"}}
+          },
+          {
+            "id": "playBtn",
+            "component": "Button",
+            "labelText": {
+              "@call": "select",
+              "args": {"condition": {"@path": "/playing"}, "then": "Stop", "else": "Play"}
+            },
+            "action": {"event": {"name": "play"}}
+          }
+        ],
+        "dataModel": {"step": 1, "hands": "Both", "playing": false}
+      }
+    },
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/step", "value": 2}},
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/hands", "value": "Rest"}
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/playing", "value": true}
+    },
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/step", "value": 3}},
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/hands", "value": "Right"}
+    },
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/step", "value": 4}},
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/hands", "value": "Left"}
+    },
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/step", "value": 5}},
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/hands", "value": "Right"}
+    },
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/step", "value": 6}},
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/hands", "value": "Rest"}
+    },
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/step", "value": 1}},
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/hands", "value": "Both"}
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/playing", "value": false}
+    }
+  ],
+  "split": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "screen",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/foundation/v0_1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["costList", "form", "settleTitle", "settleList", "allSettled"],
+            "spacing": "medium"
+          },
+          {
+            "id": "costList",
+            "component": "Column",
+            "children": {"path": "/costs", "componentId": "cost"},
+            "spacing": "small"
+          },
+          {
+            "id": "cost",
+            "component": "Card",
+            "title": {"@path": "name"},
+            "children": ["costInfo", "removeBtn"]
+          },
+          {
+            "id": "costInfo",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "${formatCurrency(value: ${amount}, currency: 'USD')} · paid by ${paidBy}"
+              }
+            }
+          },
+          {
+            "id": "removeBtn",
+            "component": "Button",
+            "labelText": "Remove",
+            "action": {"event": {"name": "remove", "context": {"id": {"@path": "id"}}}}
+          },
+          {
+            "id": "form",
+            "component": "Column",
+            "children": ["whatField", "amountField", "paidField", "addBtn"],
+            "spacing": "small"
+          },
+          {
+            "id": "whatField",
+            "component": "TextField",
+            "label": "What",
+            "value": {"@path": "/what"}
+          },
+          {
+            "id": "amountField",
+            "component": "TextField",
+            "label": "Amount",
+            "type": "number",
+            "value": {"@path": "/amount"}
+          },
+          {
+            "id": "paidField",
+            "component": "RadioButton",
+            "label": "Paid by",
+            "options": [
+              {"label": "Ana", "value": "Ana"},
+              {"label": "Bo", "value": "Bo"},
+              {"label": "Cy", "value": "Cy"}
+            ],
+            "value": {"@path": "/paidBy"}
+          },
+          {
+            "id": "addBtn",
+            "component": "Button",
+            "labelText": "Add",
+            "action": {"event": {"name": "add"}}
+          },
+          {
+            "id": "settleTitle",
+            "component": "Text",
+            "text": "Settle up",
+            "textStyle": "sys-typescale-title"
+          },
+          {
+            "id": "settleList",
+            "component": "Column",
+            "children": {"path": "/settle", "componentId": "pay"},
+            "spacing": "extra-small",
+            "visible": {"@call": "not", "args": {"value": {"@path": "/settled"}}}
+          },
+          {
+            "id": "pay",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "${from} pays ${to} ${formatCurrency(value: ${amount}, currency: 'USD', decimals: 2)}"
+              }
+            }
+          },
+          {
+            "id": "allSettled",
+            "component": "Text",
+            "text": "All settled",
+            "visible": {"@path": "/settled"}
+          }
+        ],
+        "dataModel": {
+          "costs": [
+            {"id": 1, "name": "Hotel", "amount": 300, "paidBy": "Ana"},
+            {"id": 2, "name": "Dinner", "amount": 90, "paidBy": "Bo"}
+          ],
+          "what": "",
+          "amount": "",
+          "paidBy": "Ana",
+          "settle": [
+            {"from": "Cy", "to": "Ana", "amount": 130},
+            {"from": "Bo", "to": "Ana", "amount": 40}
+          ],
+          "settled": false
+        }
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "screen",
+        "path": "/costs",
+        "value": [
+          {"id": 1, "name": "Hotel", "amount": 300, "paidBy": "Ana"},
+          {"id": 2, "name": "Dinner", "amount": 90, "paidBy": "Bo"},
+          {"id": 1798087089328, "name": "Taxi", "amount": 60, "paidBy": "Cy"}
+        ]
+      }
+    },
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/what", "value": ""}},
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/amount", "value": ""}},
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "screen",
+        "path": "/settle",
+        "value": [
+          {"from": "Cy", "to": "Ana", "amount": 90},
+          {"from": "Bo", "to": "Ana", "amount": 60}
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "screen",
+        "path": "/costs",
+        "value": [
+          {"id": 2, "name": "Dinner", "amount": 90, "paidBy": "Bo"},
+          {"id": 1798087089328, "name": "Taxi", "amount": 60, "paidBy": "Cy"}
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "screen",
+        "path": "/settle",
+        "value": [
+          {"from": "Ana", "to": "Bo", "amount": 40},
+          {"from": "Ana", "to": "Cy", "amount": 10}
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "screen",
+        "path": "/costs",
+        "value": [{"id": 1798087089328, "name": "Taxi", "amount": 60, "paidBy": "Cy"}]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "screen",
+        "path": "/settle",
+        "value": [
+          {"from": "Ana", "to": "Cy", "amount": 20},
+          {"from": "Bo", "to": "Cy", "amount": 20}
+        ]
+      }
+    },
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/costs", "value": []}},
+    {"version": "1.0", "updateDataModel": {"surfaceId": "screen", "path": "/settle", "value": []}},
+    {
+      "version": "1.0",
+      "updateDataModel": {"surfaceId": "screen", "path": "/settled", "value": true}
+    }
+  ]
+}
